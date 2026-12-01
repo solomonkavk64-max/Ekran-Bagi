@@ -620,7 +620,7 @@
 
     .scene-box {
       width: 100%;
-      height: 152px;
+      height: 186px;
       border-radius: 17px;
       overflow: hidden;
       border: 1px solid rgba(167, 243, 208, 0.55);
@@ -648,12 +648,12 @@
       animation: treeHop 0.65s ease-in-out 2;
     }
     @keyframes swayLeaf {
-      0%, 100% { transform: rotate(-2.2deg); }
-      50% { transform: rotate(2.6deg); }
+      0%, 100% { transform: rotate(-2.4deg); }
+      50% { transform: rotate(2.8deg); }
     }
     @keyframes treeHop {
       0%, 100% { transform: translateY(0) scale(1); }
-      45% { transform: translateY(-6px) scale(1.05); }
+      45% { transform: translateY(-7px) scale(1.05); }
     }
 
     .cloud-drift-1 {
@@ -683,7 +683,7 @@
     }
     @keyframes butterflyPath {
       0% { transform: translate(0px, 0px); }
-      25% { transform: translate(26px, -9px); }
+      25% { transform: translate(26px, -10px); }
       50% { transform: translate(52px, -2px); }
       75% { transform: translate(24px, 7px); }
       100% { transform: translate(0px, 0px); }
@@ -1612,7 +1612,7 @@
       } catch(e) {}
     }
 
-    // --- ZENGİN HAREKETLİ SVG KORULUK SAHNESİ ---
+    // --- ZENGİN HAREKETLİ SVG KORULUK SAHNESİ (186px, İRİ & BELİRGİN AĞAÇLAR) ---
     function triggerSceneCelebration() {
       const sceneEl = document.getElementById('liveForestScene');
       if (!sceneEl) return;
@@ -1626,39 +1626,39 @@
       }, 650);
     }
 
+    // Ağaç çizimlerinde (0,0) noktası ağacın kök/toprak temas noktasıdır; taç ve gövde negatif Y yönünde (yukarı) yükselir.
     function buildTreeSvgMarkup(slot, typeIndex) {
-      // Farklı ağaç stilleri: yapraklı ağaç, çam/köknar, çiçekli ağaç
       if (typeIndex % 3 === 1) {
         return `
           <g class="${slot.cls}" transform="translate(${slot.x}, ${slot.y}) scale(${slot.scale})">
-            <rect x="-3.5" y="-12" width="7" height="12" rx="2" fill="#78350f"/>
-            <polygon points="0,-42 -15,-22 15,-22" fill="${slot.color}"/>
-            <polygon points="0,-32 -18,-12 18,-12" fill="${slot.accent}"/>
-            <polygon points="0,-22 -14,-8 14,-8" fill="${slot.color}"/>
+            <rect x="-5" y="-16" width="10" height="16" rx="2.5" fill="#78350f"/>
+            <polygon points="0,-64 -23,-34 23,-34" fill="${slot.color}"/>
+            <polygon points="0,-48 -27,-18 27,-18" fill="${slot.accent}"/>
+            <polygon points="0,-33 -22,-11 22,-11" fill="${slot.color}"/>
           </g>
         `;
       }
       if (typeIndex % 3 === 2) {
         return `
           <g class="${slot.cls}" transform="translate(${slot.x}, ${slot.y}) scale(${slot.scale})">
-            <path d="M-2.5 0 Q-5 -12 0 -22 Q5 -12 2.5 0 Z" fill="#92400e"/>
-            <circle cx="-8" cy="-22" r="9.5" fill="#f472b6"/>
-            <circle cx="8" cy="-22" r="9.5" fill="#fb7185"/>
-            <circle cx="0" cy="-30" r="11.5" fill="#f9a8d4"/>
-            <circle cx="-3" cy="-31" r="2.2" fill="#fde047"/>
-            <circle cx="5" cy="-23" r="2.2" fill="#fde047"/>
+            <path d="M-4 0 Q-7 -18 0 -30 Q7 -18 4 0 Z" fill="#92400e"/>
+            <circle cx="-13" cy="-32" r="14" fill="#f472b6"/>
+            <circle cx="13" cy="-32" r="14" fill="#fb7185"/>
+            <circle cx="0" cy="-45" r="16.5" fill="#f9a8d4"/>
+            <circle cx="-5" cy="-47" r="3" fill="#fde047"/>
+            <circle cx="8" cy="-33" r="3" fill="#fde047"/>
           </g>
         `;
       }
       return `
         <g class="${slot.cls}" transform="translate(${slot.x}, ${slot.y}) scale(${slot.scale})">
-          <path d="M-3 0 L-2.2 -18 L2.2 -18 L3 0 Z" fill="#92400e"/>
-          <path d="M0 -13 L-9 -20" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M0 -15 L9 -22" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="0" cy="-28" r="14" fill="${slot.color}"/>
-          <circle cx="-10" cy="-20" r="10" fill="${slot.color}"/>
-          <circle cx="10" cy="-20" r="10" fill="${slot.color}"/>
-          <circle cx="-4" cy="-31" r="5.5" fill="${slot.accent}" opacity="0.65"/>
+          <path d="M-4.5 0 L-3.5 -24 L3.5 -24 L4.5 0 Z" fill="#92400e"/>
+          <path d="M0 -18 L-13 -28" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M0 -21 L13 -31" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="0" cy="-41" r="19.5" fill="${slot.color}"/>
+          <circle cx="-14" cy="-29" r="14" fill="${slot.color}"/>
+          <circle cx="14" cy="-29" r="14" fill="${slot.color}"/>
+          <circle cx="-6" cy="-45" r="7.5" fill="${slot.accent}" opacity="0.65"/>
         </g>
       `;
     }
@@ -1679,35 +1679,35 @@
 
       const celestial = isNight
         ? `
-          <circle cx="316" cy="30" r="14" fill="#fef08a"/>
-          <circle cx="322" cy="25" r="12" fill="${skyTop}"/>
-          <circle cx="52" cy="24" r="1.8" fill="#fef9c3" class="sparkle-twinkle"/>
-          <circle cx="118" cy="38" r="2.2" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/>
-          <circle cx="195" cy="20" r="1.6" fill="#fde047" class="sparkle-twinkle"/>
-          <circle cx="255" cy="34" r="2" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/>
+          <circle cx="316" cy="34" r="15" fill="#fef08a"/>
+          <circle cx="322" cy="29" r="13" fill="${skyTop}"/>
+          <circle cx="52" cy="26" r="2" fill="#fef9c3" class="sparkle-twinkle"/>
+          <circle cx="118" cy="42" r="2.4" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/>
+          <circle cx="195" cy="22" r="1.8" fill="#fde047" class="sparkle-twinkle"/>
+          <circle cx="255" cy="38" r="2.2" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/>
         `
         : `
-          <circle cx="316" cy="30" r="24" fill="#fde047" opacity="0.26"/>
-          <circle cx="316" cy="30" r="14" fill="#facc15"/>
-          <g class="cloud-drift-1" opacity="0.72">
-            <ellipse cx="40" cy="28" rx="18" ry="7" fill="#ffffff"/>
-            <circle cx="33" cy="24" r="8" fill="#ffffff"/>
-            <circle cx="47" cy="24" r="9" fill="#ffffff"/>
+          <circle cx="316" cy="34" r="26" fill="#fde047" opacity="0.28"/>
+          <circle cx="316" cy="34" r="15" fill="#facc15"/>
+          <g class="cloud-drift-1" opacity="0.76">
+            <ellipse cx="40" cy="30" rx="19" ry="7.5" fill="#ffffff"/>
+            <circle cx="33" cy="26" r="8.5" fill="#ffffff"/>
+            <circle cx="48" cy="26" r="9.5" fill="#ffffff"/>
           </g>
-          <g class="cloud-drift-2" opacity="0.52">
-            <ellipse cx="140" cy="44" rx="14" ry="5.5" fill="#f0f9ff"/>
-            <circle cx="135" cy="41" r="6.5" fill="#f0f9ff"/>
-            <circle cx="146" cy="41" r="7" fill="#f0f9ff"/>
+          <g class="cloud-drift-2" opacity="0.55">
+            <ellipse cx="140" cy="48" rx="15" ry="6" fill="#f0f9ff"/>
+            <circle cx="135" cy="45" r="7" fill="#f0f9ff"/>
+            <circle cx="147" cy="45" r="7.5" fill="#f0f9ff"/>
           </g>
         `;
 
       const treeSlots = [
-        { x: 36, y: 118, scale: 0.78, cls: 'sway-slow', minTrees: 1, color: '#22c55e', accent: '#86efac', type: 1 },
-        { x: 86, y: 123, scale: 0.96, cls: 'sway-alt', minTrees: 2, color: '#10b981', accent: '#6ee7b7', type: 0 },
-        { x: 142, y: 116, scale: 1.08, cls: 'sway-slow', minTrees: 4, color: '#f472b6', accent: '#fbcfe8', type: 2 },
-        { x: 198, y: 124, scale: 1.02, cls: 'sway-alt', minTrees: 7, color: '#16a34a', accent: '#86efac', type: 1 },
-        { x: 254, y: 117, scale: 1.14, cls: 'sway-slow', minTrees: 11, color: '#22c55e', accent: '#bbf7d0', type: 0 },
-        { x: 312, y: 122, scale: 1.04, cls: 'sway-alt', minTrees: 16, color: '#f472b6', accent: '#fbcfe8', type: 2 }
+        { x: 48, y: 148, scale: 1.05, cls: 'sway-slow', minTrees: 1, color: '#22c55e', accent: '#86efac', type: 1 },
+        { x: 112, y: 154, scale: 1.18, cls: 'sway-alt', minTrees: 2, color: '#10b981', accent: '#6ee7b7', type: 0 },
+        { x: 180, y: 146, scale: 1.24, cls: 'sway-slow', minTrees: 4, color: '#f472b6', accent: '#fbcfe8', type: 2 },
+        { x: 246, y: 155, scale: 1.16, cls: 'sway-alt', minTrees: 7, color: '#16a34a', accent: '#86efac', type: 1 },
+        { x: 308, y: 149, scale: 1.2, cls: 'sway-slow', minTrees: 11, color: '#22c55e', accent: '#bbf7d0', type: 0 },
+        { x: 342, y: 156, scale: 1.08, cls: 'sway-alt', minTrees: 16, color: '#f472b6', accent: '#fbcfe8', type: 2 }
       ];
 
       let treesSvg = '';
@@ -1719,38 +1719,38 @@
 
       if (totalTrees === 0) {
         treesSvg = `
-          <g class="sway-slow" transform="translate(180, 122)">
-            <path d="M0 0 Q-2 -12 0 -22" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <ellipse cx="-8" cy="-21" rx="8" ry="4" fill="#4ade80" transform="rotate(-24 -8 -21)"/>
-            <ellipse cx="8" cy="-24" rx="8" ry="4" fill="#86efac" transform="rotate(24 8 -24)"/>
+          <g class="sway-slow" transform="translate(180, 150) scale(1.25)">
+            <path d="M0 0 Q-3 -16 0 -30" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-11" cy="-28" rx="11" ry="5.5" fill="#4ade80" transform="rotate(-24 -11 -28)"/>
+            <ellipse cx="11" cy="-32" rx="11" ry="5.5" fill="#86efac" transform="rotate(24 11 -32)"/>
           </g>
         `;
       }
 
       const butterflySvg = totalTrees >= 1 ? `
         <g class="butterfly-flutter">
-          <g transform="translate(115, 68)">
-            <ellipse class="wing-flap" cx="-4" cy="0" rx="5" ry="3.5" fill="#fde047"/>
-            <ellipse class="wing-flap" cx="4" cy="0" rx="5" ry="3.5" fill="#facc15"/>
-            <line x1="0" y1="-2" x2="0" y2="2" stroke="#78350f" stroke-width="1.4"/>
+          <g transform="translate(135, 86)">
+            <ellipse class="wing-flap" cx="-5" cy="0" rx="6" ry="4" fill="#fde047"/>
+            <ellipse class="wing-flap" cx="5" cy="0" rx="6" ry="4" fill="#facc15"/>
+            <line x1="0" y1="-2.5" x2="0" y2="2.5" stroke="#78350f" stroke-width="1.6"/>
           </g>
         </g>
       ` : '';
 
       const flowersAndGrassSvg = `
         <g class="grass-wave">
-          <path d="M22 146 L19 136 M26 146 L26 134 M30 146 L33 137" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
-          <path d="M226 147 L223 137 M230 147 L230 135 M234 147 L237 138" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
+          <path d="M24 178 L20 166 M29 178 L29 164 M34 178 L38 167" stroke="#86efac" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M266 179 L262 167 M271 179 L271 165 M276 179 L280 168" stroke="#86efac" stroke-width="2.4" stroke-linecap="round"/>
         </g>
-        <circle cx="58" cy="134" r="3" fill="#fde047" class="sparkle-twinkle"/>
-        <circle cx="164" cy="138" r="3" fill="#f472b6" class="sparkle-twinkle sparkle-delay"/>
-        <circle cx="284" cy="133" r="3" fill="#fef08a" class="sparkle-twinkle"/>
+        <circle cx="72" cy="166" r="3.6" fill="#fde047" class="sparkle-twinkle"/>
+        <circle cx="182" cy="171" r="3.6" fill="#f472b6" class="sparkle-twinkle sparkle-delay"/>
+        <circle cx="298" cy="165" r="3.6" fill="#fef08a" class="sparkle-twinkle"/>
       `;
 
       const stageLabel = totalTrees >= 16 ? 'Kadim Orman' : totalTrees >= 7 ? 'Renkli Koru' : totalTrees >= 1 ? 'Genç Fidanlık' : 'İlk Filiz';
 
       sceneEl.innerHTML = `
-        <svg viewBox="0 0 360 152" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 360 186" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${skyTop}"/>
@@ -1758,16 +1758,16 @@
               <stop offset="100%" stop-color="${skyBottom}"/>
             </linearGradient>
           </defs>
-          <rect width="360" height="152" fill="url(#skyGrad)"/>
+          <rect width="360" height="186" fill="url(#skyGrad)"/>
           ${celestial}
-          <ellipse cx="95" cy="126" rx="165" ry="30" fill="${hillBack}" opacity="0.72"/>
-          <ellipse cx="265" cy="132" rx="185" ry="32" fill="${hillMid}" opacity="0.88"/>
-          <ellipse cx="180" cy="148" rx="225" ry="26" fill="${hillFront}"/>
+          <ellipse cx="95" cy="152" rx="175" ry="34" fill="${hillBack}" opacity="0.72"/>
+          <ellipse cx="265" cy="158" rx="195" ry="36" fill="${hillMid}" opacity="0.88"/>
+          <ellipse cx="180" cy="180" rx="235" ry="28" fill="${hillFront}"/>
           ${treesSvg}
           ${butterflySvg}
           ${flowersAndGrassSvg}
-          <rect x="10" y="10" width="114" height="22" rx="11" fill="rgba(2,44,34,0.72)"/>
-          <text x="67" y="25" text-anchor="middle" fill="#ecfdf5" font-size="10.5" font-weight="800">${stageLabel} • ${totalTrees} 🌳</text>
+          <rect x="10" y="10" width="118" height="23" rx="11.5" fill="rgba(2,44,34,0.74)"/>
+          <text x="69" y="25.5" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="800">${stageLabel} • ${totalTrees} 🌳</text>
         </svg>
       `;
     }
