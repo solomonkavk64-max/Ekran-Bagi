@@ -3,45 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#064e3b" />
   <title>Ekran Bağı</title>
   <meta name="description" content="Telefonunu gün içinde kaç kez eline aldığını ve zamanının nereye gittiğini gösteren akıllı dijital farkındalık sayacı." />
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #052e2b;
+      --card: rgba(15, 42, 46, 0.84);
+      --text: #ffffff;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
       --good: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
-      --gold: #fbbf24;
-      --silver: #cbd5e1;
-      --bronze: #d97706;
+      --danger: #f43f5e;
+      --gold: #facc15;
+      --silver: #e2e8f0;
+      --bronze: #fb923c;
       --forest: #10b981;
-      --brain: #8b5cf6;
+      --brain: #a855f7;
     }
 
-    /* Katmanlı Dijital Orman Arka Planı */
+    /* CANLI VE RENKLİ KATMANLI ORMAN ARKA PLANI */
     body::before {
       content: '';
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       z-index: -1;
-      background-color: var(--bg);
+      background-color: #064e3b;
       background-image:
-        linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 0%, transparent 32%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Cg fill='%23047857' fill-opacity='0.07'%3E%3Cpath d='M200 20C180 50 160 50 140 20L140 150L260 150L260 20C240 50 220 50 200 20Z'/%3E%3Cpath d='M330 50C310 80 290 80 270 50L270 180L390 180L390 50C370 80 350 80 330 50Z'/%3E%3Cpath d='M70 50C50 80 30 80 10 50L10 180L130 180L130 50C110 80 90 80 70 50Z'/%3E%3C/g%3E%3Cg fill='%23059669' fill-opacity='0.09'%3E%3Cpath d='M200 120C170 160 140 160 110 120L110 250L290 250L290 120C260 160 230 160 200 120Z'/%3E%3C/g%3E%3C/svg%3E"),
-        linear-gradient(180deg, var(--bg) 0%, #053e29 100%);
-      background-repeat: repeat, repeat, no-repeat;
-      background-position: center top, center center, center center;
-      background-size: auto, 350px auto, cover;
+        /* Güneş ışığı parıltısı */
+        radial-gradient(circle at 82% 10%, rgba(253, 224, 71, 0.32) 0%, rgba(52, 211, 153, 0.14) 32%, transparent 62%),
+        /* Çok katmanlı canlı çam & dağ silüetleri */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9' stop-opacity='0.38'/%3E%3Cstop offset='45%25' stop-color='%2310b981' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23064e3b' stop-opacity='0.95'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23sky)'/%3E%3Ccircle cx='660' cy='85' r='36' fill='%23fde047' opacity='0.55'/%3E%3Ccircle cx='660' cy='85' r='58' fill='%23fef08a' opacity='0.2'/%3E%3Cpath d='M0 320 Q180 230 380 300 T800 260 L800 600 L0 600 Z' fill='%230d9488' opacity='0.48'/%3E%3Cpath d='M0 390 Q240 310 480 380 T800 340 L800 600 L0 600 Z' fill='%23059669' opacity='0.72'/%3E%3Cg fill='%23047857' opacity='0.88'%3E%3Cpolygon points='70,290 35,430 105,430'/%3E%3Cpolygon points='70,340 25,490 115,490'/%3E%3Cpolygon points='210,320 175,460 245,460'/%3E%3Cpolygon points='210,370 165,520 255,520'/%3E%3Cpolygon points='620,280 580,440 660,440'/%3E%3Cpolygon points='620,335 570,500 670,500'/%3E%3Cpolygon points='740,310 705,460 775,460'/%3E%3C/g%3E%3Cpath d='M0 470 Q200 420 430 475 T800 445 L800 600 L0 600 Z' fill='%23065f46'/%3E%3Cg fill='%23022c22'%3E%3Cpolygon points='30,380 0,560 65,560'/%3E%3Cpolygon points='135,410 95,580 175,580'/%3E%3Cpolygon points='330,425 295,590 365,590'/%3E%3Cpolygon points='515,405 475,585 555,585'/%3E%3Cpolygon points='695,390 655,580 735,580'/%3E%3C/g%3E%3C/svg%3E"),
+        /* Zengin gökyüzü-orman taban gradyanı */
+        linear-gradient(180deg, #0c4a6e 0%, #0f766e 42%, #065f46 78%, #022c22 100%);
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center bottom;
       transform: translateZ(0);
     }
 
@@ -60,15 +60,17 @@
 
     /* Haftalık Şampiyon Bandı */
     .champion-banner {
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.18), rgba(16, 185, 129, 0.16));
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 14px;
-      padding: 10px 14px;
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.34), rgba(16, 185, 129, 0.32));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      border-radius: 16px;
+      padding: 11px 14px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 0.8rem;
-      color: #fef3c7;
+      font-size: 0.82rem;
+      color: #fef9c3;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
     .champion-top-row {
       display: flex;
@@ -78,26 +80,27 @@
     }
     .champion-name {
       font-weight: 800;
-      color: var(--gold);
+      color: #fde047;
     }
     .champion-badge {
-      background: rgba(251, 191, 36, 0.22);
-      color: var(--gold);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
+      background: rgba(250, 204, 21, 0.28);
+      color: #fef08a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: 99px;
       white-space: nowrap;
     }
     .champion-gap {
-      font-size: 0.72rem;
-      color: #a7f3d0;
+      font-size: 0.74rem;
+      color: #d1fae5;
     }
 
     .evening-banner {
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      color: #ede9fe;
+      background: linear-gradient(120deg, rgba(168, 85, 247, 0.32), rgba(59, 130, 246, 0.28));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #f3e8ff;
       border-radius: 14px;
       padding: 10px 14px;
       font-size: 0.78rem;
@@ -107,10 +110,17 @@
 
     header { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; flex-wrap: wrap; gap: 8px; }
     .brand-wrap { display: flex; flex-direction: column; }
-    header h1 { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #6ee7b7, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     .nick-tag {
-      font-size: 0.75rem;
-      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #bae6fd;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -119,27 +129,29 @@
     }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .action-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 11px;
       font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
     }
-    .action-btn:active { background: rgba(255, 255, 255, 0.15); }
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); display: inline-block; margin-left: 2px; }
-    .status-dot.offline { background: var(--warn); }
+    .action-btn:active { background: rgba(255, 255, 255, 0.28); }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; display: inline-block; margin-left: 2px; }
+    .status-dot.offline { background: var(--warn); box-shadow: none; }
 
     /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 44, 34, 0.82);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -148,15 +160,15 @@
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(165deg, #0f2933, #064e3b);
+      border: 1px solid rgba(110, 231, 183, 0.35);
       border-radius: 22px;
       padding: 20px;
       width: 100%;
       max-width: 390px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
     }
     .modal-header {
       display: flex;
@@ -164,17 +176,17 @@
       align-items: center;
       margin-bottom: 14px;
     }
-    .modal-title { font-size: 1.05rem; font-weight: 700; }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: #ecfdf5; }
     .close-btn {
       background: none;
       border: none;
-      color: var(--muted);
-      font-size: 1.3rem;
+      color: #a7f3d0;
+      font-size: 1.4rem;
       cursor: pointer;
     }
     .nick-input {
-      background: var(--bg);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(2, 44, 34, 0.75);
+      border: 1px solid rgba(110, 231, 183, 0.35);
       color: var(--text);
       padding: 10px 12px;
       border-radius: 10px;
@@ -182,16 +194,16 @@
       width: 100%;
       outline: none;
     }
-    .nick-input:focus { border-color: var(--accent); }
+    .nick-input:focus { border-color: #34d399; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .btn-save {
       flex: 2;
-      background: var(--accent);
-      color: #0f172a;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      color: #022c22;
       border: none;
       padding: 11px;
       border-radius: 12px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.9rem;
       cursor: pointer;
     }
@@ -201,7 +213,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(2, 44, 34, 0.65);
       padding: 4px;
       border-radius: 12px;
       margin-bottom: 14px;
@@ -210,7 +222,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 5px;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(2, 44, 34, 0.65);
       padding: 4px;
       border-radius: 12px;
       margin-bottom: 14px;
@@ -218,16 +230,16 @@
     .report-tab {
       background: transparent;
       border: none;
-      color: var(--muted);
+      color: #cbd5e1;
       padding: 8px 4px;
       border-radius: 8px;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     .report-tab.active {
-      background: var(--accent);
-      color: #0f172a;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      color: #022c22;
     }
 
     .rank-list { display: flex; flex-direction: column; gap: 8px; }
@@ -235,15 +247,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(6, 78, 59, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 10px 12px;
       border-radius: 12px;
       gap: 8px;
     }
     .rank-item.me {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
     }
     .rank-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .rank-pos {
@@ -251,31 +263,31 @@
       height: 28px;
       flex-shrink: 0;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.85rem;
       font-weight: 800;
     }
-    .rank-pos.top1 { background: rgba(251, 191, 36, 0.25); color: var(--gold); }
-    .rank-pos.top2 { background: rgba(203, 213, 225, 0.25); color: var(--silver); }
-    .rank-pos.top3 { background: rgba(217, 119, 6, 0.25); color: var(--bronze); }
+    .rank-pos.top1 { background: rgba(250, 204, 21, 0.35); color: #fde047; }
+    .rank-pos.top2 { background: rgba(226, 232, 240, 0.35); color: #f8fafc; }
+    .rank-pos.top3 { background: rgba(251, 146, 60, 0.35); color: #fed7aa; }
     .rank-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
-    .rank-sub { font-size: 0.7rem; color: var(--muted); }
+    .rank-sub { font-size: 0.7rem; color: #cbd5e1; }
     .rank-badge-pill {
       display: inline-block;
       margin-top: 3px;
       font-size: 0.66rem;
       font-weight: 700;
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.15);
-      padding: 1px 6px;
+      color: #fef08a;
+      background: rgba(250, 204, 21, 0.22);
+      padding: 1px 7px;
       border-radius: 99px;
     }
     .rank-right { text-align: right; flex-shrink: 0; }
-    .rank-trees { font-size: 0.92rem; font-weight: 800; color: #a7f3d0; }
-    .rank-mins { font-size: 0.72rem; color: var(--muted); }
+    .rank-trees { font-size: 0.92rem; font-weight: 800; color: #6ee7b7; }
+    .rank-mins { font-size: 0.72rem; color: #cbd5e1; }
 
     .day-stat-grid {
       display: grid;
@@ -284,18 +296,18 @@
       margin-bottom: 12px;
     }
     .day-stat-box {
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(2, 44, 34, 0.6);
       border-radius: 12px;
       padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(110, 231, 183, 0.22);
       text-align: center;
     }
-    .day-stat-label { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-    .day-stat-val { font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+    .day-stat-label { font-size: 0.74rem; color: #cbd5e1; margin-bottom: 4px; }
+    .day-stat-val { font-size: 1.08rem; font-weight: 800; color: #7dd3fc; }
 
     .reason-summary-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(2, 44, 34, 0.6);
+      border: 1px solid rgba(110, 231, 183, 0.22);
       border-radius: 12px;
       padding: 12px;
       font-size: 0.8rem;
@@ -305,34 +317,34 @@
       color: var(--text);
       margin-bottom: 8px;
     }
-    .reason-bar-row {
-      margin-bottom: 7px;
-    }
+    .reason-bar-row { margin-bottom: 7px; }
     .reason-bar-top {
       display: flex;
       justify-content: space-between;
       font-size: 0.74rem;
-      color: var(--muted);
+      color: #e2e8f0;
       margin-bottom: 3px;
     }
     .reason-bar-track {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 99px;
       overflow: hidden;
     }
     .reason-bar-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, #34d399, #38bdf8);
       border-radius: 99px;
     }
 
-    /* Zihin Egzersizi Kartı */
+    /* Zihin Egzersizi Kartı - Canlı Mor & Pembe Tonları */
     .brain-card {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(56, 189, 248, 0.08));
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(107, 33, 168, 0.55), rgba(30, 58, 138, 0.52));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(216, 180, 254, 0.48);
+      border-radius: 20px;
       padding: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
     }
     .brain-header {
       display: flex;
@@ -341,36 +353,37 @@
       margin-bottom: 8px;
       gap: 6px;
     }
-    .brain-title { font-size: 0.92rem; font-weight: 700; color: #ddd6fe; display: flex; align-items: center; gap: 6px; }
+    .brain-title { font-size: 0.95rem; font-weight: 800; color: #f3e8ff; display: flex; align-items: center; gap: 6px; }
     .brain-record {
-      background: rgba(139, 92, 246, 0.25);
-      color: #ede9fe;
+      background: rgba(216, 180, 254, 0.28);
+      color: #faf5ff;
       font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
+      font-weight: 800;
+      padding: 3px 10px;
       border-radius: 99px;
       white-space: nowrap;
     }
-    .brain-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .brain-desc { font-size: 0.78rem; color: #e9d5ff; margin-bottom: 10px; line-height: 1.4; }
     .brain-mini-stats {
       display: flex;
       justify-content: space-between;
       background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(216, 180, 254, 0.25);
       border-radius: 10px;
       padding: 7px 10px;
-      font-size: 0.73rem;
-      color: #ddd6fe;
+      font-size: 0.74rem;
+      color: #f3e8ff;
       margin-bottom: 10px;
     }
     .brain-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .br-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      color: #ffffff;
       padding: 9px 6px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.76rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -378,14 +391,14 @@
       gap: 3px;
       text-align: center;
     }
-    .br-btn:active { background: rgba(139, 92, 246, 0.3); }
+    .br-btn:active { background: rgba(192, 132, 252, 0.38); }
     .br-score-pill {
       margin-top: 2px;
       font-size: 0.65rem;
-      font-weight: 700;
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.22);
-      padding: 2px 6px;
+      font-weight: 800;
+      color: #fae8ff;
+      background: rgba(168, 85, 247, 0.35);
+      padding: 2px 7px;
       border-radius: 99px;
     }
 
@@ -397,7 +410,7 @@
     .game-cell {
       aspect-ratio: 1;
       background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 12px;
       color: var(--text);
       font-size: 1.25rem;
@@ -411,18 +424,18 @@
     .game-cell.small-txt { font-size: 1rem; border-radius: 9px; }
     .game-cell:active { transform: scale(0.94); }
     .game-cell.done {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--good);
-      color: var(--good);
+      background: rgba(34, 197, 94, 0.32);
+      border-color: #4ade80;
+      color: #86efac;
     }
     .game-cell.lit {
-      background: var(--brain);
-      border-color: #ddd6fe;
-      box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+      background: #a855f7;
+      border-color: #f3e8ff;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.75);
     }
     .game-cell.wrong {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: var(--danger);
+      background: rgba(244, 63, 94, 0.35);
+      border-color: #fb7185;
     }
     .stroop-word {
       text-align: center;
@@ -430,9 +443,9 @@
       font-weight: 900;
       letter-spacing: 1px;
       padding: 18px 10px;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.82);
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       margin: 12px 0;
     }
     .stroop-grid {
@@ -444,10 +457,10 @@
     .stroop-btn {
       padding: 11px 8px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.72);
       color: var(--text);
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.88rem;
       cursor: pointer;
     }
@@ -456,27 +469,29 @@
     .game-status {
       text-align: center;
       font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent);
+      font-weight: 700;
+      color: #7dd3fc;
       min-height: 22px;
     }
     .game-score-box {
       margin-top: 10px;
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(139, 92, 246, 0.35);
+      background: rgba(168, 85, 247, 0.24);
+      border: 1px solid rgba(216, 180, 254, 0.45);
       border-radius: 12px;
       padding: 9px 12px;
       text-align: center;
       font-size: 0.8rem;
-      color: #ede9fe;
+      color: #f3e8ff;
     }
 
-    /* Dijital Orman Kartı & Canlı SVG Sahne */
+    /* Dijital Orman Kartı - Canlı Zümrüt & Turkuaz */
     .forest-card {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.08));
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(6, 95, 70, 0.68), rgba(13, 148, 136, 0.52));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      border-radius: 20px;
       padding: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
     }
     .forest-header {
       display: flex;
@@ -485,37 +500,39 @@
       margin-bottom: 10px;
       gap: 6px;
     }
-    .forest-title { font-size: 0.92rem; font-weight: 700; color: #a7f3d0; display: flex; align-items: center; gap: 6px; }
+    .forest-title { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; display: flex; align-items: center; gap: 6px; }
     .forest-controls { display: flex; align-items: center; gap: 6px; }
     .sound-toggle-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       color: var(--text);
       border-radius: 99px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
+      padding: 3px 9px;
+      font-size: 0.74rem;
       cursor: pointer;
     }
     .forest-score {
-      background: rgba(16, 185, 129, 0.25);
-      color: #d1fae5;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 9px;
+      background: rgba(52, 211, 153, 0.32);
+      border: 1px solid rgba(167, 243, 208, 0.45);
+      color: #ecfdf5;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
       border-radius: 99px;
       cursor: pointer;
     }
 
     .scene-box {
       width: 100%;
-      height: 112px;
-      border-radius: 14px;
+      height: 118px;
+      border-radius: 15px;
       overflow: hidden;
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(167, 243, 208, 0.45);
       margin-bottom: 12px;
       position: relative;
-      background: #0b192c;
+      background: #0284c7;
       cursor: pointer;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.15);
     }
     .sway-slow {
       transform-box: fill-box;
@@ -532,29 +549,29 @@
       50% { transform: rotate(2.2deg); }
     }
 
-    .forest-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+    .forest-desc { font-size: 0.8rem; color: #d1fae5; margin-bottom: 12px; line-height: 1.4; }
     .forest-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .fo-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(167, 243, 208, 0.45);
+      color: #ffffff;
       padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 0.8rem;
+      border-radius: 13px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
-    .fo-btn:active { background: rgba(16, 185, 129, 0.3); }
+    .fo-btn:active { background: rgba(52, 211, 153, 0.38); }
     .fo-reward-tag {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      color: #a7f3d0;
-      background: rgba(16, 185, 129, 0.2);
-      padding: 2px 7px;
+      color: #022c22;
+      background: linear-gradient(90deg, #6ee7b7, #fde047);
+      padding: 2px 8px;
       border-radius: 99px;
     }
 
@@ -594,44 +611,43 @@
       flex-direction: column;
       align-items: center;
     }
-    .fo-tree-icon {
-      font-size: 2rem;
-      line-height: 1.1;
-    }
+    .fo-tree-icon { font-size: 2rem; line-height: 1.1; }
     .fo-timer {
       font-size: 1.45rem;
       font-weight: 800;
-      color: #a7f3d0;
+      color: #ecfdf5;
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
     }
     .fo-cancel {
       margin-top: 8px;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #fca5a5;
+      background: rgba(244, 63, 94, 0.25);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #ffe4e6;
       padding: 6px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
     }
     .fo-status-msg {
       margin-top: 8px;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
-      padding: 7px 10px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
     }
-    .fo-status-msg.fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .fo-status-msg.fail { background: rgba(244, 63, 94, 0.28); color: #ffe4e6; border: 1px solid rgba(251, 113, 133, 0.45); }
     .fo-status-msg.win {
-      background: rgba(16, 185, 129, 0.22);
-      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.35);
+      color: #ecfdf5;
+      border: 1px solid rgba(110, 231, 183, 0.55);
       animation: winGlow 0.9s ease;
     }
     @keyframes winGlow {
       0% { transform: scale(0.95); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
-      50% { transform: scale(1.03); box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
+      50% { transform: scale(1.03); box-shadow: 0 0 18px rgba(52, 211, 153, 0.55); }
       100% { transform: scale(1); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
     }
 
@@ -642,22 +658,20 @@
       margin-bottom: 14px;
     }
     .species-card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(2, 44, 34, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       padding: 10px;
       text-align: center;
     }
     .species-card.unlocked {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.1);
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.22);
     }
-    .species-card.locked {
-      opacity: 0.55;
-    }
+    .species-card.locked { opacity: 0.55; }
     .species-emoji { font-size: 1.6rem; }
     .species-name { font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
-    .species-req { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .species-req { font-size: 0.68rem; color: #cbd5e1; margin-top: 2px; }
 
     .forest-grid {
       display: grid;
@@ -666,8 +680,8 @@
       margin-top: 10px;
     }
     .forest-tree-item {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(2, 44, 34, 0.65);
+      border: 1px solid rgba(110, 231, 183, 0.35);
       border-radius: 12px;
       padding: 8px 6px;
       text-align: center;
@@ -677,19 +691,29 @@
       gap: 3px;
     }
     .forest-tree-emoji { font-size: 1.6rem; }
-    .forest-tree-label { font-size: 0.68rem; color: var(--muted); }
+    .forest-tree-label { font-size: 0.68rem; color: #d1fae5; }
 
+    /* Hero Kart - Canlı Okyanus & Zümrüt Cam Efekti */
     .hero-card {
-      background: var(--card);
+      background: linear-gradient(155deg, rgba(14, 116, 144, 0.58), rgba(6, 78, 59, 0.62));
+      backdrop-filter: blur(12px);
       border-radius: 24px;
       padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(125, 211, 252, 0.42);
     }
-    .hero-label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-    .hero-count { font-size: 4rem; font-weight: 800; line-height: 1.1; margin: 8px 0; color: var(--accent); }
-    .hero-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .hero-label { font-size: 0.85rem; font-weight: 700; color: #bae6fd; text-transform: uppercase; letter-spacing: 1px; }
+    .hero-count {
+      font-size: 4.1rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 8px 0;
+      background: linear-gradient(180deg, #ffffff 20%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { font-size: 0.85rem; color: #e0f2fe; margin-bottom: 12px; }
 
     .stats-strip {
       display: grid;
@@ -698,82 +722,89 @@
       margin-top: 12px;
     }
     .time-spent-box {
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 14px;
-      padding: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    .today-tree-box {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      background: rgba(56, 189, 248, 0.24);
+      border: 1px solid rgba(125, 211, 252, 0.45);
       border-radius: 14px;
       padding: 10px;
       font-size: 0.88rem;
       font-weight: 700;
-      color: #a7f3d0;
+      color: #e0f2fe;
+    }
+    .today-tree-box {
+      background: rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(110, 231, 183, 0.5);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ecfdf5;
     }
 
     .comparison-badge {
       display: inline-block;
       margin-top: 12px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 99px;
       font-size: 0.8rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f0f9ff;
     }
 
+    /* Neden Seçimi Kartı */
     .reason-card {
-      background: var(--card);
-      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(15, 118, 110, 0.52), rgba(30, 58, 138, 0.45));
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
       padding: 16px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(94, 234, 212, 0.38);
     }
-    .reason-title { font-size: 0.85rem; color: var(--text); font-weight: 600; margin-bottom: 8px; text-align: center; }
+    .reason-title { font-size: 0.88rem; color: #ffffff; font-weight: 700; margin-bottom: 8px; text-align: center; }
     .reason-insight {
       font-size: 0.76rem;
-      color: var(--accent);
+      font-weight: 600;
+      color: #fef08a;
       text-align: center;
       margin-bottom: 12px;
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.32);
       padding: 6px 10px;
       border-radius: 10px;
     }
     .reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .reason-btn {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: var(--text);
       padding: 10px 8px;
       border-radius: 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
       transition: all 0.2s ease;
     }
-    .reason-btn:active:not(:disabled) { transform: scale(0.97); background: rgba(56, 189, 248, 0.2); border-color: var(--accent); }
-    .reason-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .reason-btn.selected { opacity: 1; border-color: var(--good); background: rgba(34, 197, 94, 0.15); }
+    .reason-btn:active:not(:disabled) { transform: scale(0.97); background: rgba(56, 189, 248, 0.32); border-color: #7dd3fc; }
+    .reason-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .reason-btn.selected { opacity: 1; border-color: #4ade80; background: rgba(34, 197, 94, 0.28); }
     .reason-badge {
-      background: rgba(56, 189, 248, 0.2);
-      color: var(--accent);
-      font-weight: 700;
+      background: rgba(56, 189, 248, 0.32);
+      color: #e0f2fe;
+      font-weight: 800;
       font-size: 0.75rem;
       padding: 2px 7px;
       border-radius: 99px;
     }
 
+    /* Takvim Kartı */
     .calendar-card {
       background: var(--card);
-      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
       padding: 16px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(110, 231, 183, 0.32);
     }
     .cal-header {
       display: flex;
@@ -781,9 +812,9 @@
       align-items: center;
       margin-bottom: 12px;
     }
-    .cal-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .cal-title { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; }
     .cal-nav {
-      background: rgba(255,255,255,0.08);
+      background: rgba(255, 255, 255, 0.16);
       border: none;
       color: var(--text);
       width: 28px;
@@ -797,7 +828,8 @@
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
       font-size: 0.72rem;
-      color: var(--muted);
+      font-weight: 700;
+      color: #a7f3d0;
       margin-bottom: 6px;
     }
     .cal-grid {
@@ -807,7 +839,7 @@
     }
     .cal-day {
       aspect-ratio: 1;
-      background: rgba(255,255,255,0.03);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       display: flex;
       flex-direction: column;
@@ -819,15 +851,15 @@
       cursor: pointer;
     }
     .cal-day.empty { background: transparent; cursor: default; }
-    .cal-day.today { border-color: var(--accent); font-weight: 700; }
+    .cal-day.today { border-color: #fde047; font-weight: 800; }
     .cal-day.has-trees {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.32);
+      border-color: rgba(110, 231, 183, 0.65);
     }
     .cal-tree-pill {
       font-size: 0.68rem;
-      font-weight: 700;
-      color: #a7f3d0;
+      font-weight: 800;
+      color: #ecfdf5;
       line-height: 1.1;
       margin-top: 2px;
     }
@@ -835,20 +867,22 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .stat-card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border-radius: 18px;
       padding: 16px;
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(125, 211, 252, 0.28);
     }
-    .stat-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
-    .stat-val { font-size: 1.35rem; font-weight: 700; }
+    .stat-title { font-size: 0.8rem; color: #bae6fd; margin-bottom: 6px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: #ffffff; }
 
     .heatmap-card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       border-radius: 18px;
       padding: 18px;
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(125, 211, 252, 0.28);
     }
-    .heatmap-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .heatmap-title { font-size: 0.85rem; font-weight: 700; color: #bae6fd; margin-bottom: 12px; display: flex; justify-content: space-between; }
     .heatmap-bars {
       display: grid;
       grid-template-columns: repeat(24, 1fr);
@@ -857,40 +891,44 @@
       align-items: end;
     }
     .bar {
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(255, 255, 255, 0.16);
       border-radius: 3px;
       min-height: 4px;
       transition: height 0.3s ease, background 0.3s ease;
     }
-    .bar.active { background: var(--accent); }
+    .bar.active { background: linear-gradient(180deg, #fde047, #34d399); }
     .heatmap-labels {
       display: flex;
       justify-content: space-between;
       font-size: 0.7rem;
-      color: var(--muted);
+      color: #cbd5e1;
       margin-top: 6px;
     }
 
     .tip-card {
-      background: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.25);
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.32), rgba(250, 204, 21, 0.22));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(110, 231, 183, 0.5);
       border-radius: 16px;
       padding: 14px 16px;
       font-size: 0.9rem;
-      color: #dcfce7;
+      font-weight: 600;
+      color: #ecfdf5;
       line-height: 1.4;
     }
     .btn-manual {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.15);
-      color: var(--muted);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
       padding: 12px;
       border-radius: 14px;
       font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       width: 100%;
     }
-    .btn-manual:active { background: rgba(255,255,255,0.05); }
+    .btn-manual:active { background: rgba(255, 255, 255, 0.25); }
   </style>
 </head>
 <body>
@@ -974,15 +1012,15 @@
       <div id="forestActiveArea" class="fo-active-box" style="display: none;">
         <div class="focus-ring-wrap">
           <svg class="focus-ring-svg" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="rgba(15,23,42,0.55)" stroke="rgba(16,185,129,0.2)" stroke-width="7"></circle>
-            <circle id="focusProgressCircle" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+            <circle cx="60" cy="60" r="52" fill="rgba(2,44,34,0.65)" stroke="rgba(167,243,208,0.28)" stroke-width="7"></circle>
+            <circle id="focusProgressCircle" cx="60" cy="60" r="52" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
           </svg>
           <div class="focus-ring-center">
             <div class="fo-tree-icon" id="forestTreeIcon">🌱</div>
             <div class="fo-timer" id="forestTimer">15:00</div>
           </div>
         </div>
-        <div style="font-size: 0.75rem; color: #a7f3d0;" id="forestStatusText">Arka planda fidan büyüyor...</div>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #ecfdf5;" id="forestStatusText">Arka planda fidan büyüyor...</div>
         <button class="fo-cancel" onclick="cancelForest()">Vazgeç / Fidanı Sök</button>
       </div>
       <div id="forestMsg" class="fo-status-msg" style="display: none;"></div>
@@ -1107,7 +1145,7 @@
         <div class="modal-title">🌲 Dijital Koruluğun</div>
         <button class="close-btn" onclick="closeForestModal()">×</button>
       </div>
-      <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4;">
+      <p style="font-size: 0.78rem; color: #d1fae5; margin-bottom: 10px; line-height: 1.4;">
         Toplam ağacın arttıkça yeni ağaç türlerinin kilidi açılır:
       </p>
       <div class="species-grid" id="forestSpeciesGrid"></div>
@@ -1123,7 +1161,7 @@
         <div class="modal-title">👤 Takma Adını Belirle</div>
         <button class="close-btn" onclick="closeNicknameModal()">×</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4;">
+      <p style="font-size: 0.82rem; color: #d1fae5; margin-bottom: 12px; line-height: 1.4;">
         Ağaç sıralamasında ve haftalık kupada görünecek takma adını yaz (En fazla 18 karakter).
       </p>
       <input type="text" id="inNickname" class="nick-input" maxlength="18" placeholder="Örn: OrmanMuhafızı" />
@@ -1140,7 +1178,7 @@
         <div class="modal-title">🌲 Ağaç Dikme Sıralaması</div>
         <button class="close-btn" onclick="closeLeaderboardModal()">×</button>
       </div>
-      <p style="font-size: 0.76rem; color: var(--muted); margin-bottom: 10px;">
+      <p style="font-size: 0.76rem; color: #d1fae5; margin-bottom: 10px;">
         En çok ağaç diken kullanıcılar zirvede yer alır!
       </p>
       <div class="rank-tabs">
@@ -1149,7 +1187,7 @@
         <button class="report-tab" id="rankMonthly" onclick="switchRankTab('monthly')">Aylık</button>
       </div>
       <div id="leaderboardContent">
-        <div style="text-align: center; color: var(--muted); padding: 20px;">Yükleniyor...</div>
+        <div style="text-align: center; color: #cbd5e1; padding: 20px;">Yükleniyor...</div>
       </div>
     </div>
   </div>
@@ -1234,7 +1272,7 @@
       } catch(e) {}
     }
 
-    // --- CANLI BÜYÜYEN SVG KORULUK SAHNESİ ---
+    // --- CANLI BÜYÜYEN RENKLİ SVG KORULUK SAHNESİ ---
     function renderLiveForestScene() {
       const sceneEl = document.getElementById('liveForestScene');
       if (!sceneEl) return;
@@ -1242,34 +1280,35 @@
       const hour = new Date().getHours();
       const isNight = hour >= 20 || hour < 6;
 
-      const skyTop = isNight ? '#091124' : '#0ea5e9';
-      const skyBottom = isNight ? '#1e1b4b' : '#bae6fd';
-      const hillBack = isNight ? '#0f2924' : '#34d399';
-      const hillFront = isNight ? '#064e3b' : '#059669';
+      const skyTop = isNight ? '#1e1b4b' : '#0284c7';
+      const skyMid = isNight ? '#312e81' : '#38bdf8';
+      const skyBottom = isNight ? '#064e3b' : '#fef08a';
+      const hillBack = isNight ? '#065f46' : '#34d399';
+      const hillFront = isNight ? '#047857' : '#10b981';
 
       const celestial = isNight
-        ? `<circle cx="325" cy="24" r="10" fill="#fef08a" opacity="0.9"/><circle cx="329" cy="21" r="9" fill="${skyTop}"/>`
-        : `<circle cx="325" cy="24" r="12" fill="#fde047" opacity="0.9"/>`;
+        ? `<circle cx="322" cy="24" r="11" fill="#fef08a"/><circle cx="327" cy="20" r="10" fill="${skyTop}"/>`
+        : `<circle cx="322" cy="24" r="18" fill="#fde047" opacity="0.3"/><circle cx="322" cy="24" r="12" fill="#facc15"/>`;
 
       const treeSlots = [
-        { x: 35, y: 84, scale: 0.72, cls: 'sway-slow', minTrees: 1 },
-        { x: 82, y: 88, scale: 0.9, cls: 'sway-alt', minTrees: 2 },
-        { x: 135, y: 82, scale: 1.05, cls: 'sway-slow', minTrees: 4 },
-        { x: 192, y: 89, scale: 0.95, cls: 'sway-alt', minTrees: 7 },
-        { x: 248, y: 84, scale: 1.12, cls: 'sway-slow', minTrees: 11 },
-        { x: 305, y: 88, scale: 1.0, cls: 'sway-alt', minTrees: 16 }
+        { x: 35, y: 86, scale: 0.76, cls: 'sway-slow', minTrees: 1, color: '#22c55e', accent: '#86efac' },
+        { x: 85, y: 90, scale: 0.92, cls: 'sway-alt', minTrees: 2, color: '#10b981', accent: '#6ee7b7' },
+        { x: 138, y: 84, scale: 1.05, cls: 'sway-slow', minTrees: 4, color: '#f472b6', accent: '#fbcfe8' },
+        { x: 194, y: 91, scale: 0.96, cls: 'sway-alt', minTrees: 7, color: '#34d399', accent: '#a7f3d0' },
+        { x: 250, y: 85, scale: 1.12, cls: 'sway-slow', minTrees: 11, color: '#f59e0b', accent: '#fde68a' },
+        { x: 306, y: 89, scale: 1.02, cls: 'sway-alt', minTrees: 16, color: '#22c55e', accent: '#bbf7d0' }
       ];
 
       let treesSvg = '';
-      treeSlots.forEach((slot, idx) => {
+      treeSlots.forEach(slot => {
         if (totalTrees >= slot.minTrees) {
-          const foliageColor = idx % 2 === 0 ? '#10b981' : '#34d399';
           treesSvg += `
             <g class="${slot.cls}" transform="translate(${slot.x}, ${slot.y}) scale(${slot.scale})">
-              <rect x="-3" y="-14" width="6" height="14" rx="2" fill="#78350f"/>
-              <circle cx="0" cy="-22" r="13" fill="${foliageColor}"/>
-              <circle cx="-8" cy="-16" r="9" fill="${foliageColor}"/>
-              <circle cx="8" cy="-16" r="9" fill="${foliageColor}"/>
+              <rect x="-3.5" y="-14" width="7" height="14" rx="2.5" fill="#92400e"/>
+              <circle cx="0" cy="-23" r="14" fill="${slot.color}"/>
+              <circle cx="-9" cy="-16" r="9.5" fill="${slot.color}"/>
+              <circle cx="9" cy="-16" r="9.5" fill="${slot.color}"/>
+              <circle cx="-3" cy="-25" r="5" fill="${slot.accent}" opacity="0.65"/>
             </g>
           `;
         }
@@ -1277,31 +1316,35 @@
 
       if (totalTrees === 0) {
         treesSvg = `
-          <g class="sway-slow" transform="translate(180, 88)">
-            <line x1="0" y1="0" x2="0" y2="-12" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
-            <ellipse cx="-5" cy="-12" rx="5" ry="2.5" fill="#34d399" transform="rotate(-20 -5 -12)"/>
-            <ellipse cx="5" cy="-14" rx="5" ry="2.5" fill="#34d399" transform="rotate(20 5 -14)"/>
+          <g class="sway-slow" transform="translate(180, 90)">
+            <line x1="0" y1="0" x2="0" y2="-14" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="-14" rx="6" ry="3" fill="#4ade80" transform="rotate(-22 -6 -14)"/>
+            <ellipse cx="6" cy="-16" rx="6" ry="3" fill="#86efac" transform="rotate(22 6 -16)"/>
           </g>
         `;
       }
 
-      const stageLabel = totalTrees >= 16 ? 'Kadim Orman' : totalTrees >= 7 ? 'Büyüyen Koru' : totalTrees >= 1 ? 'Genç Fidanlık' : 'İlk Filiz';
+      const stageLabel = totalTrees >= 16 ? 'Kadim Orman' : totalTrees >= 7 ? 'Renkli Koru' : totalTrees >= 1 ? 'Genç Fidanlık' : 'İlk Filiz';
 
       sceneEl.innerHTML = `
-        <svg viewBox="0 0 360 112" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 360 118" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${skyTop}"/>
+              <stop offset="55%" stop-color="${skyMid}"/>
               <stop offset="100%" stop-color="${skyBottom}"/>
             </linearGradient>
           </defs>
-          <rect width="360" height="112" fill="url(#skyGrad)"/>
+          <rect width="360" height="118" fill="url(#skyGrad)"/>
           ${celestial}
-          <ellipse cx="110" cy="105" rx="170" ry="26" fill="${hillBack}" opacity="0.7"/>
-          <ellipse cx="250" cy="112" rx="190" ry="28" fill="${hillFront}"/>
+          <ellipse cx="110" cy="108" rx="175" ry="27" fill="${hillBack}" opacity="0.85"/>
+          <ellipse cx="250" cy="115" rx="195" ry="29" fill="${hillFront}"/>
+          <circle cx="62" cy="98" r="2.5" fill="#fde047"/>
+          <circle cx="165" cy="101" r="2.5" fill="#f472b6"/>
+          <circle cx="282" cy="99" r="2.5" fill="#fef08a"/>
           ${treesSvg}
-          <rect x="10" y="10" width="96" height="20" rx="10" fill="rgba(15,23,42,0.55)"/>
-          <text x="58" y="23" text-anchor="middle" fill="#ecfdf5" font-size="10" font-weight="700">${stageLabel} • ${totalTrees}</text>
+          <rect x="10" y="10" width="104" height="21" rx="10.5" fill="rgba(2,44,34,0.68)"/>
+          <text x="62" y="24" text-anchor="middle" fill="#ecfdf5" font-size="10.5" font-weight="800">${stageLabel} • ${totalTrees}</text>
         </svg>
       `;
     }
@@ -1509,7 +1552,7 @@
         : `🏁 1-25 final aşamasını tamamladığında süre skorun buraya kaydedilir.`;
 
       document.getElementById('gameModalBody').innerHTML = `
-        <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">
+        <p style="font-size: 0.8rem; color: #cbd5e1; text-align: center;">
           1'den başlayarak ${totalCount}'e kadar sırayla dokun! (${schulteGridSize}x${schulteGridSize})
         </p>
         <div class="${gridClass}">${cellsHtml}</div>
@@ -1601,7 +1644,7 @@
 
       const bestLvl = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
       document.getElementById('gameModalBody').innerHTML = `
-        <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">
+        <p style="font-size: 0.8rem; color: #cbd5e1; text-align: center;">
           ${gridDim}x${gridDim} tabloda parlayan <b>${targetCount}</b> kareyi aklında tut ve işaretle!
         </p>
         <div class="${gridClass}">${cellsHtml}</div>
@@ -1697,10 +1740,10 @@
       });
 
       document.getElementById('gameModalBody').innerHTML = `
-        <p style="font-size: 0.78rem; color: var(--muted); text-align: center;">
+        <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">
           Kelimenin anlamını değil, <b>YAZI RENGİNİ</b> seç!
         </p>
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-top:10px; color:var(--accent);">
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-top:10px; color:#7dd3fc;">
           <span id="stroopTimer">⏱️ 20s</span>
           <span id="stroopScoreLabel">Skor: 0</span>
         </div>
@@ -1805,7 +1848,7 @@
 
       const container = document.getElementById('forestCollectionContent');
       if (list.length === 0) {
-        container.innerHTML = `<div style="grid-column: span 4; text-align: center; color: var(--muted); padding: 16px; font-size: 0.8rem;">Henüz hiç ağacın yok. Fokus başlatarak ormanını büyüt!</div>`;
+        container.innerHTML = `<div style="grid-column: span 4; text-align: center; color: #cbd5e1; padding: 16px; font-size: 0.8rem;">Henüz hiç ağacın yok. Fokus başlatarak ormanını büyüt!</div>`;
       } else {
         container.innerHTML = list.slice().reverse().map(item => `
           <div class="forest-tree-item">
@@ -1926,7 +1969,7 @@
         const ringCircle = document.getElementById('focusProgressCircle');
         if (ringCircle) {
           ringCircle.style.strokeDashoffset = String(FOCUS_CIRCLE_LEN * (1 - pct));
-          ringCircle.style.stroke = pct > 0.75 ? '#fbbf24' : '#10b981';
+          ringCircle.style.stroke = pct > 0.75 ? '#fde047' : '#6ee7b7';
         }
 
         const totalSecs = Math.floor(remaining / 1000);
@@ -2084,7 +2127,7 @@
       const keys = ['Can Sıkıntısı', 'Alışkanlık', 'İş / Bilgi', 'Sosyal / Mesaj'];
       const total = keys.reduce((acc, k) => acc + (r[k] || 0), 0);
       if (total === 0) {
-        return `<div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div><div style="color:var(--muted);font-size:0.75rem;">Henüz neden kaydı yok.</div></div>`;
+        return `<div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div><div style="color:#cbd5e1;font-size:0.75rem;">Henüz neden kaydı yok.</div></div>`;
       }
       const rowsHtml = keys.map(k => {
         const val = r[k] || 0;
@@ -2291,7 +2334,7 @@
 
     async function loadLeaderboardData() {
       const container = document.getElementById('leaderboardContent');
-      container.innerHTML = `<div style="text-align: center; color: var(--muted); padding: 20px;">Sıralama yükleniyor...</div>`;
+      container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Sıralama yükleniyor...</div>`;
       const startDate = getLocalDateStr(currentRankTab === 'daily' ? 0 : currentRankTab === 'weekly' ? -6 : -29);
 
       let userMap = {};
@@ -2414,11 +2457,11 @@
       document.getElementById('dayModalTitle').textContent = `${day} ${MONTHS_TR[month]} ${year} Analizi`;
       const contentEl = document.getElementById('dayModalContent');
       if (!rec || (!rec.view_count && !rec.tree_count)) {
-        contentEl.innerHTML = `<div style="text-align: center; color: var(--muted); padding: 20px;">Bu güne ait kayıtlı veri bulunmuyor.</div>`;
+        contentEl.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Bu güne ait kayıtlı veri bulunmuyor.</div>`;
       } else {
         contentEl.innerHTML = `
           <div class="day-stat-grid">
-            <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #a7f3d0;">🌳 ${rec.tree_count || 0}</div></div>
+            <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #6ee7b7;">🌳 ${rec.tree_count || 0}</div></div>
             <div class="day-stat-box"><div class="day-stat-label">Bakış Sayısı</div><div class="day-stat-val">${rec.view_count || 0} kez</div></div>
             <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${rec.total_minutes || 0} dk</div></div>
             <div class="day-stat-box"><div class="day-stat-label">Odak Durumu</div><div class="day-stat-val" style="font-size: 0.9rem;">${(rec.tree_count || 0) > 0 ? '🌲 Aktif' : '🌱 Beklemede'}</div></div>
@@ -2460,7 +2503,7 @@
       }
       document.getElementById('reportModalContent').innerHTML = `
         <div class="day-stat-grid">
-          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #a7f3d0;">🌳 ${totalT}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #6ee7b7;">🌳 ${totalT}</div></div>
           <div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${totalV}</div></div>
           <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${totalM} dk</div></div>
           <div class="day-stat-box"><div class="day-stat-label">Günlük Ort. Ağaç</div><div class="day-stat-val">${(totalT / daysCount).toFixed(1)}</div></div>
