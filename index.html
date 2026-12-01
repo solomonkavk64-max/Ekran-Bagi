@@ -450,7 +450,7 @@
       color: #ede9fe;
     }
 
-    /* Dijital Orman Kartı */
+    /* Dijital Orman Kartı & Canlı SVG Sahne */
     .forest-card {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.08));
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -461,9 +461,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 6px;
     }
     .forest-title { font-size: 0.92rem; font-weight: 700; color: #a7f3d0; display: flex; align-items: center; gap: 6px; }
+    .forest-controls { display: flex; align-items: center; gap: 6px; }
+    .sound-toggle-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 99px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
     .forest-score {
       background: rgba(16, 185, 129, 0.25);
       color: #d1fae5;
@@ -473,6 +484,32 @@
       border-radius: 99px;
       cursor: pointer;
     }
+
+    .scene-box {
+      width: 100%;
+      height: 112px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      margin-bottom: 12px;
+      position: relative;
+      background: #0b192c;
+    }
+    .sway-slow {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: swayLeaf 4.5s ease-in-out infinite;
+    }
+    .sway-alt {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: swayLeaf 5.5s ease-in-out 1.2s infinite reverse;
+    }
+    @keyframes swayLeaf {
+      0%, 100% { transform: rotate(-1.8deg); }
+      50% { transform: rotate(2.2deg); }
+    }
+
     .forest-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
     .forest-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .fo-btn {
@@ -498,26 +535,53 @@
       padding: 2px 7px;
       border-radius: 99px;
     }
+
+    /* Nefes Alan SVG Odak Halkası */
     .fo-active-box {
       text-align: center;
       padding: 4px 0 2px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .focus-ring-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+      animation: breatheScale 5s ease-in-out infinite;
+    }
+    @keyframes breatheScale {
+      0%, 100% { transform: scale(0.97); }
+      50% { transform: scale(1.03); }
+    }
+    .focus-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .focus-ring-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .fo-tree-icon {
-      font-size: 2.8rem;
-      animation: pulseTree 2s infinite ease-in-out;
-      margin: 4px 0;
-    }
-    @keyframes pulseTree {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-      100% { transform: scale(1); }
+      font-size: 2rem;
+      line-height: 1.1;
     }
     .fo-timer {
-      font-size: 2rem;
+      font-size: 1.45rem;
       font-weight: 800;
       color: #a7f3d0;
       font-variant-numeric: tabular-nums;
-      margin: 2px 0;
+      margin-top: 2px;
     }
     .fo-cancel {
       margin-top: 8px;
@@ -534,11 +598,20 @@
       font-size: 0.82rem;
       font-weight: 600;
       text-align: center;
-      padding: 6px;
+      padding: 7px 10px;
       border-radius: 8px;
     }
     .fo-status-msg.fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .fo-status-msg.win { background: rgba(16, 185, 129, 0.18); color: #a7f3d0; }
+    .fo-status-msg.win {
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      animation: winGlow 0.9s ease;
+    }
+    @keyframes winGlow {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+      50% { transform: scale(1.03); box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
+      100% { transform: scale(1); box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+    }
 
     .species-grid {
       display: grid;
@@ -845,8 +918,15 @@
     <div class="forest-card">
       <div class="forest-header">
         <div class="forest-title">🌲 Dijital Orman (Fokus)</div>
-        <div class="forest-score" onclick="openForestModal()" id="forestBadgeBtn">🌳 0 Ağaç</div>
+        <div class="forest-controls">
+          <button class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" title="Ses Efektleri">🔊</button>
+          <div class="forest-score" onclick="openForestModal()" id="forestBadgeBtn">🌳 0 Ağaç</div>
+        </div>
       </div>
+
+      <!-- Canlı Büyüyen SVG Koruluk Sahnesi -->
+      <div class="scene-box" id="liveForestScene" onclick="openForestModal()" title="Koruluğu incele"></div>
+
       <div id="forestIdleArea">
         <div class="forest-desc">Süre uzadıkça ağaç kazancın katlanır. Süre boyunca ekranı kapalı tut; erken açarsan fidan kurur.</div>
         <div class="forest-btns">
@@ -868,9 +948,18 @@
           </button>
         </div>
       </div>
+
       <div id="forestActiveArea" class="fo-active-box" style="display: none;">
-        <div class="fo-tree-icon" id="forestTreeIcon">🌱</div>
-        <div class="fo-timer" id="forestTimer">15:00</div>
+        <div class="focus-ring-wrap">
+          <svg class="focus-ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="rgba(15,23,42,0.55)" stroke="rgba(16,185,129,0.2)" stroke-width="7"></circle>
+            <circle id="focusProgressCircle" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+          </svg>
+          <div class="focus-ring-center">
+            <div class="fo-tree-icon" id="forestTreeIcon">🌱</div>
+            <div class="fo-timer" id="forestTimer">15:00</div>
+          </div>
+        </div>
         <div style="font-size: 0.75rem; color: #a7f3d0;" id="forestStatusText">Arka planda fidan büyüyor...</div>
         <button class="fo-cancel" onclick="cancelForest()">Vazgeç / Fidanı Sök</button>
       </div>
@@ -1083,6 +1172,118 @@
       localStorage.setItem('ekranbagi_device_id', deviceId);
     }
 
+    // --- YUMUŞAK WEB AUDIO EFEKTİ ---
+    function isSoundEnabled() {
+      return localStorage.getItem('ekranbagi_sound') !== 'off';
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = isSoundEnabled() ? '🔊' : '🔇';
+    }
+
+    function toggleSound() {
+      const next = isSoundEnabled() ? 'off' : 'on';
+      localStorage.setItem('ekranbagi_sound', next);
+      updateSoundButton();
+      if (next === 'on') playChime([523.25, 659.25]);
+    }
+
+    function playChime(notes = [523.25, 659.25, 783.99]) {
+      if (!isSoundEnabled()) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + idx * 0.11;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.06, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
+      } catch(e) {}
+    }
+
+    // --- CANLI BÜYÜYEN SVG KORULUK SAHNESİ ---
+    function renderLiveForestScene() {
+      const sceneEl = document.getElementById('liveForestScene');
+      if (!sceneEl) return;
+      const totalTrees = getForestCollection().length;
+      const hour = new Date().getHours();
+      const isNight = hour >= 20 || hour < 6;
+
+      const skyTop = isNight ? '#091124' : '#0ea5e9';
+      const skyBottom = isNight ? '#1e1b4b' : '#bae6fd';
+      const hillBack = isNight ? '#0f2924' : '#34d399';
+      const hillFront = isNight ? '#064e3b' : '#059669';
+
+      const celestial = isNight
+        ? `<circle cx="325" cy="24" r="10" fill="#fef08a" opacity="0.9"/><circle cx="329" cy="21" r="9" fill="${skyTop}"/>`
+        : `<circle cx="325" cy="24" r="12" fill="#fde047" opacity="0.9"/>`;
+
+      const treeSlots = [
+        { x: 35, y: 84, scale: 0.72, cls: 'sway-slow', minTrees: 1 },
+        { x: 82, y: 88, scale: 0.9, cls: 'sway-alt', minTrees: 2 },
+        { x: 135, y: 82, scale: 1.05, cls: 'sway-slow', minTrees: 4 },
+        { x: 192, y: 89, scale: 0.95, cls: 'sway-alt', minTrees: 7 },
+        { x: 248, y: 84, scale: 1.12, cls: 'sway-slow', minTrees: 11 },
+        { x: 305, y: 88, scale: 1.0, cls: 'sway-alt', minTrees: 16 }
+      ];
+
+      let treesSvg = '';
+      treeSlots.forEach((slot, idx) => {
+        if (totalTrees >= slot.minTrees) {
+          const foliageColor = idx % 2 === 0 ? '#10b981' : '#34d399';
+          treesSvg += `
+            <g class="${slot.cls}" transform="translate(${slot.x}, ${slot.y}) scale(${slot.scale})">
+              <rect x="-3" y="-14" width="6" height="14" rx="2" fill="#78350f"/>
+              <circle cx="0" cy="-22" r="13" fill="${foliageColor}"/>
+              <circle cx="-8" cy="-16" r="9" fill="${foliageColor}"/>
+              <circle cx="8" cy="-16" r="9" fill="${foliageColor}"/>
+            </g>
+          `;
+        }
+      });
+
+      if (totalTrees === 0) {
+        treesSvg = `
+          <g class="sway-slow" transform="translate(180, 88)">
+            <line x1="0" y1="0" x2="0" y2="-12" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="-5" cy="-12" rx="5" ry="2.5" fill="#34d399" transform="rotate(-20 -5 -12)"/>
+            <ellipse cx="5" cy="-14" rx="5" ry="2.5" fill="#34d399" transform="rotate(20 5 -14)"/>
+          </g>
+        `;
+      }
+
+      const stageLabel = totalTrees >= 16 ? 'Kadim Orman' : totalTrees >= 7 ? 'Büyüyen Koru' : totalTrees >= 1 ? 'Genç Fidanlık' : 'İlk Filiz';
+
+      sceneEl.innerHTML = `
+        <svg viewBox="0 0 360 112" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${skyTop}"/>
+              <stop offset="100%" stop-color="${skyBottom}"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="112" fill="url(#skyGrad)"/>
+          ${celestial}
+          <ellipse cx="110" cy="105" rx="170" ry="26" fill="${hillBack}" opacity="0.7"/>
+          <ellipse cx="250" cy="112" rx="190" ry="28" fill="${hillFront}"/>
+          ${treesSvg}
+          <rect x="10" y="10" width="96" height="20" rx="10" fill="rgba(15,23,42,0.55)"/>
+          <text x="58" y="23" text-anchor="middle" fill="#ecfdf5" font-size="10" font-weight="700">${stageLabel} • ${totalTrees}</text>
+        </svg>
+      `;
+    }
+
     function getNickname() {
       let nick = localStorage.getItem('ekranbagi_nickname');
       if (!nick) {
@@ -1156,7 +1357,7 @@
       banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
-    // --- OYUN KOTASI & ZİHİN EGZERSİZİ SİSTEMİ (Günlük Max 30 Dk) ---
+    // --- OYUN KOTASI & ZİHİN EGZERSİZİ SİSTEMİ ---
     const MAX_GAME_MINUTES = 30;
     let gameActiveInterval = null;
 
@@ -1309,6 +1510,7 @@
       if (num === totalCount) {
         const elapsed = ((performance.now() - schulteStart) / 1000).toFixed(2);
         recordGameRound(true);
+        playChime([523.25, 659.25]);
         if (schulteGridSize === 3) {
           document.getElementById('schulteStatus').textContent = `✅ 1-9 Tamamlandı (${elapsed}s)! 1-16'ya geçiliyor...`;
           setTimeout(() => { schulteGridSize = 4; renderSchulteBoard(); }, 1100);
@@ -1414,6 +1616,7 @@
         if (memUserSelection.length === targetCount) {
           memCanClick = false;
           recordGameRound(true);
+          playChime([587.33, 783.99]);
           memLevel++;
           const prevBest = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
           if (memLevel > prevBest) {
@@ -1435,7 +1638,7 @@
       }
     }
 
-    // --- OYUN 3: Renk Refleksi (Stroop Testi - 20 Saniye Tur) ---
+    // --- OYUN 3: Renk Refleksi ---
     const STROOP_COLORS = [
       { name: 'KIRMIZI', hex: '#ef4444' },
       { name: 'MAVİ', hex: '#38bdf8' },
@@ -1495,6 +1698,7 @@
           clearInterval(stroopTimerInterval);
           stroopRunning = false;
           recordGameRound(stroopScore > 0);
+          playChime([523.25, 659.25, 783.99]);
           const prevBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
           if (stroopScore > prevBest) {
             localStorage.setItem('ekranbagi_stroop_best', String(stroopScore));
@@ -1538,8 +1742,9 @@
       }
     }
 
-    // --- DİJİTAL ORMAN & SÜREYE GÖRE AĞAÇ ÖDÜLÜ ---
+    // --- DİJİTAL ORMAN & NEFES HALKALI ODAK SAYACI ---
     let forestInterval = null;
+    const FOCUS_CIRCLE_LEN = 2 * Math.PI * 52;
 
     function getForestCollection() {
       try {
@@ -1552,6 +1757,7 @@
     function saveForestCollection(list) {
       localStorage.setItem('ekranbagi_forest', JSON.stringify(list));
       updateForestBadge();
+      renderLiveForestScene();
     }
 
     function updateForestBadge() {
@@ -1630,6 +1836,7 @@
         list.push({ mins: minutes, emoji, date: new Date().toISOString(), day: dateStr });
       }
       saveForestCollection(list);
+      playChime([523.25, 659.25, 783.99, 1046.5]);
 
       const todayData = updateActiveTime();
       todayData.tree_count = (todayData.tree_count || 0) + earnedTrees;
@@ -1658,6 +1865,7 @@
 
     function renderForestUI() {
       updateForestBadge();
+      renderLiveForestScene();
       const raw = localStorage.getItem('ekranbagi_active_forest');
       const idleEl = document.getElementById('forestIdleArea');
       const activeEl = document.getElementById('forestActiveArea');
@@ -1684,13 +1892,20 @@
           completeForest(ch.minutes, ch.rewardTrees, ch.emoji);
           return;
         }
-        const totalDuration = ch.minutes * 60000;
-        const pct = (totalDuration - remaining) / totalDuration;
+        const totalDuration = Math.max(1, ch.endTime - ch.startTime);
+        const pct = Math.min(1, Math.max(0, (totalDuration - remaining) / totalDuration));
+
         const treeIcon = document.getElementById('forestTreeIcon');
         if (pct < 0.25) treeIcon.textContent = '🌱';
         else if (pct < 0.6) treeIcon.textContent = '🌿';
         else if (pct < 0.9) treeIcon.textContent = '🪴';
-        else treeIcon.textContent = '🌲';
+        else treeIcon.textContent = ch.emoji || '🌲';
+
+        const ringCircle = document.getElementById('focusProgressCircle');
+        if (ringCircle) {
+          ringCircle.style.strokeDashoffset = String(FOCUS_CIRCLE_LEN * (1 - pct));
+          ringCircle.style.stroke = pct > 0.75 ? '#fbbf24' : '#10b981';
+        }
 
         const totalSecs = Math.floor(remaining / 1000);
         const mins = Math.floor(totalSecs / 60);
@@ -1929,6 +2144,7 @@
       lastTriggerTime = now;
 
       updateEveningBanner();
+      renderLiveForestScene();
       resetReasonButtons();
       let localData = updateActiveTime();
       const todayStr = getLocalDateStr(0);
@@ -2235,6 +2451,7 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
+      updateSoundButton();
       updateEveningBanner();
       updateNicknameDisplay();
       updateGameQuotaBadge();
