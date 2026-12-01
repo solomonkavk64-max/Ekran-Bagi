@@ -25,7 +25,6 @@
       --brain: #a855f7;
     }
 
-    /* CANLI VE RENKLİ KATMANLI ORMAN ARKA PLANI */
     body::before {
       content: '';
       position: fixed;
@@ -33,11 +32,8 @@
       z-index: -1;
       background-color: #064e3b;
       background-image:
-        /* Güneş ışığı parıltısı */
         radial-gradient(circle at 82% 10%, rgba(253, 224, 71, 0.32) 0%, rgba(52, 211, 153, 0.14) 32%, transparent 62%),
-        /* Çok katmanlı canlı çam & dağ silüetleri */
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9' stop-opacity='0.38'/%3E%3Cstop offset='45%25' stop-color='%2310b981' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23064e3b' stop-opacity='0.95'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23sky)'/%3E%3Ccircle cx='660' cy='85' r='36' fill='%23fde047' opacity='0.55'/%3E%3Ccircle cx='660' cy='85' r='58' fill='%23fef08a' opacity='0.2'/%3E%3Cpath d='M0 320 Q180 230 380 300 T800 260 L800 600 L0 600 Z' fill='%230d9488' opacity='0.48'/%3E%3Cpath d='M0 390 Q240 310 480 380 T800 340 L800 600 L0 600 Z' fill='%23059669' opacity='0.72'/%3E%3Cg fill='%23047857' opacity='0.88'%3E%3Cpolygon points='70,290 35,430 105,430'/%3E%3Cpolygon points='70,340 25,490 115,490'/%3E%3Cpolygon points='210,320 175,460 245,460'/%3E%3Cpolygon points='210,370 165,520 255,520'/%3E%3Cpolygon points='620,280 580,440 660,440'/%3E%3Cpolygon points='620,335 570,500 670,500'/%3E%3Cpolygon points='740,310 705,460 775,460'/%3E%3C/g%3E%3Cpath d='M0 470 Q200 420 430 475 T800 445 L800 600 L0 600 Z' fill='%23065f46'/%3E%3Cg fill='%23022c22'%3E%3Cpolygon points='30,380 0,560 65,560'/%3E%3Cpolygon points='135,410 95,580 175,580'/%3E%3Cpolygon points='330,425 295,590 365,590'/%3E%3Cpolygon points='515,405 475,585 555,585'/%3E%3Cpolygon points='695,390 655,580 735,580'/%3E%3C/g%3E%3C/svg%3E"),
-        /* Zengin gökyüzü-orman taban gradyanı */
         linear-gradient(180deg, #0c4a6e 0%, #0f766e 42%, #065f46 78%, #022c22 100%);
       background-repeat: no-repeat;
       background-size: cover;
@@ -57,6 +53,116 @@
       user-select: none;
     }
     .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Çocuk Modu Aktifken Görünüm Düzenlemeleri */
+    body.kid-mode .champion-banner,
+    body.kid-mode .evening-banner,
+    body.kid-mode .calendar-card,
+    body.kid-mode .grid-2,
+    body.kid-mode .heatmap-card,
+    body.kid-mode .btn-manual,
+    body.kid-mode #reportBtn,
+    body.kid-mode #leaderboardBtn {
+      display: none !important;
+    }
+
+    .kid-mode-bar {
+      background: linear-gradient(120deg, rgba(250, 204, 21, 0.28), rgba(56, 189, 248, 0.32));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fef9c3;
+    }
+    .kid-switch-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Gerçek Hayat Mola Görevleri Kartı */
+    .quest-card {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.34), rgba(16, 185, 129, 0.36));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(253, 224, 71, 0.58);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+    .quest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .quest-title { font-size: 0.95rem; font-weight: 800; color: #fef9c3; }
+    .quest-tag {
+      background: rgba(250, 204, 21, 0.28);
+      color: #fef08a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .quest-box {
+      background: rgba(2, 44, 34, 0.58);
+      border: 1px solid rgba(254, 240, 138, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ecfdf5;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .quest-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+    .quest-done-btn {
+      background: linear-gradient(90deg, #22c55e, #fde047);
+      color: #022c22;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .quest-next-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quest-feedback {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fef08a;
+      text-align: center;
+      min-height: 18px;
+    }
 
     /* Haftalık Şampiyon Bandı */
     .champion-banner {
@@ -78,10 +184,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .champion-name {
-      font-weight: 800;
-      color: #fde047;
-    }
+    .champion-name { font-weight: 800; color: #fde047; }
     .champion-badge {
       background: rgba(250, 204, 21, 0.28);
       color: #fef08a;
@@ -91,10 +194,7 @@
       border-radius: 99px;
       white-space: nowrap;
     }
-    .champion-gap {
-      font-size: 0.74rem;
-      color: #d1fae5;
-    }
+    .champion-gap { font-size: 0.74rem; color: #d1fae5; }
 
     .evening-banner {
       background: linear-gradient(120deg, rgba(168, 85, 247, 0.32), rgba(59, 130, 246, 0.28));
@@ -312,11 +412,7 @@
       padding: 12px;
       font-size: 0.8rem;
     }
-    .reason-summary-title {
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
+    .reason-summary-title { font-weight: 700; color: var(--text); margin-bottom: 8px; }
     .reason-bar-row { margin-bottom: 7px; }
     .reason-bar-top {
       display: flex;
@@ -337,7 +433,7 @@
       border-radius: 99px;
     }
 
-    /* Zihin Egzersizi Kartı - Canlı Mor & Pembe Tonları */
+    /* Zihin Egzersizi Kartı */
     .brain-card {
       background: linear-gradient(145deg, rgba(107, 33, 168, 0.55), rgba(30, 58, 138, 0.52));
       backdrop-filter: blur(12px);
@@ -484,7 +580,7 @@
       color: #f3e8ff;
     }
 
-    /* Dijital Orman Kartı - Canlı Zümrüt & Turkuaz */
+    /* Dijital Orman Kartı */
     .forest-card {
       background: linear-gradient(145deg, rgba(6, 95, 70, 0.68), rgba(13, 148, 136, 0.52));
       backdrop-filter: blur(12px);
@@ -575,7 +671,6 @@
       border-radius: 99px;
     }
 
-    /* Nefes Alan SVG Odak Halkası */
     .fo-active-box {
       text-align: center;
       padding: 4px 0 2px 0;
@@ -639,6 +734,7 @@
       border-radius: 10px;
     }
     .fo-status-msg.fail { background: rgba(244, 63, 94, 0.28); color: #ffe4e6; border: 1px solid rgba(251, 113, 133, 0.45); }
+    .fo-status-msg.gentle { background: rgba(168, 85, 247, 0.28); color: #f3e8ff; border: 1px solid rgba(216, 180, 254, 0.45); }
     .fo-status-msg.win {
       background: rgba(16, 185, 129, 0.35);
       color: #ecfdf5;
@@ -693,7 +789,7 @@
     .forest-tree-emoji { font-size: 1.6rem; }
     .forest-tree-label { font-size: 0.68rem; color: #d1fae5; }
 
-    /* Hero Kart - Canlı Okyanus & Zümrüt Cam Efekti */
+    /* Hero Kart */
     .hero-card {
       background: linear-gradient(155deg, rgba(14, 116, 144, 0.58), rgba(6, 78, 59, 0.62));
       backdrop-filter: blur(12px);
@@ -751,7 +847,7 @@
       color: #f0f9ff;
     }
 
-    /* Neden Seçimi Kartı */
+    /* Neden / Duygu Seçimi Kartı */
     .reason-card {
       background: linear-gradient(155deg, rgba(15, 118, 110, 0.52), rgba(30, 58, 138, 0.45));
       backdrop-filter: blur(12px);
@@ -933,6 +1029,12 @@
 </head>
 <body>
   <div class="container">
+    <!-- Çocuk Modu Durum & Ebeveyn Kontrol Şeridi -->
+    <div class="kid-mode-bar" id="kidModeBar">
+      <span id="kidModeLabel">🌈 Keşif Modu: Açık</span>
+      <button class="kid-switch-btn" id="kidModeToggleBtn" onclick="handleKidModeToggle()">Çocuk Moduna Geç</button>
+    </div>
+
     <!-- Haftanın Şampiyonu Bandı -->
     <div class="champion-banner" id="weeklyChampionBanner">
       <div class="champion-top-row">
@@ -949,20 +1051,20 @@
 
     <header>
       <div class="brand-wrap">
-        <h1>Ekran Bağı</h1>
+        <h1 id="appTitleText">Ekran Bağı</h1>
         <div class="nick-tag" onclick="openNicknameModal()" title="Takma adını değiştir">
           👤 <span id="displayNickname">Misafir</span> ✏️
         </div>
       </div>
       <div class="header-actions">
-        <button class="action-btn" onclick="openLeaderboardModal()">🌲 Sıralama</button>
-        <button class="action-btn" onclick="openReportModal()">📊 Rapor</button>
+        <button class="action-btn" id="leaderboardBtn" onclick="openLeaderboardModal()">🌲 Sıralama</button>
+        <button class="action-btn" id="reportBtn" onclick="openReportModal()">📊 Rapor</button>
         <span id="syncStatus" class="status-dot" title="Senkronize"></span>
       </div>
     </header>
 
     <div class="hero-card">
-      <div class="hero-label">Bugünkü Bakış Sayın</div>
+      <div class="hero-label" id="heroLabelText">Bugünkü Bakış Sayın</div>
       <div class="hero-count" id="todayCount">0</div>
       <div class="hero-sub" id="lastElapsed">Az önce açıldı</div>
 
@@ -974,10 +1076,24 @@
       <div class="comparison-badge" id="compareBadge">Dün toplam: 0 kez</div>
     </div>
 
+    <!-- Gerçek Hayata Yönlendiren Mola Görevleri -->
+    <div class="quest-card" id="realWorldQuestCard">
+      <div class="quest-header">
+        <div class="quest-title" id="questCardTitle">🌟 Gerçek Hayat Mola Görevi</div>
+        <div class="quest-tag">🪴 +1 Ağaç</div>
+      </div>
+      <div class="quest-box" id="questText">Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳</div>
+      <div class="quest-actions">
+        <button class="quest-done-btn" onclick="completeRealWorldQuest()">✅ Görevi Yaptım</button>
+        <button class="quest-next-btn" onclick="nextRealWorldQuest()">🎲 Başka Görev</button>
+      </div>
+      <div class="quest-feedback" id="questFeedback"></div>
+    </div>
+
     <!-- Dijital Orman Kartı -->
     <div class="forest-card">
       <div class="forest-header">
-        <div class="forest-title">🌲 Dijital Orman (Fokus)</div>
+        <div class="forest-title" id="forestCardTitle">🌲 Dijital Orman (Fokus)</div>
         <div class="forest-controls">
           <button class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" title="Ses Efektleri">🔊</button>
           <div class="forest-score" onclick="openForestModal()" id="forestBadgeBtn">🌳 0 Ağaç</div>
@@ -988,7 +1104,7 @@
       <div class="scene-box" id="liveForestScene" onclick="openForestModal()" title="Koruluğu incele"></div>
 
       <div id="forestIdleArea">
-        <div class="forest-desc">Süre uzadıkça ağaç kazancın katlanır. Süre boyunca ekranı kapalı tut; erken açarsan fidan kurur.</div>
+        <div class="forest-desc" id="forestDescText">Süre uzadıkça ağaç kazancın katlanır. Süre boyunca ekranı kapalı tut; erken açarsan fidan dinlenmeye çekilir.</div>
         <div class="forest-btns">
           <button class="fo-btn" onclick="startForest(15)">
             <span>15 Dakika</span>
@@ -1021,33 +1137,16 @@
           </div>
         </div>
         <div style="font-size: 0.78rem; font-weight: 600; color: #ecfdf5;" id="forestStatusText">Arka planda fidan büyüyor...</div>
-        <button class="fo-cancel" onclick="cancelForest()">Vazgeç / Fidanı Sök</button>
+        <button class="fo-cancel" onclick="cancelForest()">Vazgeç / Fidanı Dinlendir</button>
       </div>
       <div id="forestMsg" class="fo-status-msg" style="display: none;"></div>
     </div>
 
-    <!-- Mini Günlük / Neden Seçimi -->
+    <!-- Mini Günlük / Neden / Duygu Seçimi Kartı -->
     <div class="reason-card">
       <div class="reason-title" id="reasonPrompt">Şu an telefonu neden eline aldın?</div>
-      <div class="reason-insight" id="reasonInsight">Henüz neden seçimi yapılmadı.</div>
-      <div class="reason-grid">
-        <button class="reason-btn" onclick="logReason('Can Sıkıntısı', this)">
-          <span>🥱 Can Sıkıntısı</span>
-          <span class="reason-badge" id="cnt-Can Sıkıntısı">0</span>
-        </button>
-        <button class="reason-btn" onclick="logReason('Alışkanlık', this)">
-          <span>🔄 Alışkanlık</span>
-          <span class="reason-badge" id="cnt-Alışkanlık">0</span>
-        </button>
-        <button class="reason-btn" onclick="logReason('İş / Bilgi', this)">
-          <span>💼 İş / Bilgi</span>
-          <span class="reason-badge" id="cnt-İş / Bilgi">0</span>
-        </button>
-        <button class="reason-btn" onclick="logReason('Sosyal / Mesaj', this)">
-          <span>💬 Sosyal / Mesaj</span>
-          <span class="reason-badge" id="cnt-Sosyal / Mesaj">0</span>
-        </button>
-      </div>
+      <div class="reason-insight" id="reasonInsight">Henüz seçim yapılmadı.</div>
+      <div class="reason-grid" id="reasonGrid"></div>
     </div>
 
     <!-- Zihin Egzersizi (Günlük Kotalı Mini Oyunlar) -->
@@ -1125,6 +1224,25 @@
     </div>
 
     <button class="btn-manual" onclick="recordCheck(true)">+ Manuel Bakış Ekle</button>
+  </div>
+
+  <!-- Ebeveyn Matematik Kilidi Modalı -->
+  <div class="modal-overlay" id="parentLockModal" onclick="if(event.target === this) closeParentLockModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🔒 Ebeveyn Onayı</div>
+        <button class="close-btn" onclick="closeParentLockModal()">×</button>
+      </div>
+      <p style="font-size: 0.82rem; color: #d1fae5; margin-bottom: 12px; line-height: 1.4;">
+        Çocuk modunu kapatmak için aşağıdaki işlemi yanıtla:
+      </p>
+      <div style="text-align: center; font-size: 1.35rem; font-weight: 900; color: #fde047; margin-bottom: 10px;" id="parentMathQuestion">7 + 8 = ?</div>
+      <input type="number" id="parentMathAnswer" class="nick-input" placeholder="Sonucu yaz..." />
+      <div id="parentMathError" style="color: #fda4af; font-size: 0.78rem; font-weight: 700; margin-top: 6px; min-height: 18px;"></div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="verifyParentLock()">Onayla ve Çık</button>
+      </div>
+    </div>
   </div>
 
   <!-- Mini Oyun Modalı -->
@@ -1230,6 +1348,156 @@
     if (!deviceId) {
       deviceId = 'dev_' + crypto.randomUUID();
       localStorage.setItem('ekranbagi_device_id', deviceId);
+    }
+
+    // --- ÇOCUK MODU & EBEVEYN KİLİDİ ---
+    let expectedMathAnswer = null;
+    let currentQuestIndex = 0;
+
+    const KID_OPTIONS = [
+      { key: 'Sıkıldım', label: '🥱 Sıkıldım' },
+      { key: 'Mutluyum', label: '😄 Mutluyum' },
+      { key: 'Yorgunum', label: '😴 Yorgunum' },
+      { key: 'Enerjik', label: '⚡ Enerjik' }
+    ];
+
+    const ADULT_OPTIONS = [
+      { key: 'Can Sıkıntısı', label: '🥱 Can Sıkıntısı' },
+      { key: 'Alışkanlık', label: '🔄 Alışkanlık' },
+      { key: 'İş / Bilgi', label: '💼 İş / Bilgi' },
+      { key: 'Sosyal / Mesaj', label: '💬 Sosyal / Mesaj' }
+    ];
+
+    const REAL_WORLD_QUESTS = [
+      'Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳',
+      'Bir bardak su iç ve 5 kez zıpla 💧',
+      'Boya kalemleriyle küçük bir resim çiz 🎨',
+      'Ailene sarıl veya birlikte 2 dakika sohbet et 🤗',
+      'Odanı veya masanı 1 dakika boyunca toparla 🧩'
+    ];
+
+    function isKidMode() {
+      return localStorage.getItem('ekranbagi_kid_mode') === 'on';
+    }
+
+    function setKidMode(enabled) {
+      localStorage.setItem('ekranbagi_kid_mode', enabled ? 'on' : 'off');
+      applyKidModeUI();
+    }
+
+    function handleKidModeToggle() {
+      if (!isKidMode()) {
+        setKidMode(true);
+        playChime([523.25, 659.25, 783.99]);
+      } else {
+        openParentLockModal();
+      }
+    }
+
+    function openParentLockModal() {
+      const a = Math.floor(Math.random() * 8) + 3;
+      const b = Math.floor(Math.random() * 8) + 2;
+      expectedMathAnswer = a + b;
+      document.getElementById('parentMathQuestion').textContent = `${a} + ${b} = ?`;
+      document.getElementById('parentMathAnswer').value = '';
+      document.getElementById('parentMathError').textContent = '';
+      document.getElementById('parentLockModal').classList.add('open');
+    }
+
+    function closeParentLockModal() {
+      document.getElementById('parentLockModal').classList.remove('open');
+    }
+
+    function verifyParentLock() {
+      const val = parseInt(document.getElementById('parentMathAnswer').value, 10);
+      if (val === expectedMathAnswer) {
+        closeParentLockModal();
+        setKidMode(false);
+      } else {
+        document.getElementById('parentMathError').textContent = 'Yanlış cevap, tekrar dene.';
+      }
+    }
+
+    function renderChoiceGrid(dataObj) {
+      const kid = isKidMode();
+      const options = kid ? KID_OPTIONS : ADULT_OPTIONS;
+      const grid = document.getElementById('reasonGrid');
+      if (!grid) return;
+
+      grid.innerHTML = options.map(opt => {
+        const count = (dataObj && dataObj.reasons && dataObj.reasons[opt.key]) ? dataObj.reasons[opt.key] : 0;
+        return `
+          <button class="reason-btn" onclick="logReason('${opt.key}', this)">
+            <span>${opt.label}</span>
+            <span class="reason-badge" id="cnt-${opt.key}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyKidModeUI() {
+      const kid = isKidMode();
+      document.body.classList.toggle('kid-mode', kid);
+
+      const labelEl = document.getElementById('kidModeLabel');
+      const toggleBtn = document.getElementById('kidModeToggleBtn');
+      const titleEl = document.getElementById('appTitleText');
+      const heroLabelEl = document.getElementById('heroLabelText');
+      const forestDescEl = document.getElementById('forestDescText');
+      const reasonPromptEl = document.getElementById('reasonPrompt');
+      const brainHintEl = document.getElementById('brainHintText');
+
+      if (kid) {
+        labelEl.textContent = '🌈 Çocuk Modu Aktif';
+        toggleBtn.textContent = '🔒 Ebeveyn Çıkışı';
+        titleEl.textContent = 'Orman Dostum';
+        heroLabelEl.textContent = 'Bugün Ekrana Bakış';
+        forestDescEl.textContent = 'Süre bitince yeni bir ağaç açılır! Erken bakarsan fidan dinlenmeye çekilir.';
+        reasonPromptEl.textContent = 'Şu an nasıl hissediyorsun?';
+        brainHintEl.textContent = 'Kısa oyunlarla dikkatini tazele! (Günlük oyun sınırı: 30 dakika)';
+      } else {
+        labelEl.textContent = '🌿 Çocuk Modu: Kapalı';
+        toggleBtn.textContent = 'Çocuk Moduna Geç';
+        titleEl.textContent = 'Ekran Bağı';
+        heroLabelEl.textContent = 'Bugünkü Bakış Sayın';
+        forestDescEl.textContent = 'Süre uzadıkça ağaç kazancın katlanır. Süre boyunca ekranı kapalı tut; erken açarsan fidan dinlenmeye çekilir.';
+        reasonPromptEl.textContent = 'Şu an telefonu neden eline aldın?';
+        brainHintEl.textContent = 'Sosyal medya yerine kısa zihin oyunları. (Günlük oyun sınırı: 30 dakika)';
+      }
+
+      const data = getTodayData();
+      renderChoiceGrid(data);
+      updateReasonInsight(data.reasons);
+    }
+
+    function nextRealWorldQuest() {
+      currentQuestIndex = (currentQuestIndex + 1) % REAL_WORLD_QUESTS.length;
+      document.getElementById('questText').textContent = REAL_WORLD_QUESTS[currentQuestIndex];
+      document.getElementById('questFeedback').textContent = '';
+    }
+
+    async function completeRealWorldQuest() {
+      const todayStr = getLocalDateStr(0);
+      const questKey = 'ekranbagi_quest_done_' + todayStr;
+      if (localStorage.getItem(questKey) === '1') {
+        document.getElementById('questFeedback').textContent = '🌼 Bugünkü mola görevi ödülünü zaten aldın. Yarın yeni görev var!';
+        return;
+      }
+
+      localStorage.setItem(questKey, '1');
+      const list = getForestCollection();
+      list.push({ mins: 10, emoji: '🪴', date: new Date().toISOString(), day: todayStr });
+      saveForestCollection(list);
+      playChime([523.25, 659.25, 783.99]);
+
+      const todayData = updateActiveTime();
+      todayData.tree_count = (todayData.tree_count || 0) + 1;
+      localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
+      renderUI(todayData, null);
+      await syncToSupabase(todayData);
+      await refreshWeeklyChampion();
+
+      document.getElementById('questFeedback').textContent = '🎉 Harika iş! Gerçek hayata mola verdin ve +1 🪴 ağaç kazandın!';
     }
 
     // --- YUMUŞAK WEB AUDIO EFEKTİ ---
@@ -1363,6 +1631,7 @@
     }
 
     function openNicknameModal() {
+      if (isKidMode()) return;
       document.getElementById('inNickname').value = getNickname();
       document.getElementById('nicknameModal').classList.add('open');
     }
@@ -1458,7 +1727,7 @@
       const remainingMins = Math.max(0, MAX_GAME_MINUTES - getGameUsageToday());
       const badge = document.getElementById('gameQuotaBadge');
       if (badge) {
-        badge.textContent = remainingMins > 0 ? `⏳ Kalan: ${remainingMins} dk` : `🛑 Kota Doldu`;
+        badge.textContent = remainingMins > 0 ? `⏳ Kalan: ${remainingMins} dk` : `🌼 Bugünkü Oyun Molası Bitti`;
       }
     }
 
@@ -1499,7 +1768,9 @@
         if (!checkGameQuota()) {
           clearInterval(gameActiveInterval);
           closeGameModal();
-          alert("Günlük 30 dakikalık zihin egzersizi kotan doldu! Şimdi ekranı bırakıp gerçek hayata dönme vakti. 🌿");
+          alert(isKidMode()
+            ? "Bugünkü oyun bahçemiz dinlenmeye geçti! Şimdi masal veya boyama zamanı ✨"
+            : "Günlük 30 dakikalık zihin egzersizi kotan doldu! Şimdi ekranı bırakıp gerçek hayata dönme vakti. 🌿");
         }
       }, 5000);
     }
@@ -1699,7 +1970,7 @@
           const pEl = document.getElementById('mc-' + pIdx);
           if (pEl) pEl.classList.add('lit');
         });
-        document.getElementById('memStatus').innerHTML = `❌ Yanlış kutu! <span style="text-decoration: underline; cursor: pointer;" onclick="renderMemoryBoard()">Bu Seviyeyi Tekrar Dene</span>`;
+        document.getElementById('memStatus').innerHTML = `🌼 Sorun değil! <span style="text-decoration: underline; cursor: pointer;" onclick="renderMemoryBoard()">Bu Seviyeyi Tekrar Dene</span>`;
       }
     }
 
@@ -1802,7 +2073,7 @@
         stroopScore = Math.max(0, stroopScore - 1);
         const sEl = document.getElementById('stroopScoreLabel');
         if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
-        if (stEl) stEl.textContent = '❌ Yanlış renk (-1)';
+        if (stEl) stEl.textContent = '❌ Başka bir renk dene (-1)';
         nextStroopPrompt();
       }
     }
@@ -1881,7 +2152,7 @@
       localStorage.removeItem('ekranbagi_active_forest');
       if (forestInterval) clearInterval(forestInterval);
       const msgEl = document.getElementById('forestMsg');
-      msgEl.className = 'fo-status-msg fail';
+      msgEl.className = isKidMode() ? 'fo-status-msg gentle' : 'fo-status-msg fail';
       msgEl.textContent = reasonText;
       msgEl.style.display = 'block';
       renderForestUI();
@@ -1924,7 +2195,9 @@
       if (Date.now() >= ch.endTime) {
         completeForest(ch.minutes, ch.rewardTrees, ch.emoji);
       } else {
-        failForest('🥀 Süre henüz dolmadan uygulamayı açtığın için fidanın kurudu!');
+        failForest(isKidMode()
+          ? '💤 Fidan uykuya daldı; birazdan tekrar büyütebiliriz!'
+          : '🥀 Süre henüz dolmadan uygulamayı açtığın için fidan yarım kaldı!');
       }
     }
 
@@ -2092,7 +2365,9 @@
     function resetReasonButtons() {
       reasonLoggedThisSession = false;
       const promptEl = document.getElementById('reasonPrompt');
-      if (promptEl) promptEl.textContent = 'Şu an telefonu neden eline aldın?';
+      if (promptEl) {
+        promptEl.textContent = isKidMode() ? 'Şu an nasıl hissediyorsun?' : 'Şu an telefonu neden eline aldın?';
+      }
       document.querySelectorAll('.reason-btn').forEach(btn => {
         btn.disabled = false;
         btn.classList.remove('selected');
@@ -2112,23 +2387,26 @@
           view_count: 0,
           tree_count: 0,
           hourly_counts: new Array(24).fill(0),
-          reasons: { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 },
+          reasons: {
+            'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0,
+            'Sıkıldım': 0, 'Mutluyum': 0, 'Yorgunum': 0, 'Enerjik': 0
+          },
           total_minutes: 0,
           last_opened: null
         };
       }
-      if (!data.reasons) data.reasons = { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 };
+      if (!data.reasons) data.reasons = {};
       if (typeof data.tree_count !== 'number') data.tree_count = 0;
       return data;
     }
 
     function buildReasonBreakdownHtml(reasonsObj) {
       const r = reasonsObj || {};
-      const keys = ['Can Sıkıntısı', 'Alışkanlık', 'İş / Bilgi', 'Sosyal / Mesaj'];
-      const total = keys.reduce((acc, k) => acc + (r[k] || 0), 0);
-      if (total === 0) {
-        return `<div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div><div style="color:#cbd5e1;font-size:0.75rem;">Henüz neden kaydı yok.</div></div>`;
+      const keys = Object.keys(r).filter(k => (r[k] || 0) > 0);
+      if (keys.length === 0) {
+        return `<div class="reason-summary-box"><div class="reason-summary-title">Neden / Duygu Dağılımı</div><div style="color:#cbd5e1;font-size:0.75rem;">Henüz kayıt yok.</div></div>`;
       }
+      const total = keys.reduce((acc, k) => acc + (r[k] || 0), 0);
       const rowsHtml = keys.map(k => {
         const val = r[k] || 0;
         const pct = Math.round((val / total) * 100);
@@ -2139,7 +2417,7 @@
           </div>
         `;
       }).join('');
-      return `<div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div>${rowsHtml}</div>`;
+      return `<div class="reason-summary-box"><div class="reason-summary-title">Neden / Duygu Dağılımı</div>${rowsHtml}</div>`;
     }
 
     function updateReasonInsight(reasonsObj) {
@@ -2148,13 +2426,15 @@
       const r = reasonsObj || {};
       const entries = Object.entries(r).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
       if (entries.length === 0) {
-        insightEl.textContent = 'Henüz neden seçimi yapılmadı.';
+        insightEl.textContent = isKidMode() ? 'Bugün henüz his seçimi yapılmadı.' : 'Henüz neden seçimi yapılmadı.';
         return;
       }
       const total = entries.reduce((acc, [, v]) => acc + v, 0);
       const [topReason, topCount] = entries[0];
       const pct = Math.round((topCount / total) * 100);
-      insightEl.textContent = `Bugün en sık neden: "${topReason}" (%${pct})`;
+      insightEl.textContent = isKidMode()
+        ? `Bugün en çok "${topReason}" hissi seçildi (%${pct})`
+        : `Bugün en sık neden: "${topReason}" (%${pct})`;
     }
 
     async function syncToSupabase(localData) {
@@ -2248,14 +2528,8 @@
       document.getElementById('todayCount').textContent = data.view_count;
       document.getElementById('timeSpentBox').textContent = `⏱️ Süre: ${data.total_minutes || 0} dk`;
       document.getElementById('todayTreesBox').textContent = `🌳 Bugün: ${data.tree_count || 0} ağaç`;
+      renderChoiceGrid(data);
       updateReasonInsight(data.reasons);
-
-      if (data.reasons) {
-        Object.keys(data.reasons).forEach(key => {
-          const el = document.getElementById('cnt-' + key);
-          if (el) el.textContent = data.reasons[key];
-        });
-      }
 
       if (prevOpened) {
         const diffMins = Math.floor((Date.now() - new Date(prevOpened).getTime()) / 60000);
@@ -2485,7 +2759,7 @@
 
     function renderReportContent(daysCount) {
       let totalV = 0, totalM = 0, totalT = 0;
-      const mergedReasons = { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 };
+      const mergedReasons = {};
 
       for (let i = 0; i < daysCount; i++) {
         let rec = monthlyHistoryCache[getLocalDateStr(-i)];
@@ -2495,8 +2769,8 @@
           totalM += (rec.total_minutes || 0);
           totalT += (rec.tree_count || 0);
           if (rec.reasons) {
-            Object.keys(mergedReasons).forEach(k => {
-              mergedReasons[k] += (rec.reasons[k] || 0);
+            Object.keys(rec.reasons).forEach(k => {
+              mergedReasons[k] = (mergedReasons[k] || 0) + (rec.reasons[k] || 0);
             });
           }
         }
@@ -2523,6 +2797,7 @@
       updateGameBestPills();
       checkForestStatusOnVisible();
       const initialData = getTodayData();
+      applyKidModeUI();
       renderUI(initialData, initialData.last_opened);
       renderCalendar();
       renderForestUI();
