@@ -519,6 +519,7 @@
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       margin: 12px 0;
+      transition: transform 0.14s ease, font-size 0.2s ease;
     }
     .stroop-grid {
       display: grid;
@@ -2062,18 +2063,28 @@
       }
     }
 
-    // --- OYUN 3: Renk Refleksi ---
-    const STROOP_COLORS = [
+    // --- OYUN 3: Renk Refleksi (+1 sn / -1 sn & Kademeli Zorluk) ---
+    const STROOP_POOL = [
       { name: 'KIRMIZI', hex: '#ef4444' },
       { name: 'MAVİ', hex: '#38bdf8' },
       { name: 'YEŞİL', hex: '#22c55e' },
-      { name: 'SARI', hex: '#facc15' }
+      { name: 'SARI', hex: '#facc15' },
+      { name: 'TURUNCU', hex: '#fb923c' },
+      { name: 'MOR', hex: '#c084fc' },
+      { name: 'PEMBE', hex: '#f472b6' }
     ];
     let stroopScore = 0;
+    let stroopLevel = 1;
     let stroopTargetHex = '';
-    let stroopTimeLeft = 20;
+    let stroopTimeLeft = 15;
     let stroopTimerInterval = null;
     let stroopRunning = false;
+
+    function getStroopActiveColors() {
+      if (stroopLevel >= 6) return STROOP_POOL;
+      if (stroopLevel >= 3) return STROOP_POOL.slice(0, 5);
+      return STROOP_POOL.slice(0, 4);
+    }
 
     function openStroopGame() {
       if (!checkGameQuota()) {
@@ -2084,68 +2095,124 @@
       startStroopRound();
     }
 
+    function updateStroopHud() {
+      const tEl = document.getElementById('stroopTimer');
+      const sEl = document.getElementById('stroopScoreLabel');
+      const lEl = document.getElementById('stroopLevelLabel');
+      if (tEl) {
+        tEl.textContent = `⏱️ ${Math.max(0, stroopTimeLeft)}s`;
+        tEl.style.color = stroopTimeLeft <= 4 ? '#fda4af' : '#7dd3fc';
+      }
+      if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
+      if (lEl) lEl.textContent = `📈 Sv.${stroopLevel}`;
+    }
+
+    function renderStroopButtons() {
+      const gridEl = document.getElementById('stroopButtonsGrid');
+      if (!gridEl) return;
+      const activeColors = getStroopActiveColors();
+      gridEl.style.gridTemplateColumns = activeColors.length > 4 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)';
+      gridEl.innerHTML = activeColors.map(c =>
+        `<button class="stroop-btn" onclick="handleStroopChoice('${c.hex}')">${c.name}</button>`
+      ).join('');
+    }
+
+    function finishStroopRound() {
+      if (stroopTimerInterval) clearInterval(stroopTimerInterval);
+      stroopRunning = false;
+      recordGameRound(stroopScore > 0);
+      playChime([523.25, 659.25, 783.99]);
+      const prevBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+      if (stroopScore > prevBest) {
+        localStorage.setItem('ekranbagi_stroop_best', String(stroopScore));
+      }
+      updateGameBestPills();
+      const bestNow = Math.max(prevBest, stroopScore);
+      const stEl = document.getElementById('stroopStatus');
+      if (stEl) {
+        stEl.innerHTML = `🏁 Süre bitti! Skorun: <b>${stroopScore}</b> (Sv.${stroopLevel}) • <span style="text-decoration:underline;cursor:pointer;" onclick="startStroopRound()">Tekrar Oyna</span>`;
+      }
+      const bBox = document.getElementById('stroopBestBox');
+      if (bBox) bBox.innerHTML = `⚡ En Yüksek Skor: <b>${bestNow}</b>`;
+    }
+
     function startStroopRound() {
       if (stroopTimerInterval) clearInterval(stroopTimerInterval);
       stroopScore = 0;
-      stroopTimeLeft = 20;
+      stroopLevel = 1;
+      stroopTimeLeft = 15;
       stroopRunning = true;
 
-      document.getElementById('gameModalTitle').textContent = '🎨 Renk Refleksi (20 sn)';
+      document.getElementById('gameModalTitle').textContent = '🎨 Renk Refleksi (+1s / -1s)';
       const best = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
-
-      let btnsHtml = '';
-      STROOP_COLORS.forEach(c => {
-        btnsHtml += `<button class="stroop-btn" onclick="handleStroopChoice('${c.hex}')">${c.name}</button>`;
-      });
 
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">
-          Kelimenin anlamını değil, <b>YAZI RENGİNİ</b> seç!
+          Kelimeye değil, <b>YAZI RENGİNİNE</b> dokun! Doğru: <b>+1s</b> • Yanlış: <b>-1s</b>
         </p>
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-top:10px; color:#7dd3fc;">
-          <span id="stroopTimer">⏱️ 20s</span>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; margin-top:10px; color:#7dd3fc;">
+          <span id="stroopTimer">⏱️ 15s</span>
+          <span id="stroopLevelLabel">📈 Sv.1</span>
           <span id="stroopScoreLabel">Skor: 0</span>
         </div>
         <div class="stroop-word" id="stroopWord">KIRMIZI</div>
-        <div class="stroop-grid">${btnsHtml}</div>
-        <div class="game-status" id="stroopStatus">Hızlı ve dikkatli ol!</div>
+        <div class="stroop-grid" id="stroopButtonsGrid"></div>
+        <div class="game-status" id="stroopStatus">Bildikçe zorluk artar!</div>
         <div class="game-score-box" id="stroopBestBox">⚡ En Yüksek Skor: <b>${best}</b></div>
       `;
       document.getElementById('gameModal').classList.add('open');
+      renderStroopButtons();
       nextStroopPrompt();
 
       stroopTimerInterval = setInterval(() => {
+        if (!stroopRunning) return;
         stroopTimeLeft--;
-        const tEl = document.getElementById('stroopTimer');
-        if (tEl) tEl.textContent = `⏱️ ${stroopTimeLeft}s`;
+        updateStroopHud();
         if (stroopTimeLeft <= 0) {
-          clearInterval(stroopTimerInterval);
-          stroopRunning = false;
-          recordGameRound(stroopScore > 0);
-          playChime([523.25, 659.25, 783.99]);
-          const prevBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
-          if (stroopScore > prevBest) {
-            localStorage.setItem('ekranbagi_stroop_best', String(stroopScore));
-          }
-          updateGameBestPills();
-          const bestNow = Math.max(prevBest, stroopScore);
-          const stEl = document.getElementById('stroopStatus');
-          if (stEl) stEl.innerHTML = `🏁 Süre doldu! Skorun: <b>${stroopScore}</b> • <span style="text-decoration:underline;cursor:pointer;" onclick="startStroopRound()">Tekrar Oyna</span>`;
-          const bBox = document.getElementById('stroopBestBox');
-          if (bBox) bBox.innerHTML = `⚡ En Yüksek Skor: <b>${bestNow}</b>`;
+          finishStroopRound();
         }
       }, 1000);
     }
 
     function nextStroopPrompt() {
-      const wordObj = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
-      const colorObj = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      const prevColorCount = getStroopActiveColors().length;
+      stroopLevel = 1 + Math.floor(stroopScore / 3);
+      const activeColors = getStroopActiveColors();
+      if (activeColors.length !== prevColorCount) {
+        renderStroopButtons();
+      }
+
+      const wordObj = activeColors[Math.floor(Math.random() * activeColors.length)];
+      let colorObj = activeColors[Math.floor(Math.random() * activeColors.length)];
+
+      // Zorluk arttıkça kelimenin anlamı ile yazı renginin çakışma olasılığını artır
+      const mismatchChance = Math.min(0.95, 0.55 + (stroopLevel - 1) * 0.1);
+      if (Math.random() < mismatchChance && activeColors.length > 1) {
+        const others = activeColors.filter(c => c.hex !== wordObj.hex);
+        colorObj = others[Math.floor(Math.random() * others.length)];
+      }
+
       stroopTargetHex = colorObj.hex;
       const wEl = document.getElementById('stroopWord');
       if (wEl) {
         wEl.textContent = wordObj.name;
         wEl.style.color = colorObj.hex;
+
+        // Üst seviyelerde yazı boyutu ve hafif eğim değişimiyle dikkat zorluğunu artır
+        if (stroopLevel >= 7) {
+          const sizes = ['1.55rem', '1.85rem', '2.1rem'];
+          const tilts = ['-4deg', '0deg', '4deg'];
+          wEl.style.fontSize = sizes[Math.floor(Math.random() * sizes.length)];
+          wEl.style.transform = `rotate(${tilts[Math.floor(Math.random() * tilts.length)]})`;
+        } else if (stroopLevel >= 4) {
+          wEl.style.fontSize = stroopLevel % 2 === 0 ? '1.7rem' : '2.05rem';
+          wEl.style.transform = 'none';
+        } else {
+          wEl.style.fontSize = '2rem';
+          wEl.style.transform = 'none';
+        }
       }
+      updateStroopHud();
     }
 
     function handleStroopChoice(chosenHex) {
@@ -2153,15 +2220,19 @@
       const stEl = document.getElementById('stroopStatus');
       if (chosenHex === stroopTargetHex) {
         stroopScore++;
-        const sEl = document.getElementById('stroopScoreLabel');
-        if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
-        if (stEl) stEl.textContent = '✅ Doğru!';
+        stroopTimeLeft += 1;
+        playChime([659.25]);
+        if (stEl) stEl.textContent = '✅ Doğru! +1 sn eklendi';
         nextStroopPrompt();
       } else {
         stroopScore = Math.max(0, stroopScore - 1);
-        const sEl = document.getElementById('stroopScoreLabel');
-        if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
-        if (stEl) stEl.textContent = '❌ Başka bir renk dene (-1)';
+        stroopTimeLeft = Math.max(0, stroopTimeLeft - 1);
+        updateStroopHud();
+        if (stroopTimeLeft <= 0) {
+          finishStroopRound();
+          return;
+        }
+        if (stEl) stEl.textContent = '❌ Yanlış! -1 sn eksildi';
         nextStroopPrompt();
       }
     }
@@ -2183,7 +2254,6 @@
       const currentWeek = getCurrentWeekKey();
       const savedWeek = localStorage.getItem('ekranbagi_forest_week');
 
-      // Hafta değiştiyse orman listesini otomatik sıfırla
       if (savedWeek && savedWeek !== currentWeek) {
         localStorage.setItem('ekranbagi_forest', JSON.stringify([]));
         localStorage.setItem('ekranbagi_forest_week', currentWeek);
