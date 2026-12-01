@@ -42,12 +42,18 @@
       background: linear-gradient(90deg, rgba(251, 191, 36, 0.18), rgba(16, 185, 129, 0.16));
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 14px;
-      padding: 9px 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: #fef3c7;
+    }
+    .champion-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.8rem;
-      color: #fef3c7;
+      gap: 8px;
     }
     .champion-name {
       font-weight: 800;
@@ -60,6 +66,22 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 99px;
+      white-space: nowrap;
+    }
+    .champion-gap {
+      font-size: 0.72rem;
+      color: #a7f3d0;
+    }
+
+    .evening-banner {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #ede9fe;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      display: none;
     }
 
     header { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; flex-wrap: wrap; gap: 8px; }
@@ -110,7 +132,7 @@
       border-radius: 22px;
       padding: 20px;
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
@@ -119,7 +141,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .modal-title { font-size: 1.05rem; font-weight: 700; }
     .close-btn {
@@ -196,15 +218,17 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 10px 12px;
       border-radius: 12px;
+      gap: 8px;
     }
     .rank-item.me {
       background: rgba(16, 185, 129, 0.14);
       border-color: rgba(16, 185, 129, 0.45);
     }
-    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .rank-pos {
       width: 28px;
       height: 28px;
+      flex-shrink: 0;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.08);
       display: flex;
@@ -216,11 +240,21 @@
     .rank-pos.top1 { background: rgba(251, 191, 36, 0.25); color: var(--gold); }
     .rank-pos.top2 { background: rgba(203, 213, 225, 0.25); color: var(--silver); }
     .rank-pos.top3 { background: rgba(217, 119, 6, 0.25); color: var(--bronze); }
-    .rank-name { font-size: 0.9rem; font-weight: 700; color: var(--text); }
-    .rank-sub { font-size: 0.72rem; color: var(--muted); }
-    .rank-right { text-align: right; }
-    .rank-trees { font-size: 0.95rem; font-weight: 800; color: #a7f3d0; }
-    .rank-mins { font-size: 0.74rem; color: var(--muted); }
+    .rank-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .rank-sub { font-size: 0.7rem; color: var(--muted); }
+    .rank-badge-pill {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.15);
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+    .rank-right { text-align: right; flex-shrink: 0; }
+    .rank-trees { font-size: 0.92rem; font-weight: 800; color: #a7f3d0; }
+    .rank-mins { font-size: 0.72rem; color: var(--muted); }
 
     .day-stat-grid {
       display: grid;
@@ -235,8 +269,42 @@
       border: 1px solid rgba(255, 255, 255, 0.05);
       text-align: center;
     }
-    .day-stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .day-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .day-stat-label { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .day-stat-val { font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+
+    .reason-summary-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.8rem;
+    }
+    .reason-summary-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .reason-bar-row {
+      margin-bottom: 7px;
+    }
+    .reason-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .reason-bar-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .reason-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+    }
 
     /* Zihin Egzersizi Kartı */
     .brain-card {
@@ -250,40 +318,53 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 6px;
     }
     .brain-title { font-size: 0.92rem; font-weight: 700; color: #ddd6fe; display: flex; align-items: center; gap: 6px; }
     .brain-record {
       background: rgba(139, 92, 246, 0.25);
       color: #ede9fe;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 99px;
+      white-space: nowrap;
     }
-    .brain-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
-    .brain-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .brain-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .brain-mini-stats {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.73rem;
+      color: #ddd6fe;
+      margin-bottom: 10px;
+    }
+    .brain-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .br-btn {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(139, 92, 246, 0.35);
       color: var(--text);
-      padding: 10px 8px;
+      padding: 9px 6px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
+      text-align: center;
     }
     .br-btn:active { background: rgba(139, 92, 246, 0.3); }
     .br-score-pill {
       margin-top: 2px;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: #c4b5fd;
       background: rgba(139, 92, 246, 0.22);
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 99px;
     }
 
@@ -322,6 +403,35 @@
       background: rgba(239, 68, 68, 0.25);
       border-color: var(--danger);
     }
+    .stroop-word {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 18px 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 12px 0;
+    }
+    .stroop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .stroop-btn {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .stroop-btn:active { transform: scale(0.97); }
+
     .game-status {
       text-align: center;
       font-size: 0.85rem;
@@ -336,7 +446,7 @@
       border-radius: 12px;
       padding: 9px 12px;
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #ede9fe;
     }
 
@@ -364,7 +474,7 @@
       cursor: pointer;
     }
     .forest-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
-    .forest-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .forest-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .fo-btn {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -430,25 +540,49 @@
     .fo-status-msg.fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
     .fo-status-msg.win { background: rgba(16, 185, 129, 0.18); color: #a7f3d0; }
 
+    .species-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .species-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .species-card.unlocked {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .species-card.locked {
+      opacity: 0.55;
+    }
+    .species-emoji { font-size: 1.6rem; }
+    .species-name { font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
+    .species-req { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
     .forest-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 8px;
       margin-top: 10px;
     }
     .forest-tree-item {
       background: rgba(15, 23, 42, 0.6);
       border: 1px solid rgba(16, 185, 129, 0.25);
       border-radius: 12px;
-      padding: 10px 6px;
+      padding: 8px 6px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
-    .forest-tree-emoji { font-size: 1.8rem; }
-    .forest-tree-label { font-size: 0.7rem; color: var(--muted); }
+    .forest-tree-emoji { font-size: 1.6rem; }
+    .forest-tree-label { font-size: 0.68rem; color: var(--muted); }
 
     .hero-card {
       background: var(--card);
@@ -504,7 +638,16 @@
       padding: 16px;
       border: 1px solid rgba(255,255,255,0.08);
     }
-    .reason-title { font-size: 0.85rem; color: var(--text); font-weight: 600; margin-bottom: 12px; text-align: center; }
+    .reason-title { font-size: 0.85rem; color: var(--text); font-weight: 600; margin-bottom: 8px; text-align: center; }
+    .reason-insight {
+      font-size: 0.76rem;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
     .reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .reason-btn {
       background: rgba(255,255,255,0.04);
@@ -659,8 +802,16 @@
   <div class="container">
     <!-- Haftanın Şampiyonu Bandı -->
     <div class="champion-banner" id="weeklyChampionBanner">
-      <div>🏆 Haftanın Şampiyonu: <span class="champion-name" id="championName">Henüz belirlenmedi</span></div>
-      <span class="champion-badge" id="championTrees">0 ağaç</span>
+      <div class="champion-top-row">
+        <div>🏆 Haftanın Şampiyonu: <span class="champion-name" id="championName">Henüz belirlenmedi</span></div>
+        <span class="champion-badge" id="championTrees">0 ağaç</span>
+      </div>
+      <div class="champion-gap" id="championGapText">Haftalık liderlik için ilk ağacını dik.</div>
+    </div>
+
+    <!-- Akşam Farkındalık Notu (21:00 sonrası) -->
+    <div class="evening-banner" id="eveningBanner">
+      🌙 Akşam saatindesin: Ekranı bırakıp zihni dinlendirmek uykuya geçişi kolaylaştırır.
     </div>
 
     <header>
@@ -707,6 +858,10 @@
             <span>30 Dakika</span>
             <span class="fo-reward-tag">🎄 +3 Ağaç</span>
           </button>
+          <button class="fo-btn" onclick="startForest(45)">
+            <span>45 Dakika</span>
+            <span class="fo-reward-tag">🌸 +5 Ağaç</span>
+          </button>
           <button class="fo-btn" onclick="startForest(60)">
             <span>1 Saat</span>
             <span class="fo-reward-tag">🌳 +8 Ağaç</span>
@@ -725,6 +880,7 @@
     <!-- Mini Günlük / Neden Seçimi -->
     <div class="reason-card">
       <div class="reason-title" id="reasonPrompt">Şu an telefonu neden eline aldın?</div>
+      <div class="reason-insight" id="reasonInsight">Henüz neden seçimi yapılmadı.</div>
       <div class="reason-grid">
         <button class="reason-btn" onclick="logReason('Can Sıkıntısı', this)">
           <span>🥱 Can Sıkıntısı</span>
@@ -754,16 +910,25 @@
       <div class="brain-desc" id="brainHintText">
         Sosyal medya yerine kısa zihin oyunları. (Günlük oyun sınırı: 30 dakika)
       </div>
+      <div class="brain-mini-stats" id="brainMiniStats">
+        <span>🎯 Tur: <b id="gameRoundsCount">0</b></span>
+        <span>🔥 Seri: <b id="gameStreakCount">0</b></span>
+      </div>
       <div class="brain-btns">
         <button class="br-btn" onclick="openSchulteGame()">
-          <span style="font-size: 1.2rem;">🔢</span>
-          <span>Sayı Sıralama (1-25)</span>
-          <span class="br-score-pill" id="schulteBestPill">⏱️ En İyi: --</span>
+          <span style="font-size: 1.15rem;">🔢</span>
+          <span>Sayı Sıralama</span>
+          <span class="br-score-pill" id="schulteBestPill">⏱️ 1-25: --</span>
         </button>
         <button class="br-btn" onclick="openMemoryGame()">
-          <span style="font-size: 1.2rem;">🧩</span>
-          <span>Hafıza Matrisi (∞)</span>
-          <span class="br-score-pill" id="memoryBestPill">🏅 Rekor: Sv. 1</span>
+          <span style="font-size: 1.15rem;">🧩</span>
+          <span>Hafıza Matrisi</span>
+          <span class="br-score-pill" id="memoryBestPill">🏅 Sv. 1</span>
+        </button>
+        <button class="br-btn" onclick="openStroopGame()">
+          <span style="font-size: 1.15rem;">🎨</span>
+          <span>Renk Refleksi</span>
+          <span class="br-score-pill" id="stroopBestPill">⚡ Rekor: 0</span>
         </button>
       </div>
     </div>
@@ -831,9 +996,11 @@
         <div class="modal-title">🌲 Dijital Koruluğun</div>
         <button class="close-btn" onclick="closeForestModal()">×</button>
       </div>
-      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4;">
-        Odaklanarak büyüttüğün tüm ağaçların burada sergileniyor. Ormanını ne kadar büyütebileceksin?
+      <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4;">
+        Toplam ağacın arttıkça yeni ağaç türlerinin kilidi açılır:
       </p>
+      <div class="species-grid" id="forestSpeciesGrid"></div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: #a7f3d0; margin-bottom: 6px;">Dikilen Ağaçların</div>
       <div id="forestCollectionContent" class="forest-grid"></div>
     </div>
   </div>
@@ -959,18 +1126,34 @@
 
     const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
-    // Süreye göre ağaç ödül tablosu (15 dk -> 1, 30 dk -> 3, 60 dk -> 8)
     const FOREST_REWARDS = {
       15: { trees: 1, emoji: '🪴' },
       30: { trees: 3, emoji: '🎄' },
+      45: { trees: 5, emoji: '🌸' },
       60: { trees: 8, emoji: '🌳' }
     };
+
+    const TREE_SPECIES = [
+      { emoji: '🪴', name: 'Saksı Fidanı', reqTrees: 0 },
+      { emoji: '🎄', name: 'Çam Ağacı', reqTrees: 3 },
+      { emoji: '🌸', name: 'Kiraz Çiçeği', reqTrees: 8 },
+      { emoji: '🌳', name: 'Ulu Meşe', reqTrees: 15 },
+      { emoji: '👑', name: 'Kadim Korucu', reqTrees: 30 }
+    ];
 
     function getForestReward(minutes) {
       if (FOREST_REWARDS[minutes]) return FOREST_REWARDS[minutes];
       if (minutes >= 60) return { trees: Math.max(8, Math.round(minutes / 7.5)), emoji: '🌳' };
+      if (minutes >= 45) return { trees: 5, emoji: '🌸' };
       if (minutes >= 30) return { trees: Math.max(3, Math.round(minutes / 10)), emoji: '🎄' };
       return { trees: 1, emoji: '🪴' };
+    }
+
+    function updateEveningBanner() {
+      const banner = document.getElementById('eveningBanner');
+      if (!banner) return;
+      const hour = new Date().getHours();
+      banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
     // --- OYUN KOTASI & ZİHİN EGZERSİZİ SİSTEMİ (Günlük Max 30 Dk) ---
@@ -991,6 +1174,20 @@
       updateGameQuotaBadge();
     }
 
+    function recordGameRound(won = true) {
+      const rounds = parseInt(localStorage.getItem('ekranbagi_game_rounds') || '0') + 1;
+      localStorage.setItem('ekranbagi_game_rounds', String(rounds));
+
+      let streak = parseInt(localStorage.getItem('ekranbagi_game_streak') || '0');
+      let bestStreak = parseInt(localStorage.getItem('ekranbagi_game_best_streak') || '0');
+      streak = won ? streak + 1 : 0;
+      if (streak > bestStreak) bestStreak = streak;
+
+      localStorage.setItem('ekranbagi_game_streak', String(streak));
+      localStorage.setItem('ekranbagi_game_best_streak', String(bestStreak));
+      updateGameBestPills();
+    }
+
     function updateGameQuotaBadge() {
       const remainingMins = Math.max(0, MAX_GAME_MINUTES - getGameUsageToday());
       const badge = document.getElementById('gameQuotaBadge');
@@ -1004,20 +1201,25 @@
       const last25 = localStorage.getItem('ekranbagi_schulte_25_last');
       const schultePill = document.getElementById('schulteBestPill');
       if (schultePill) {
-        if (best25) {
-          schultePill.textContent = `⏱️ En İyi 1-25: ${best25}s`;
-        } else if (last25) {
-          schultePill.textContent = `⏱️ Son 1-25: ${last25}s`;
-        } else {
-          schultePill.textContent = `⏱️ 1-25 Rekor: --`;
-        }
+        if (best25) schultePill.textContent = `⏱️ En İyi: ${best25}s`;
+        else if (last25) schultePill.textContent = `⏱️ Son: ${last25}s`;
+        else schultePill.textContent = `⏱️ 1-25: --`;
       }
 
       const memBest = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
       const memoryPill = document.getElementById('memoryBestPill');
-      if (memoryPill) {
-        memoryPill.textContent = `🏅 Rekor: Sv. ${memBest}`;
-      }
+      if (memoryPill) memoryPill.textContent = `🏅 Sv. ${memBest}`;
+
+      const stroopBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+      const stroopPill = document.getElementById('stroopBestPill');
+      if (stroopPill) stroopPill.textContent = `⚡ Rekor: ${stroopBest}`;
+
+      const rounds = parseInt(localStorage.getItem('ekranbagi_game_rounds') || '0');
+      const bestStreak = parseInt(localStorage.getItem('ekranbagi_game_best_streak') || '0');
+      const rEl = document.getElementById('gameRoundsCount');
+      const sEl = document.getElementById('gameStreakCount');
+      if (rEl) rEl.textContent = rounds;
+      if (sEl) sEl.textContent = bestStreak;
     }
 
     function checkGameQuota() {
@@ -1038,12 +1240,13 @@
 
     function closeGameModal() {
       if (gameActiveInterval) clearInterval(gameActiveInterval);
+      if (stroopTimerInterval) clearInterval(stroopTimerInterval);
       document.getElementById('gameModal').classList.remove('open');
       updateGameQuotaBadge();
       updateGameBestPills();
     }
 
-    // --- OYUN 1: Sayı Sıralama (1-9 -> 1-16 -> 1-25 Final + Skor Kaydı) ---
+    // --- OYUN 1: Sayı Sıralama ---
     let schulteTarget = 1;
     let schulteStart = 0;
     let schulteGridSize = 3;
@@ -1105,6 +1308,7 @@
 
       if (num === totalCount) {
         const elapsed = ((performance.now() - schulteStart) / 1000).toFixed(2);
+        recordGameRound(true);
         if (schulteGridSize === 3) {
           document.getElementById('schulteStatus').textContent = `✅ 1-9 Tamamlandı (${elapsed}s)! 1-16'ya geçiliyor...`;
           setTimeout(() => { schulteGridSize = 4; renderSchulteBoard(); }, 1100);
@@ -1137,7 +1341,7 @@
       }
     }
 
-    // --- OYUN 2: Hafıza Matrisi (Sınırsız Seviye) ---
+    // --- OYUN 2: Hafıza Matrisi ---
     let memLevel = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
     let memPattern = [];
     let memUserSelection = [];
@@ -1209,6 +1413,7 @@
 
         if (memUserSelection.length === targetCount) {
           memCanClick = false;
+          recordGameRound(true);
           memLevel++;
           const prevBest = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
           if (memLevel > prevBest) {
@@ -1220,12 +1425,116 @@
         }
       } else {
         memCanClick = false;
+        recordGameRound(false);
         if (cell) cell.classList.add('wrong');
         memPattern.forEach(pIdx => {
           const pEl = document.getElementById('mc-' + pIdx);
           if (pEl) pEl.classList.add('lit');
         });
         document.getElementById('memStatus').innerHTML = `❌ Yanlış kutu! <span style="text-decoration: underline; cursor: pointer;" onclick="renderMemoryBoard()">Bu Seviyeyi Tekrar Dene</span>`;
+      }
+    }
+
+    // --- OYUN 3: Renk Refleksi (Stroop Testi - 20 Saniye Tur) ---
+    const STROOP_COLORS = [
+      { name: 'KIRMIZI', hex: '#ef4444' },
+      { name: 'MAVİ', hex: '#38bdf8' },
+      { name: 'YEŞİL', hex: '#22c55e' },
+      { name: 'SARI', hex: '#facc15' }
+    ];
+    let stroopScore = 0;
+    let stroopTargetHex = '';
+    let stroopTimeLeft = 20;
+    let stroopTimerInterval = null;
+    let stroopRunning = false;
+
+    function openStroopGame() {
+      if (!checkGameQuota()) {
+        alert("Bugünkü 30 dakikalık oyun kotan doldu!");
+        return;
+      }
+      startGameTimer();
+      startStroopRound();
+    }
+
+    function startStroopRound() {
+      if (stroopTimerInterval) clearInterval(stroopTimerInterval);
+      stroopScore = 0;
+      stroopTimeLeft = 20;
+      stroopRunning = true;
+
+      document.getElementById('gameModalTitle').textContent = '🎨 Renk Refleksi (20 sn)';
+      const best = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+
+      let btnsHtml = '';
+      STROOP_COLORS.forEach(c => {
+        btnsHtml += `<button class="stroop-btn" onclick="handleStroopChoice('${c.hex}')">${c.name}</button>`;
+      });
+
+      document.getElementById('gameModalBody').innerHTML = `
+        <p style="font-size: 0.78rem; color: var(--muted); text-align: center;">
+          Kelimenin anlamını değil, <b>YAZI RENGİNİ</b> seç!
+        </p>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-top:10px; color:var(--accent);">
+          <span id="stroopTimer">⏱️ 20s</span>
+          <span id="stroopScoreLabel">Skor: 0</span>
+        </div>
+        <div class="stroop-word" id="stroopWord">KIRMIZI</div>
+        <div class="stroop-grid">${btnsHtml}</div>
+        <div class="game-status" id="stroopStatus">Hızlı ve dikkatli ol!</div>
+        <div class="game-score-box" id="stroopBestBox">⚡ En Yüksek Skor: <b>${best}</b></div>
+      `;
+      document.getElementById('gameModal').classList.add('open');
+      nextStroopPrompt();
+
+      stroopTimerInterval = setInterval(() => {
+        stroopTimeLeft--;
+        const tEl = document.getElementById('stroopTimer');
+        if (tEl) tEl.textContent = `⏱️ ${stroopTimeLeft}s`;
+        if (stroopTimeLeft <= 0) {
+          clearInterval(stroopTimerInterval);
+          stroopRunning = false;
+          recordGameRound(stroopScore > 0);
+          const prevBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+          if (stroopScore > prevBest) {
+            localStorage.setItem('ekranbagi_stroop_best', String(stroopScore));
+          }
+          updateGameBestPills();
+          const bestNow = Math.max(prevBest, stroopScore);
+          const stEl = document.getElementById('stroopStatus');
+          if (stEl) stEl.innerHTML = `🏁 Süre doldu! Skorun: <b>${stroopScore}</b> • <span style="text-decoration:underline;cursor:pointer;" onclick="startStroopRound()">Tekrar Oyna</span>`;
+          const bBox = document.getElementById('stroopBestBox');
+          if (bBox) bBox.innerHTML = `⚡ En Yüksek Skor: <b>${bestNow}</b>`;
+        }
+      }, 1000);
+    }
+
+    function nextStroopPrompt() {
+      const wordObj = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      const colorObj = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      stroopTargetHex = colorObj.hex;
+      const wEl = document.getElementById('stroopWord');
+      if (wEl) {
+        wEl.textContent = wordObj.name;
+        wEl.style.color = colorObj.hex;
+      }
+    }
+
+    function handleStroopChoice(chosenHex) {
+      if (!stroopRunning) return;
+      const stEl = document.getElementById('stroopStatus');
+      if (chosenHex === stroopTargetHex) {
+        stroopScore++;
+        const sEl = document.getElementById('stroopScoreLabel');
+        if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
+        if (stEl) stEl.textContent = '✅ Doğru!';
+        nextStroopPrompt();
+      } else {
+        stroopScore = Math.max(0, stroopScore - 1);
+        const sEl = document.getElementById('stroopScoreLabel');
+        if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
+        if (stEl) stEl.textContent = '❌ Yanlış renk (-1)';
+        nextStroopPrompt();
       }
     }
 
@@ -1252,20 +1561,30 @@
 
     function openForestModal() {
       const list = getForestCollection();
+      const totalTrees = list.length;
+
+      const speciesGrid = document.getElementById('forestSpeciesGrid');
+      speciesGrid.innerHTML = TREE_SPECIES.map(sp => {
+        const unlocked = totalTrees >= sp.reqTrees;
+        return `
+          <div class="species-card ${unlocked ? 'unlocked' : 'locked'}">
+            <div class="species-emoji">${unlocked ? sp.emoji : '🔒'}</div>
+            <div class="species-name">${sp.name}</div>
+            <div class="species-req">${unlocked ? 'Açıldı' : `${sp.reqTrees} ağaçta açılır`}</div>
+          </div>
+        `;
+      }).join('');
+
       const container = document.getElementById('forestCollectionContent');
       if (list.length === 0) {
-        container.innerHTML = `<div style="grid-column: span 4; text-align: center; color: var(--muted); padding: 20px;">Henüz hiç ağacın yok. Fidan ekerek ormanını büyütmeye başla!</div>`;
+        container.innerHTML = `<div style="grid-column: span 4; text-align: center; color: var(--muted); padding: 16px; font-size: 0.8rem;">Henüz hiç ağacın yok. Fokus başlatarak ormanını büyüt!</div>`;
       } else {
-        let html = '';
-        list.slice().reverse().forEach(item => {
-          html += `
-            <div class="forest-tree-item">
-              <div class="forest-tree-emoji">${item.emoji || '🌲'}</div>
-              <div class="forest-tree-label">${item.mins} dk Odak</div>
-            </div>
-          `;
-        });
-        container.innerHTML = html;
+        container.innerHTML = list.slice().reverse().map(item => `
+          <div class="forest-tree-item">
+            <div class="forest-tree-emoji">${item.emoji || '🌲'}</div>
+            <div class="forest-tree-label">${item.mins} dk</div>
+          </div>
+        `).join('');
       }
       document.getElementById('forestModal').classList.add('open');
     }
@@ -1382,7 +1701,7 @@
       forestInterval = setInterval(updateTimer, 1000);
     }
 
-    // --- HAFTALIK KUPA & ŞAMPİYON SİSTEMİ (1 Hafta Üstte Görünür) ---
+    // --- HAFTALIK KUPA & ŞAMPİYON SİSTEMİ ---
     function getCurrentWeekKey() {
       const now = new Date();
       const day = now.getDay();
@@ -1392,15 +1711,24 @@
       return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
     }
 
-    function setChampionBanner(name, trees) {
+    function setChampionBanner(name, trees, myTrees = 0) {
       const nameEl = document.getElementById('championName');
       const treesEl = document.getElementById('championTrees');
+      const gapEl = document.getElementById('championGapText');
+
       if (trees > 0 && name) {
         nameEl.textContent = name;
         treesEl.textContent = `🏆 ${trees} ağaç`;
+        if (myTrees >= trees) {
+          gapEl.textContent = '✨ Şu an haftalık zirvedesin!';
+        } else {
+          const diff = trees - myTrees;
+          gapEl.textContent = `🎯 Zirveye ${diff} ağaç kaldı`;
+        }
       } else {
         nameEl.textContent = 'Henüz belirlenmedi';
         treesEl.textContent = '0 ağaç';
+        gapEl.textContent = 'Haftalık liderlik için ilk ağacını dik.';
       }
     }
 
@@ -1448,21 +1776,22 @@
         } catch(e) {}
       }
 
+      const myTrees = (candidateMap[deviceId] && candidateMap[deviceId].trees) || localWeekTrees;
       const sorted = Object.values(candidateMap).sort((a, b) => b.trees - a.trees);
       const top = sorted[0];
 
       if (top && top.trees > 0) {
         localStorage.setItem(cacheKey, JSON.stringify({ name: top.nickname, trees: top.trees }));
-        setChampionBanner(top.nickname, top.trees);
+        setChampionBanner(top.nickname, top.trees, myTrees);
       } else {
         try {
           const cached = JSON.parse(localStorage.getItem(cacheKey));
           if (cached && cached.trees > 0) {
-            setChampionBanner(cached.name, cached.trees);
+            setChampionBanner(cached.name, cached.trees, myTrees);
             return;
           }
         } catch(e) {}
-        setChampionBanner(null, 0);
+        setChampionBanner(null, 0, myTrees);
       }
     }
 
@@ -1511,6 +1840,41 @@
       if (!data.reasons) data.reasons = { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 };
       if (typeof data.tree_count !== 'number') data.tree_count = 0;
       return data;
+    }
+
+    function buildReasonBreakdownHtml(reasonsObj) {
+      const r = reasonsObj || {};
+      const keys = ['Can Sıkıntısı', 'Alışkanlık', 'İş / Bilgi', 'Sosyal / Mesaj'];
+      const total = keys.reduce((acc, k) => acc + (r[k] || 0), 0);
+      if (total === 0) {
+        return `<div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div><div style="color:var(--muted);font-size:0.75rem;">Henüz neden kaydı yok.</div></div>`;
+      }
+      const rowsHtml = keys.map(k => {
+        const val = r[k] || 0;
+        const pct = Math.round((val / total) * 100);
+        return `
+          <div class="reason-bar-row">
+            <div class="reason-bar-top"><span>${k}</span><span>${val} (${pct}%)</span></div>
+            <div class="reason-bar-track"><div class="reason-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+      return `<div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div>${rowsHtml}</div>`;
+    }
+
+    function updateReasonInsight(reasonsObj) {
+      const insightEl = document.getElementById('reasonInsight');
+      if (!insightEl) return;
+      const r = reasonsObj || {};
+      const entries = Object.entries(r).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        insightEl.textContent = 'Henüz neden seçimi yapılmadı.';
+        return;
+      }
+      const total = entries.reduce((acc, [, v]) => acc + v, 0);
+      const [topReason, topCount] = entries[0];
+      const pct = Math.round((topCount / total) * 100);
+      insightEl.textContent = `Bugün en sık neden: "${topReason}" (%${pct})`;
     }
 
     async function syncToSupabase(localData) {
@@ -1564,6 +1928,7 @@
       if (!force && (now - lastTriggerTime < 3000)) return;
       lastTriggerTime = now;
 
+      updateEveningBanner();
       resetReasonButtons();
       let localData = updateActiveTime();
       const todayStr = getLocalDateStr(0);
@@ -1602,6 +1967,7 @@
       document.getElementById('todayCount').textContent = data.view_count;
       document.getElementById('timeSpentBox').textContent = `⏱️ Süre: ${data.total_minutes || 0} dk`;
       document.getElementById('todayTreesBox').textContent = `🌳 Bugün: ${data.tree_count || 0} ağaç`;
+      updateReasonInsight(data.reasons);
 
       if (data.reasons) {
         Object.keys(data.reasons).forEach(key => {
@@ -1666,7 +2032,7 @@
       } catch(e) {}
     }
 
-    // --- SIRALAMA (GÜNLÜK / HAFTALIK / AYLIK DİKİLEN AĞACA GÖRE) ---
+    // --- SIRALAMA & ROZETLER ---
     let currentRankTab = 'daily';
     function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab('daily'); }
     function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
@@ -1676,6 +2042,13 @@
       document.getElementById('rankWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
       document.getElementById('rankMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
       loadLeaderboardData();
+    }
+
+    function getUserBadge(userObj) {
+      if (userObj.totalTrees >= 10) return '🌲 Orman Ustası';
+      if (userObj.totalTrees >= 3) return '🌿 Odak Sever';
+      if (userObj.days >= 3) return '📅 Düzenli Katılımcı';
+      return '🌱 Yeni Fidan';
     }
 
     async function loadLeaderboardData() {
@@ -1739,6 +2112,7 @@
               <div>
                 <div class="rank-name">${escapeHtml(u.nickname)} ${isMe ? '(Sen)' : ''}</div>
                 <div class="rank-sub">${u.days} aktif gün</div>
+                <div class="rank-badge-pill">${getUserBadge(u)}</div>
               </div>
             </div>
             <div class="rank-right">
@@ -1757,7 +2131,7 @@
       return div.innerHTML;
     }
 
-    // --- TAKVİM (GÜNLÜK DİKİLEN AĞAÇ SAYISINI GÖSTERİR) ---
+    // --- TAKVİM ---
     function changeMonth(delta) { currentCalDate.setMonth(currentCalDate.getMonth() + delta); renderCalendar(); }
 
     function renderCalendar() {
@@ -1811,6 +2185,7 @@
             <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${rec.total_minutes || 0} dk</div></div>
             <div class="day-stat-box"><div class="day-stat-label">Odak Durumu</div><div class="day-stat-val" style="font-size: 0.9rem;">${(rec.tree_count || 0) > 0 ? '🌲 Aktif' : '🌱 Beklemede'}</div></div>
           </div>
+          ${buildReasonBreakdownHtml(rec.reasons)}
         `;
       }
       document.getElementById('dayDetailModal').classList.add('open');
@@ -1829,6 +2204,8 @@
 
     function renderReportContent(daysCount) {
       let totalV = 0, totalM = 0, totalT = 0;
+      const mergedReasons = { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 };
+
       for (let i = 0; i < daysCount; i++) {
         let rec = monthlyHistoryCache[getLocalDateStr(-i)];
         if (!rec) { try { rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + getLocalDateStr(-i))); } catch(e) {} }
@@ -1836,6 +2213,11 @@
           totalV += (rec.view_count || 0);
           totalM += (rec.total_minutes || 0);
           totalT += (rec.tree_count || 0);
+          if (rec.reasons) {
+            Object.keys(mergedReasons).forEach(k => {
+              mergedReasons[k] += (rec.reasons[k] || 0);
+            });
+          }
         }
       }
       document.getElementById('reportModalContent').innerHTML = `
@@ -1845,6 +2227,7 @@
           <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${totalM} dk</div></div>
           <div class="day-stat-box"><div class="day-stat-label">Günlük Ort. Ağaç</div><div class="day-stat-val">${(totalT / daysCount).toFixed(1)}</div></div>
         </div>
+        ${buildReasonBreakdownHtml(mergedReasons)}
       `;
     }
 
@@ -1852,6 +2235,7 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
+      updateEveningBanner();
       updateNicknameDisplay();
       updateGameQuotaBadge();
       updateGameBestPills();
@@ -1870,6 +2254,7 @@
         updateActiveTime();
       } else if (document.visibilityState === 'visible') {
         sessionStartTime = Date.now();
+        updateEveningBanner();
         checkForestStatusOnVisible();
         renderForestUI();
         recordCheck();
