@@ -450,9 +450,9 @@
     }
     .brain-desc { font-size: 0.78rem; color: #e9d5ff; margin-bottom: 8px; line-height: 1.4; }
     .brain-bonus-note {
-      background: rgba(52, 211, 153, 0.2);
-      border: 1px solid rgba(110, 231, 183, 0.42);
-      color: #d1fae5;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 0.73rem;
@@ -1234,17 +1234,17 @@
       <div class="reason-grid" id="reasonGrid"></div>
     </div>
 
-    <!-- Zihin Egzersizi (Günlük Kotalı + Ağaç Bonuslu Mini Oyunlar) -->
+    <!-- Zihin Egzersizi (Kapalı Kalma Bonuslu + Ağaç Bonuslu Mini Oyunlar) -->
     <div class="brain-card" id="brainSection">
       <div class="brain-header">
         <div class="brain-title">🧠 Zihin Egzersizi</div>
         <div class="brain-record" id="gameQuotaBadge">⏳ Kalan: 30 dk</div>
       </div>
       <div class="brain-desc">
-        Sosyal medya yerine kısa zihin oyunları. Temel kotan 30 dk; diktiğin her ağaç ekstra oyun süresi kazandırır.
+        Ekran/uygulama kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın; ayrıca ağaç diktikçe de bonus eklenir.
       </div>
       <div class="brain-bonus-note" id="gameBonusNote">
-        🎁 Ağaç Bonusu: +0 dk (Bugün 0 ağaç • Her ağaç +5 dk)
+        💤 Kapalı Kalma Bonusu: +0 dk (Her 1 saat kapalı kalma = +5 dk)
       </div>
       <div class="brain-mini-stats" id="brainMiniStats">
         <span>🎯 Tur: <b id="gameRoundsCount">0</b></span>
@@ -1929,10 +1929,49 @@
       banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
-    // --- OYUN KOTASI + AĞAÇ ÖDÜLÜ (+5 DK / AĞAÇ) ---
+    // --- OYUN KOTASI + 1 SAAT KAPALI KALMA (+5 DK) + AĞAÇ ÖDÜLÜ ---
     const BASE_GAME_MINUTES = 30;
     const BONUS_MINUTES_PER_TREE = 5;
+    const IDLE_HOUR_MS = 60 * 60 * 1000;
+    const IDLE_BONUS_PER_HOUR = 5;
+    const LAST_HIDDEN_AT_KEY = 'ekranbagi_last_hidden_at';
     let gameActiveInterval = null;
+
+    function getIdleBonusMinutesToday() {
+      const todayStr = getLocalDateStr(0);
+      return parseInt(localStorage.getItem('ekranbagi_idle_bonus_mins_' + todayStr) || '0');
+    }
+
+    function addIdleBonusMinutesToday(minsToAdd) {
+      if (minsToAdd <= 0) return;
+      const todayStr = getLocalDateStr(0);
+      const key = 'ekranbagi_idle_bonus_mins_' + todayStr;
+      const nextVal = getIdleBonusMinutesToday() + minsToAdd;
+      localStorage.setItem(key, String(nextVal));
+    }
+
+    function markScreenHidden() {
+      localStorage.setItem(LAST_HIDDEN_AT_KEY, String(Date.now()));
+    }
+
+    function claimIdleBonusOnReturn() {
+      const rawHidden = localStorage.getItem(LAST_HIDDEN_AT_KEY);
+      if (!rawHidden) return 0;
+      const hiddenAt = parseInt(rawHidden, 10);
+      localStorage.removeItem(LAST_HIDDEN_AT_KEY);
+      if (!hiddenAt || Number.isNaN(hiddenAt)) return 0;
+
+      const elapsedMs = Date.now() - hiddenAt;
+      if (elapsedMs < IDLE_HOUR_MS) return 0;
+
+      const completedHours = Math.floor(elapsedMs / IDLE_HOUR_MS);
+      const earnedBonusMins = completedHours * IDLE_BONUS_PER_HOUR;
+      if (earnedBonusMins > 0) {
+        addIdleBonusMinutesToday(earnedBonusMins);
+        updateGameQuotaBadge();
+      }
+      return earnedBonusMins;
+    }
 
     function getTodayTreesCount() {
       const todayData = getTodayData();
@@ -1944,7 +1983,7 @@
     }
 
     function getMaxGameMinutesToday() {
-      return BASE_GAME_MINUTES + getTreeBonusMinutes();
+      return BASE_GAME_MINUTES + getTreeBonusMinutes() + getIdleBonusMinutesToday();
     }
 
     function getGameUsageToday() {
@@ -1977,18 +2016,18 @@
 
     function updateGameQuotaBadge() {
       const maxMins = getMaxGameMinutesToday();
-      const bonusMins = getTreeBonusMinutes();
-      const treesToday = getTodayTreesCount();
+      const idleBonusMins = getIdleBonusMinutesToday();
+      const treeBonusMins = getTreeBonusMinutes();
       const remainingMins = Math.max(0, maxMins - getGameUsageToday());
 
       const badge = document.getElementById('gameQuotaBadge');
       if (badge) {
-        badge.textContent = remainingMins > 0 ? `⏳ Kalan: ${remainingMins}/${maxMins} dk` : `🌱 Ağaç Dikerek +5dk Aç`;
+        badge.textContent = remainingMins > 0 ? `⏳ Kalan: ${remainingMins}/${maxMins} dk` : `💤 1 Saat Kapalı Kal (+5dk)`;
       }
 
       const bonusNote = document.getElementById('gameBonusNote');
       if (bonusNote) {
-        bonusNote.textContent = `🎁 Ağaç Bonusu: +${bonusMins} dk (Bugün ${treesToday} ağaç • Her ağaç +${BONUS_MINUTES_PER_TREE} dk)`;
+        bonusNote.textContent = `💤 Kapalı Kalma Bonusu: +${idleBonusMins} dk • 🌳 Ağaç: +${treeBonusMins} dk (1 sa kapalı = +5 dk)`;
       }
     }
 
@@ -2029,7 +2068,7 @@
         if (!checkGameQuota()) {
           clearInterval(gameActiveInterval);
           closeGameModal();
-          alert(`Bugünkü oyun süren doldu! Ormanda yeni bir ağaç dikerek +${BONUS_MINUTES_PER_TREE} dakika daha açabilirsin. 🌳`);
+          alert(`Bugünkü oyun süren doldu! Ekranı 1 saat kapalı tutarak +${IDLE_BONUS_PER_HOUR} dk veya ağaç dikerek ekstra oyun süresi kazanabilirsin. 💤`);
         }
       }, 5000);
     }
@@ -2049,7 +2088,7 @@
 
     function openSchulteGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! Yeni ağaç dikerek +${BONUS_MINUTES_PER_TREE} dk ekstra oyun süresi kazanabilirsin.`);
+        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
         return;
       }
       schulteGridSize = 3;
@@ -2146,7 +2185,7 @@
 
     function openMemoryGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! Yeni ağaç dikerek +${BONUS_MINUTES_PER_TREE} dk ekstra oyun süresi kazanabilirsin.`);
+        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
         return;
       }
       startGameTimer();
@@ -2258,7 +2297,7 @@
 
     function openStroopGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! Yeni ağaç dikerek +${BONUS_MINUTES_PER_TREE} dk ekstra oyun süresi kazanabilirsin.`);
+        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
         return;
       }
       startGameTimer();
@@ -3159,6 +3198,7 @@
 
     window.addEventListener('load', () => {
       registerInlineServiceWorker();
+      claimIdleBonusOnReturn();
       updateSyncStatusUI();
       updateSoundButton();
       updateEveningBanner();
@@ -3178,8 +3218,10 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
+        markScreenHidden();
         updateActiveTime();
       } else if (document.visibilityState === 'visible') {
+        claimIdleBonusOnReturn();
         sessionStartTime = Date.now();
         updateSyncStatusUI();
         updateEveningBanner();
