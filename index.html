@@ -438,16 +438,33 @@
       margin-bottom: 8px;
       gap: 6px;
     }
+    .brain-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .brain-title { font-size: 0.95rem; font-weight: 800; color: #f3e8ff; display: flex; align-items: center; gap: 6px; }
     .brain-record {
       background: rgba(216, 180, 254, 0.28);
       color: #faf5ff;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 99px;
       white-space: nowrap;
     }
+    .brain-reset-btn {
+      background: rgba(244, 63, 94, 0.24);
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      color: #ffe4e6;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brain-reset-btn:active { background: rgba(244, 63, 94, 0.42); }
     .audience-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -520,6 +537,15 @@
       background: rgba(168, 85, 247, 0.35);
       padding: 2px 7px;
       border-radius: 99px;
+    }
+    .inline-reset-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fda4af;
+      text-decoration: underline;
+      cursor: pointer;
     }
 
     .game-grid-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
@@ -1328,11 +1354,14 @@
       <div class="reason-grid" id="reasonGrid"></div>
     </div>
 
-    <!-- Zihin Egzersizi (Kapalı Kalma Bonuslu + Kelime Avı + Kilim/Çini Motifi + Aile Modu) -->
+    <!-- Zihin Egzersizi (Kapalı Kalma Bonuslu + Ayrı Yetişkin/Çocuk Rekorları + Sıfırlama) -->
     <div class="brain-card" id="brainSection">
       <div class="brain-header">
         <div class="brain-title">🧠 Zihin Egzersizi</div>
-        <div class="brain-record" id="gameQuotaBadge">⏳ Kalan: 30 dk</div>
+        <div class="brain-header-right">
+          <div class="brain-record" id="gameQuotaBadge">⏳ Kalan: 30 dk</div>
+          <button type="button" class="brain-reset-btn" onclick="resetCurrentModeGameStats()" title="Aktif modun oyun rekor ve seviyelerini sıfırla">🔄 Sıfırla</button>
+        </div>
       </div>
       <div class="audience-switch">
         <button type="button" class="aud-btn active" id="audNormalBtn" onclick="setGameAudienceMode('normal')">🧑 Yetişkin / Standart</button>
@@ -2043,7 +2072,7 @@
       banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
-    // --- OYUN KOTASI + 1 SAAT KAPALI KALMA (+5 DK) + AİLE MODU + UNVANLAR ---
+    // --- OYUN KOTASI + 1 SAAT KAPALI KALMA (+5 DK) + AYRI YETİŞKİN/ÇOCUK REKORLARI + SIFIRLAMA ---
     const BASE_GAME_MINUTES = 30;
     const IDLE_HOUR_MS = 60 * 60 * 1000;
     const IDLE_BONUS_PER_HOUR = 5;
@@ -2053,6 +2082,34 @@
 
     function isKidsMode() {
       return gameAudienceMode === 'kids';
+    }
+
+    function getModeStorageKey(baseKey, modeOverride = null) {
+      const m = modeOverride || (isKidsMode() ? 'kids' : 'normal');
+      return `${baseKey}_${m}`;
+    }
+
+    function getModeInt(baseKey, fallbackVal = 0) {
+      const scoped = localStorage.getItem(getModeStorageKey(baseKey));
+      if (scoped !== null) return parseInt(scoped, 10) || fallbackVal;
+      if (!isKidsMode()) {
+        const legacy = localStorage.getItem(baseKey);
+        if (legacy !== null) return parseInt(legacy, 10) || fallbackVal;
+      }
+      return fallbackVal;
+    }
+
+    function setModeVal(baseKey, val) {
+      localStorage.setItem(getModeStorageKey(baseKey), String(val));
+    }
+
+    function getModeStr(baseKey) {
+      const scoped = localStorage.getItem(getModeStorageKey(baseKey));
+      if (scoped !== null) return scoped;
+      if (!isKidsMode()) {
+        return localStorage.getItem(baseKey);
+      }
+      return null;
     }
 
     function getTitleByLevel(level) {
@@ -2066,6 +2123,9 @@
       gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
       localStorage.setItem('ekranbagi_audience_mode', gameAudienceMode);
 
+      memLevel = getModeInt('ekranbagi_mem_best', 1);
+      motifLevel = getModeInt('ekranbagi_motif_best', 1);
+
       const nBtn = document.getElementById('audNormalBtn');
       const kBtn = document.getElementById('audKidsBtn');
       const descEl = document.getElementById('brainModeDesc');
@@ -2075,9 +2135,45 @@
 
       if (descEl) {
         descEl.innerHTML = isKidsMode()
-          ? '👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turlarıyla keyifli egzersiz!'
-          : 'Ekran kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın. Unvanlar: Çırak → Kalfa → Usta → Zihin Kurdu.';
+          ? '👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turları. (Çocuk rekorları ayrı tutulur)'
+          : 'Ekran kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın. (Yetişkin rekorları ayrı tutulur)';
       }
+
+      updateGameBestPills();
+    }
+
+    function resetCurrentModeGameStats() {
+      const modeLabel = isKidsMode() ? 'Aile / Çocuk Dostu' : 'Yetişkin / Standart';
+      const confirmed = confirm(`"${modeLabel}" modundaki tüm oyun seviyelerini, rekorları ve serileri sıfırlamak istiyor musun? (Diğer modun kayıtları korunur)`);
+      if (!confirmed) return;
+
+      const keysToClear = [
+        'ekranbagi_mem_best',
+        'ekranbagi_motif_best',
+        'ekranbagi_stroop_best',
+        'ekranbagi_word_best',
+        'ekranbagi_schulte_25_best',
+        'ekranbagi_schulte_25_last',
+        'ekranbagi_game_rounds',
+        'ekranbagi_game_streak',
+        'ekranbagi_game_best_streak'
+      ];
+
+      keysToClear.forEach(baseKey => {
+        localStorage.removeItem(getModeStorageKey(baseKey));
+        if (!isKidsMode()) {
+          localStorage.removeItem(baseKey);
+        }
+      });
+
+      memLevel = 1;
+      motifLevel = 1;
+      schulteGridSize = 3;
+      schulteFocusStreak = 0;
+
+      updateGameBestPills();
+      playChime([440, 392]);
+      alert(`✅ "${modeLabel}" modunun oyun seviyeleri ve rekorları sıfırlandı.`);
     }
 
     function getIdleBonusMinutesToday() {
@@ -2135,16 +2231,16 @@
     }
 
     function recordGameRound(won = true) {
-      const rounds = parseInt(localStorage.getItem('ekranbagi_game_rounds') || '0') + 1;
-      localStorage.setItem('ekranbagi_game_rounds', String(rounds));
+      const rounds = getModeInt('ekranbagi_game_rounds', 0) + 1;
+      setModeVal('ekranbagi_game_rounds', rounds);
 
-      let streak = parseInt(localStorage.getItem('ekranbagi_game_streak') || '0');
-      let bestStreak = parseInt(localStorage.getItem('ekranbagi_game_best_streak') || '0');
+      let streak = getModeInt('ekranbagi_game_streak', 0);
+      let bestStreak = getModeInt('ekranbagi_game_best_streak', 0);
       streak = won ? streak + 1 : 0;
       if (streak > bestStreak) bestStreak = streak;
 
-      localStorage.setItem('ekranbagi_game_streak', String(streak));
-      localStorage.setItem('ekranbagi_game_best_streak', String(bestStreak));
+      setModeVal('ekranbagi_game_streak', streak);
+      setModeVal('ekranbagi_game_best_streak', bestStreak);
       updateGameBestPills();
     }
 
@@ -2165,34 +2261,34 @@
     }
 
     function updateGameBestPills() {
-      const best25 = localStorage.getItem('ekranbagi_schulte_25_best');
-      const last25 = localStorage.getItem('ekranbagi_schulte_25_last');
+      const best25 = getModeStr('ekranbagi_schulte_25_best');
+      const last25 = getModeStr('ekranbagi_schulte_25_last');
       const schultePill = document.getElementById('schulteBestPill');
       if (schultePill) {
         if (best25) schultePill.textContent = `⏱️ En İyi: ${best25}s`;
         else if (last25) schultePill.textContent = `⏱️ Son: ${last25}s`;
-        else schultePill.textContent = `⏱️ 1-25: --`;
+        else schultePill.textContent = `⏱️ Süre: --`;
       }
 
-      const memBest = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
+      const memBest = getModeInt('ekranbagi_mem_best', 1);
       const memTitle = getTitleByLevel(memBest);
       const memoryPill = document.getElementById('memoryBestPill');
       if (memoryPill) memoryPill.textContent = `🏅 ${memTitle} (Sv.${memBest})`;
 
-      const stroopBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+      const stroopBest = getModeInt('ekranbagi_stroop_best', 0);
       const stroopPill = document.getElementById('stroopBestPill');
       if (stroopPill) stroopPill.textContent = `⚡ Rekor: ${stroopBest}`;
 
-      const wordBest = parseInt(localStorage.getItem('ekranbagi_word_best') || '0');
+      const wordBest = getModeInt('ekranbagi_word_best', 0);
       const wordPill = document.getElementById('wordBestPill');
       if (wordPill) wordPill.textContent = `📝 Rekor: ${wordBest}`;
 
-      const motifBest = parseInt(localStorage.getItem('ekranbagi_motif_best') || '1');
+      const motifBest = getModeInt('ekranbagi_motif_best', 1);
       const motifPill = document.getElementById('motifBestPill');
       if (motifPill) motifPill.textContent = `🕌 ${getTitleByLevel(motifBest)} (Sv.${motifBest})`;
 
-      const rounds = parseInt(localStorage.getItem('ekranbagi_game_rounds') || '0');
-      const bestStreak = parseInt(localStorage.getItem('ekranbagi_game_best_streak') || '0');
+      const rounds = getModeInt('ekranbagi_game_rounds', 0);
+      const bestStreak = getModeInt('ekranbagi_game_best_streak', 0);
       const rEl = document.getElementById('gameRoundsCount');
       const sEl = document.getElementById('gameStreakCount');
       const rankEl = document.getElementById('playerRankTitle');
@@ -2227,28 +2323,31 @@
     }
 
     function openFocusBonusInfo() {
-      const streak = parseInt(localStorage.getItem('ekranbagi_game_streak') || '0');
-      const bestStreak = parseInt(localStorage.getItem('ekranbagi_game_best_streak') || '0');
+      const streak = getModeInt('ekranbagi_game_streak', 0);
+      const bestStreak = getModeInt('ekranbagi_game_best_streak', 0);
+      const modeLabel = isKidsMode() ? 'Aile / Çocuk Dostu' : 'Yetişkin / Standart';
       document.getElementById('gameModalTitle').textContent = '🌟 Kademeli Isınma & Odak Bonusu';
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.82rem; color: #e2e8f0; line-height: 1.5; margin-bottom: 10px;">
-          Oyunlarda arka arkaya doğru yaptıkça <b>Odak Bonusu</b> devreye girer ve sürpriz bonus turlar açılır:
+          Oyunlarda arka arkaya doğru yaptıkça <b>Odak Bonusu</b> devreye girer. Yetişkin ve Çocuk/Aile modlarının rekorları ayrı kaydedilir:
         </p>
         <div class="game-score-box" style="text-align:left;">
           • <b>Renk Refleksi:</b> Her 3 doğruda seviye atlar, her 5 seri doğruda <b>Odak Bonusu (+2s)</b> verir.<br/>
           • <b>Sayı Sıralama:</b> Ardışık hızlı dokunuşlarda <b>Odak Bonusu</b> sayacı tetiklenir.<br/>
           • <b>Unvan Yolu:</b> Çırak → Kalfa → Usta → Zihin Kurdu.<br/>
-          • <b>Aile / Çocuk Modu:</b> Daha sakin tempo ve kolay kelime/motif turları sunar.
+          • <b>Ayrı Rekorlar:</b> Yetişkin ve Çocuk/Aile modları birbirinin seviyesini etkilemez.
         </div>
         <div class="game-score-box">
+          Aktif Mod: <b>${modeLabel}</b><br/>
           🔥 Güncel Seri: <b>${streak}</b> • 🏆 En Uzun Seri: <b>${bestStreak}</b>
+          <div><span class="inline-reset-link" onclick="closeGameModal(); resetCurrentModeGameStats();">🔄 Bu Modun Kayıtlarını Sıfırla</span></div>
         </div>
       `;
       document.getElementById('gameModal').classList.add('open');
     }
 
-    // --- YENİ OYUN A: TÜRKÇE KELİME TÜRETME / HARF AVI ---
-    const WORD_PACKS = isKidsMode => (isKidsMode ? [
+    // --- OYUN A: TÜRKÇE KELİME TÜRETME / HARF AVI ---
+    const WORD_PACKS = kidsFlag => (kidsFlag ? [
       {
         core: 'A',
         letters: ['A', 'L', 'M', 'S', 'E', 'K'],
@@ -2296,8 +2395,8 @@
       wordHuntScore = 0;
       wordHuntFound = [];
 
-      const best = parseInt(localStorage.getItem('ekranbagi_word_best') || '0');
-      document.getElementById('gameModalTitle').textContent = `🔤 Harf Avı (${isKidsMode() ? 'Aile Modu' : 'Standart'})`;
+      const best = getModeInt('ekranbagi_word_best', 0);
+      document.getElementById('gameModalTitle').textContent = `🔤 Harf Avı (${isKidsMode() ? 'Aile Modu' : 'Yetişkin'})`;
 
       const tilesHtml = currentWordPack.letters.map(ch => {
         const isCore = ch === currentWordPack.core;
@@ -2319,7 +2418,7 @@
         </div>
         <div class="game-status" id="wordHuntStatus" style="margin-top:8px;">En az 3 harfli kelime yaz!</div>
         <div class="word-found-list" id="wordFoundChips"></div>
-        <div class="game-score-box" id="wordBestBox">📝 Günlük Kelime Rekoru: <b>${best}</b> puan</div>
+        <div class="game-score-box" id="wordBestBox">📝 ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} Kelime Rekoru: <b>${best}</b> puan</div>
       `;
       document.getElementById('gameModal').classList.add('open');
 
@@ -2331,9 +2430,9 @@
           clearInterval(wordHuntTimerInterval);
           recordGameRound(wordHuntFound.length > 0);
           playChime([523.25, 659.25, 783.99]);
-          const prevBest = parseInt(localStorage.getItem('ekranbagi_word_best') || '0');
+          const prevBest = getModeInt('ekranbagi_word_best', 0);
           if (wordHuntScore > prevBest) {
-            localStorage.setItem('ekranbagi_word_best', String(wordHuntScore));
+            setModeVal('ekranbagi_word_best', wordHuntScore);
           }
           updateGameBestPills();
           const stEl = document.getElementById('wordHuntStatus');
@@ -2400,14 +2499,14 @@
         stEl.textContent = `✅ "${guess}" kabul edildi! +${pts} puan`;
       }
 
-      const prevBest = parseInt(localStorage.getItem('ekranbagi_word_best') || '0');
+      const prevBest = getModeInt('ekranbagi_word_best', 0);
       if (wordHuntScore > prevBest) {
-        localStorage.setItem('ekranbagi_word_best', String(wordHuntScore));
+        setModeVal('ekranbagi_word_best', wordHuntScore);
         updateGameBestPills();
       }
     }
 
-    // --- YENİ OYUN B: ANADOLU KİLİM & ÇİNİ MOTİFİ EŞLEME ---
+    // --- OYUN B: ANADOLU KİLİM & ÇİNİ MOTİFİ EŞLEME ---
     const MOTIF_TEMPLATES = [
       {
         id: 'kocboynuzu',
@@ -2441,7 +2540,7 @@
       }
     ];
 
-    let motifLevel = parseInt(localStorage.getItem('ekranbagi_motif_best') || '1');
+    let motifLevel = getModeInt('ekranbagi_motif_best', 1);
     let motifDeck = [];
     let motifFlipped = [];
     let motifMatchedIds = [];
@@ -2452,7 +2551,15 @@
         alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
         return;
       }
+      motifLevel = getModeInt('ekranbagi_motif_best', 1);
       startGameTimer();
+      renderMotifBoard();
+    }
+
+    function resetMotifLevelOnly() {
+      setModeVal('ekranbagi_motif_best', 1);
+      motifLevel = 1;
+      updateGameBestPills();
       renderMotifBoard();
     }
 
@@ -2461,7 +2568,9 @@
       motifMatchedIds = [];
       motifLock = false;
 
-      const pairCount = isKidsMode() ? 3 : Math.min(MOTIF_TEMPLATES.length, 3 + Math.floor((motifLevel - 1) / 2));
+      const pairCount = isKidsMode()
+        ? Math.min(4, 2 + Math.floor((motifLevel - 1) / 3))
+        : Math.min(MOTIF_TEMPLATES.length, 3 + Math.floor((motifLevel - 1) / 2));
       const chosen = MOTIF_TEMPLATES.slice(0, pairCount);
       motifDeck = [...chosen, ...chosen]
         .map((item, idx) => ({ ...item, uid: `${item.id}_${idx}` }))
@@ -2478,11 +2587,14 @@
 
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">
-          Anadolu kilim ve çini motiflerini eşleştir! (${pairCount} çift)
+          Anadolu kilim ve çini motiflerini eşleştir! (${pairCount} çift • ${isKidsMode() ? 'Çocuk Modu' : 'Yetişkin Modu'})
         </p>
         <div class="game-grid-3x3" style="grid-template-columns: repeat(3, 1fr);">${cardsHtml}</div>
         <div class="game-status" id="motifStatus">Eşleşen motifleri bul!</div>
-        <div class="game-score-box">🏅 Unvanın: <b>${rankTitle}</b> • En Yüksek Seviye: <b>Sv.${motifLevel}</b></div>
+        <div class="game-score-box">
+          🏅 Unvanın: <b>${rankTitle}</b> • En Yüksek Seviye: <b>Sv.${motifLevel}</b>
+          <div><span class="inline-reset-link" onclick="resetMotifLevelOnly()">🔄 Seviye 1'e Dön</span></div>
+        </div>
       `;
       document.getElementById('gameModal').classList.add('open');
     }
@@ -2518,9 +2630,9 @@
           recordGameRound(true);
           playChime([523.25, 659.25, 783.99]);
           motifLevel++;
-          const prevBest = parseInt(localStorage.getItem('ekranbagi_motif_best') || '1');
+          const prevBest = getModeInt('ekranbagi_motif_best', 1);
           if (motifLevel > prevBest) {
-            localStorage.setItem('ekranbagi_motif_best', String(motifLevel));
+            setModeVal('ekranbagi_motif_best', motifLevel);
           }
           updateGameBestPills();
           const st = document.getElementById('motifStatus');
@@ -2541,7 +2653,7 @@
       }
     }
 
-    // --- OYUN 1: Sayı Sıralama (+ Odak Bonusu) ---
+    // --- OYUN 1: Sayı Sıralama (+ Odak Bonusu + Ayrı Rekorlar) ---
     let schulteTarget = 1;
     let schulteStart = 0;
     let schulteGridSize = 3;
@@ -2559,7 +2671,9 @@
     }
 
     function renderSchulteBoard() {
-      const stageLabel = schulteGridSize === 3 ? 'Aşama 1/3 (1-9)' : schulteGridSize === 4 ? 'Aşama 2/3 (1-16)' : 'Final 3/3 (1-25)';
+      const stageLabel = isKidsMode()
+        ? (schulteGridSize === 3 ? 'Aşama 1/2 (1-9)' : 'Final 2/2 (1-16)')
+        : (schulteGridSize === 3 ? 'Aşama 1/3 (1-9)' : schulteGridSize === 4 ? 'Aşama 2/3 (1-16)' : 'Final 3/3 (1-25)');
       document.getElementById('gameModalTitle').textContent = `🔢 Sayı Sıralama • ${stageLabel}`;
       schulteTarget = 1;
       schulteStart = 0;
@@ -2576,11 +2690,12 @@
         cellsHtml += `<div class="game-cell ${schulteGridSize === 5 ? 'small-txt' : ''}" id="sc-${n}" onclick="handleSchulteTap(${n}, ${totalCount})">${n}</div>`;
       });
 
-      const best25 = localStorage.getItem('ekranbagi_schulte_25_best');
-      const last25 = localStorage.getItem('ekranbagi_schulte_25_last');
+      const best25 = getModeStr('ekranbagi_schulte_25_best');
+      const last25 = getModeStr('ekranbagi_schulte_25_last');
+      const finalLabel = isKidsMode() ? '1-16' : '1-25';
       const scoreFooter = (best25 || last25)
-        ? `🏆 Final (1-25) En İyi Süre: <b>${best25 || last25}s</b>` + (last25 ? ` • Son Skor: <b>${last25}s</b>` : '')
-        : `🏁 1-25 final aşamasını tamamladığında süre skorun buraya kaydedilir.`;
+        ? `🏆 Final (${finalLabel}) En İyi Süre: <b>${best25 || last25}s</b>` + (last25 ? ` • Son Skor: <b>${last25}s</b>` : '')
+        : `🏁 ${finalLabel} final aşamasını tamamladığında süre skorun buraya kaydedilir.`;
 
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.8rem; color: #cbd5e1; text-align: center;">
@@ -2612,30 +2727,32 @@
         const focusBonusNote = schulteFocusStreak >= totalCount ? ' • 🌟 Odak Bonusu Aktif!' : '';
         recordGameRound(true);
         playChime([523.25, 659.25]);
-        if (schulteGridSize === 3) {
-          document.getElementById('schulteStatus').textContent = `✅ 1-9 Tamamlandı (${elapsed}s)${focusBonusNote}`;
-          setTimeout(() => { schulteGridSize = 4; renderSchulteBoard(); }, 1100);
-        } else if (schulteGridSize === 4) {
-          document.getElementById('schulteStatus').textContent = `✅ 1-16 Tamamlandı (${elapsed}s)${focusBonusNote}`;
-          setTimeout(() => { schulteGridSize = 5; renderSchulteBoard(); }, 1100);
+
+        const isFinalStage = isKidsMode() ? (schulteGridSize === 4) : (schulteGridSize === 5);
+
+        if (!isFinalStage) {
+          document.getElementById('schulteStatus').textContent = `✅ 1-${totalCount} Tamamlandı (${elapsed}s)${focusBonusNote}`;
+          setTimeout(() => { schulteGridSize += 1; renderSchulteBoard(); }, 1100);
         } else {
-          localStorage.setItem('ekranbagi_schulte_25_last', elapsed);
-          const prevBest = parseFloat(localStorage.getItem('ekranbagi_schulte_25_best') || '9999');
+          setModeVal('ekranbagi_schulte_25_last', elapsed);
+          const prevBestStr = getModeStr('ekranbagi_schulte_25_best');
+          const prevBest = prevBestStr ? parseFloat(prevBestStr) : 9999;
           let isNewRecord = false;
           if (parseFloat(elapsed) < prevBest) {
-            localStorage.setItem('ekranbagi_schulte_25_best', elapsed);
+            setModeVal('ekranbagi_schulte_25_best', elapsed);
             isNewRecord = true;
           }
-          const bestNow = localStorage.getItem('ekranbagi_schulte_25_best');
+          const bestNow = getModeStr('ekranbagi_schulte_25_best');
           updateGameBestPills();
+          const finalLabel = isKidsMode() ? '1-16' : '1-25';
 
           document.getElementById('schulteStatus').textContent = isNewRecord
-            ? `🏆 Yeni Rekor! Son Seviye (1-25) Süren: ${elapsed}s${focusBonusNote}`
-            : `🎉 Son Seviye (1-25) Bitti! Süre Skorun: ${elapsed}s${focusBonusNote}`;
+            ? `🏆 Yeni Rekor! Son Seviye (${finalLabel}) Süren: ${elapsed}s${focusBonusNote}`
+            : `🎉 Son Seviye (${finalLabel}) Bitti! Süre Skorun: ${elapsed}s${focusBonusNote}`;
 
           const scoreBox = document.getElementById('schulteScoreBox');
           if (scoreBox) {
-            scoreBox.innerHTML = `⏱️ Son Seviye (1-25) Skorun: <b>${elapsed}s</b> • 🏆 En İyi Rekor: <b>${bestNow}s</b>`;
+            scoreBox.innerHTML = `⏱️ Son Seviye (${finalLabel}) Skorun: <b>${elapsed}s</b> • 🏆 En İyi Rekor: <b>${bestNow}s</b>`;
           }
         }
       } else {
@@ -2644,8 +2761,8 @@
       }
     }
 
-    // --- OYUN 2: Hafıza Matrisi (+ Unvanlar) ---
-    let memLevel = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
+    // --- OYUN 2: Hafıza Matrisi (+ Unvanlar + Ayrı Seviyeler) ---
+    let memLevel = getModeInt('ekranbagi_mem_best', 1);
     let memPattern = [];
     let memUserSelection = [];
     let memCanClick = false;
@@ -2655,7 +2772,15 @@
         alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
         return;
       }
+      memLevel = getModeInt('ekranbagi_mem_best', 1);
       startGameTimer();
+      renderMemoryBoard();
+    }
+
+    function resetMemoryLevelOnly() {
+      setModeVal('ekranbagi_mem_best', 1);
+      memLevel = 1;
+      updateGameBestPills();
       renderMemoryBoard();
     }
 
@@ -2681,14 +2806,17 @@
         cellsHtml += `<div class="game-cell" id="mc-${i}" onclick="handleMemoryTap(${i}, ${targetCount})"></div>`;
       }
 
-      const bestLvl = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
+      const bestLvl = getModeInt('ekranbagi_mem_best', 1);
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.8rem; color: #cbd5e1; text-align: center;">
-          ${gridDim}x${gridDim} tabloda parlayan <b>${targetCount}</b> kareyi aklında tut ve işaretle!
+          ${gridDim}x${gridDim} tabloda parlayan <b>${targetCount}</b> kareyi aklında tut ve işaretle! (${isKidsMode() ? 'Çocuk Modu' : 'Yetişkin Modu'})
         </p>
         <div class="${gridClass}">${cellsHtml}</div>
         <div class="game-status" id="memStatus">Karelere dikkatli bak...</div>
-        <div class="game-score-box">🏅 Unvanın: <b>${getTitleByLevel(bestLvl)}</b> • En Yüksek: <b>Seviye ${bestLvl}</b></div>
+        <div class="game-score-box">
+          🏅 Unvanın: <b>${getTitleByLevel(bestLvl)}</b> • En Yüksek: <b>Seviye ${bestLvl}</b>
+          <div><span class="inline-reset-link" onclick="resetMemoryLevelOnly()">🔄 Seviye 1'e Dön</span></div>
+        </div>
       `;
       document.getElementById('gameModal').classList.add('open');
 
@@ -2722,9 +2850,9 @@
           recordGameRound(true);
           playChime([587.33, 783.99]);
           memLevel++;
-          const prevBest = parseInt(localStorage.getItem('ekranbagi_mem_best') || '1');
+          const prevBest = getModeInt('ekranbagi_mem_best', 1);
           if (memLevel > prevBest) {
-            localStorage.setItem('ekranbagi_mem_best', String(memLevel));
+            setModeVal('ekranbagi_mem_best', memLevel);
           }
           updateGameBestPills();
           document.getElementById('memStatus').textContent = `🎉 Harika! Yeni Seviye ${memLevel} (${getTitleByLevel(memLevel)})`;
@@ -2803,9 +2931,9 @@
       stroopRunning = false;
       recordGameRound(stroopScore > 0);
       playChime([523.25, 659.25, 783.99]);
-      const prevBest = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+      const prevBest = getModeInt('ekranbagi_stroop_best', 0);
       if (stroopScore > prevBest) {
-        localStorage.setItem('ekranbagi_stroop_best', String(stroopScore));
+        setModeVal('ekranbagi_stroop_best', stroopScore);
       }
       updateGameBestPills();
       const bestNow = Math.max(prevBest, stroopScore);
@@ -2814,7 +2942,7 @@
         stEl.innerHTML = `🏁 Süre bitti! Skorun: <b>${stroopScore}</b> (${getTitleByLevel(stroopLevel)}) • <span style="text-decoration:underline;cursor:pointer;" onclick="startStroopRound()">Tekrar Oyna</span>`;
       }
       const bBox = document.getElementById('stroopBestBox');
-      if (bBox) bBox.innerHTML = `⚡ En Yüksek Skor: <b>${bestNow}</b>`;
+      if (bBox) bBox.innerHTML = `⚡ ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} En Yüksek Skor: <b>${bestNow}</b>`;
     }
 
     function startStroopRound() {
@@ -2826,7 +2954,7 @@
       stroopRunning = true;
 
       document.getElementById('gameModalTitle').textContent = `🎨 Renk Refleksi (${isKidsMode() ? 'Aile Modu' : '+1s / -1s'})`;
-      const best = parseInt(localStorage.getItem('ekranbagi_stroop_best') || '0');
+      const best = getModeInt('ekranbagi_stroop_best', 0);
 
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">
@@ -2840,7 +2968,7 @@
         <div class="stroop-word" id="stroopWord">KIRMIZI</div>
         <div class="stroop-grid" id="stroopButtonsGrid"></div>
         <div class="game-status" id="stroopStatus">5 seri doğruda Sürpriz Odak Bonusu!</div>
-        <div class="game-score-box" id="stroopBestBox">⚡ En Yüksek Skor: <b>${best}</b></div>
+        <div class="game-score-box" id="stroopBestBox">⚡ ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} En Yüksek Skor: <b>${best}</b></div>
       `;
       document.getElementById('gameModal').classList.add('open');
       renderStroopButtons();
