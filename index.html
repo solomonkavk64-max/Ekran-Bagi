@@ -1162,7 +1162,7 @@
     <div class="quest-card" id="realWorldQuestCard">
       <div class="quest-header">
         <div class="quest-title">🌟 Gerçek Hayat Mola Görevi</div>
-        <div class="quest-tag">🪴 +1 Ağaç (+5 dk Oyun)</div>
+        <div class="quest-tag">🪴 +1 Ağaç</div>
       </div>
       <div class="quest-box" id="questText">Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳</div>
       <div class="quest-actions">
@@ -1193,19 +1193,19 @@
         <div class="forest-btns">
           <button class="fo-btn" onclick="startForest(15)">
             <span>15 Dakika</span>
-            <span class="fo-reward-tag">🪴 +1 Ağaç • +5dk Oyun</span>
+            <span class="fo-reward-tag">🪴 +1 Ağaç</span>
           </button>
           <button class="fo-btn" onclick="startForest(30)">
             <span>30 Dakika</span>
-            <span class="fo-reward-tag">🎄 +3 Ağaç • +15dk Oyun</span>
+            <span class="fo-reward-tag">🎄 +3 Ağaç</span>
           </button>
           <button class="fo-btn" onclick="startForest(45)">
             <span>45 Dakika</span>
-            <span class="fo-reward-tag">🌸 +5 Ağaç • +25dk Oyun</span>
+            <span class="fo-reward-tag">🌸 +5 Ağaç</span>
           </button>
           <button class="fo-btn" onclick="startForest(60)">
             <span>1 Saat</span>
-            <span class="fo-reward-tag">🌳 +8 Ağaç • +40dk Oyun</span>
+            <span class="fo-reward-tag">🌳 +8 Ağaç</span>
           </button>
         </div>
       </div>
@@ -1234,14 +1234,14 @@
       <div class="reason-grid" id="reasonGrid"></div>
     </div>
 
-    <!-- Zihin Egzersizi (Kapalı Kalma Bonuslu + Ağaç Bonuslu Mini Oyunlar) -->
+    <!-- Zihin Egzersizi (Kapalı Kalma Bonuslu Mini Oyunlar) -->
     <div class="brain-card" id="brainSection">
       <div class="brain-header">
         <div class="brain-title">🧠 Zihin Egzersizi</div>
         <div class="brain-record" id="gameQuotaBadge">⏳ Kalan: 30 dk</div>
       </div>
       <div class="brain-desc">
-        Ekran/uygulama kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın; ayrıca ağaç diktikçe de bonus eklenir.
+        Ekran/uygulama kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın.
       </div>
       <div class="brain-bonus-note" id="gameBonusNote">
         💤 Kapalı Kalma Bonusu: +0 dk (Her 1 saat kapalı kalma = +5 dk)
@@ -1615,7 +1615,7 @@
       await syncToSupabase(todayData);
       await refreshWeeklyChampion();
 
-      document.getElementById('questFeedback').textContent = '🎉 Harika iş! +1 🪴 ağaç ve +5 dk oyun süresi kazandın!';
+      document.getElementById('questFeedback').textContent = '🎉 Harika iş! +1 🪴 ağaç kazandın!';
     }
 
     // --- YUMUŞAK WEB AUDIO EFEKTİ ---
@@ -1929,9 +1929,8 @@
       banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
-    // --- OYUN KOTASI + 1 SAAT KAPALI KALMA (+5 DK) + AĞAÇ ÖDÜLÜ ---
+    // --- OYUN KOTASI + 1 SAAT KAPALI KALMA (+5 DK) ---
     const BASE_GAME_MINUTES = 30;
-    const BONUS_MINUTES_PER_TREE = 5;
     const IDLE_HOUR_MS = 60 * 60 * 1000;
     const IDLE_BONUS_PER_HOUR = 5;
     const LAST_HIDDEN_AT_KEY = 'ekranbagi_last_hidden_at';
@@ -1973,17 +1972,8 @@
       return earnedBonusMins;
     }
 
-    function getTodayTreesCount() {
-      const todayData = getTodayData();
-      return Math.max(0, todayData.tree_count || 0);
-    }
-
-    function getTreeBonusMinutes() {
-      return getTodayTreesCount() * BONUS_MINUTES_PER_TREE;
-    }
-
     function getMaxGameMinutesToday() {
-      return BASE_GAME_MINUTES + getTreeBonusMinutes() + getIdleBonusMinutesToday();
+      return BASE_GAME_MINUTES + getIdleBonusMinutesToday();
     }
 
     function getGameUsageToday() {
@@ -2017,7 +2007,6 @@
     function updateGameQuotaBadge() {
       const maxMins = getMaxGameMinutesToday();
       const idleBonusMins = getIdleBonusMinutesToday();
-      const treeBonusMins = getTreeBonusMinutes();
       const remainingMins = Math.max(0, maxMins - getGameUsageToday());
 
       const badge = document.getElementById('gameQuotaBadge');
@@ -2027,7 +2016,7 @@
 
       const bonusNote = document.getElementById('gameBonusNote');
       if (bonusNote) {
-        bonusNote.textContent = `💤 Kapalı Kalma Bonusu: +${idleBonusMins} dk • 🌳 Ağaç: +${treeBonusMins} dk (1 sa kapalı = +5 dk)`;
+        bonusNote.textContent = `💤 Kapalı Kalma Bonusu: +${idleBonusMins} dk (Her 1 saat kapalı kalma = +5 dk)`;
       }
     }
 
@@ -2068,7 +2057,7 @@
         if (!checkGameQuota()) {
           clearInterval(gameActiveInterval);
           closeGameModal();
-          alert(`Bugünkü oyun süren doldu! Ekranı 1 saat kapalı tutarak +${IDLE_BONUS_PER_HOUR} dk veya ağaç dikerek ekstra oyun süresi kazanabilirsin. 💤`);
+          alert(`Bugünkü oyun süren doldu! Ekranı 1 saat kapalı tutarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin. 💤`);
         }
       }, 5000);
     }
@@ -2553,7 +2542,6 @@
       const reward = getForestReward(minutes);
       const earnedTrees = typeof customRewardTrees === 'number' ? customRewardTrees : reward.trees;
       const emoji = customEmoji || reward.emoji;
-      const bonusGameMins = earnedTrees * BONUS_MINUTES_PER_TREE;
 
       const list = getForestCollection();
       const dateStr = getLocalDateStr(0);
@@ -2572,7 +2560,7 @@
 
       const msgEl = document.getElementById('forestMsg');
       msgEl.className = 'fo-status-msg win';
-      msgEl.textContent = `🎉 +${earnedTrees} ${emoji} ağaç dikildi ve oyun sürene +${bonusGameMins} dk eklendi!`;
+      msgEl.textContent = `🎉 +${earnedTrees} ${emoji} ağaç dikildi!`;
       msgEl.style.display = 'block';
       renderForestUI();
     }
