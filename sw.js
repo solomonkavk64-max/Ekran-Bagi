@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ekran-bagi-v7';
+const CACHE_NAME = 'ekran-bagi-v8';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -31,7 +31,9 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         if (response && response.status === 200) {
           const resClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
+          caches.open(CACHE_NAME)
+            .then((cache) => cache.put(event.request, resClone))
+            .catch(() => {});
         }
         return response;
       })
