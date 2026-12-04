@@ -33,7 +33,7 @@
       background-color: #064e3b;
       background-image:
         radial-gradient(circle at 82% 10%, rgba(253, 224, 71, 0.32) 0%, rgba(52, 211, 153, 0.14) 32%, transparent 62%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9' stop-opacity='0.38'/%3E%3Cstop offset='45%25' stop-color='%2310b981' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23064e3b' stop-opacity='0.95'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23sky)'/%3E%3Ccircle cx='660' cy='85' r='36' fill='%23fde047' opacity='0.55'/%3E%3Ccircle cx='660' cy='85' r='58' fill='%23fef08a' opacity='0.2'/%3E%3Cpath d='M0 320 Q180 230 380 300 T800 260 L800 600 L0 600 Z' fill='%230d9488' opacity='0.48'/%3E%3Cpath d='M0 390 Q240 310 480 380 T800 340 L800 600 L0 600 Z' fill='%23059669' opacity='0.72'/%3E%3Cg fill='%23047857' opacity='0.88'%3E%3Cpolygon points='70,290 35,430 105,430'/%3E%3Cpolygon points='70,340 25,490 115,490'/%3E%3Cpolygon points='210,320 175,460 245,460'/%3E%3Cpolygon points='210,370 165,520 255,520'/%3E%3Cpolygon points='620,280 580,440 660,440'/%3E%3Cpolygon points='620,335 570,500 670,500'/%3E%3Cpolygon points='740,310 705,460 775,460'/%3E%3C/g%3Cpath d='M0 470 Q200 420 430 475 T800 445 L800 600 L0 600 Z' fill='%23065f46'/%3E%3Cg fill='%23022c22'%3E%3Cpolygon points='30,380 0,560 65,560'/%3E%3Cpolygon points='135,410 95,580 175,580'/%3E%3Cpolygon points='330,425 295,590 365,590'/%3E%3Cpolygon points='515,405 475,585 555,585'/%3E%3Cpolygon points='695,390 655,580 735,580'/%3E%3C/g%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9' stop-opacity='0.38'/%3E%3Cstop offset='45%25' stop-color='%2310b981' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23064e3b' stop-opacity='0.95'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23sky)'/%3E%3Ccircle cx='660' cy='85' r='36' fill='%23fde047' opacity='0.55'/%3E%3Ccircle cx='660' cy='85' r='58' fill='%23fef08a' opacity='0.2'/%3E%3Cpath d='M0 320 Q180 230 380 300 T800 260 L800 600 L0 600 Z' fill='%230d9488' opacity='0.48'/%3E%3Cpath d='M0 390 Q240 310 480 380 T800 340 L800 600 L0 600 Z' fill='%23059669' opacity='0.72'/%3E%3Cg fill='%23047857' opacity='0.88'%3E%3Cpolygon points='70,290 35,430 105,430'/%3E%3Cpolygon points='70,340 25,490 115,490'/%3E%3Cpolygon points='210,320 175,460 245,460'/%3E%3Cpolygon points='210,370 165,520 255,520'/%3E%3Cpolygon points='620,280 580,440 660,440'/%3E%3Cpolygon points='620,335 570,500 670,500'/%3E%3Cpolygon points='740,310 705,460 775,460'/%3E%3C/g%3E%3Cpath d='M0 470 Q200 420 430 475 T800 445 L800 600 L0 600 Z' fill='%23065f46'/%3E%3Cg fill='%23022c22'%3E%3Cpolygon points='30,380 0,560 65,560'/%3E%3Cpolygon points='135,410 95,580 175,580'/%3E%3Cpolygon points='330,425 295,590 365,590'/%3E%3Cpolygon points='515,405 475,585 555,585'/%3E%3Cpolygon points='695,390 655,580 735,580'/%3E%3C/g%3E%3C/svg%3E"),
         linear-gradient(180deg, #0c4a6e 0%, #0f766e 42%, #065f46 78%, #022c22 100%);
       background-repeat: no-repeat;
       background-size: cover;
@@ -53,6 +53,105 @@
       user-select: none;
     }
     .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Geçen Haftanın Şampiyonu Vitrini (Bir sonraki Pazartesiye kadar sabit) */
+    .hall-of-fame-banner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.72), rgba(234, 179, 8, 0.38), rgba(6, 95, 70, 0.75));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(253, 224, 71, 0.85);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.22), inset 0 0 18px rgba(254, 240, 138, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .hall-of-fame-banner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      animation: champShine 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes champShine {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+    .hof-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hof-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fef08a;
+    }
+    .hof-crown-pill {
+      background: linear-gradient(90deg, #facc15, #fb923c);
+      color: #1c1917;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .hof-winner-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .hof-sub {
+      font-size: 0.73rem;
+      color: #fef9c3;
+      opacity: 0.92;
+    }
+
+    /* Bu Haftanın Canlı Liderlik Bandı */
+    .champion-banner {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.28), rgba(14, 116, 144, 0.34));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      border-radius: 15px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: #ecfdf5;
+    }
+    .champion-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .champion-name { font-weight: 800; color: #6ee7b7; }
+    .champion-badge {
+      background: rgba(16, 185, 129, 0.28);
+      color: #d1fae5;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .champion-gap { font-size: 0.73rem; color: #bae6fd; }
 
     /* Gerçek Hayat Mola Görevleri Kartı */
     .quest-card {
@@ -125,38 +224,6 @@
       text-align: center;
       min-height: 18px;
     }
-
-    /* Haftalık Şampiyon Bandı */
-    .champion-banner {
-      background: linear-gradient(120deg, rgba(245, 158, 11, 0.34), rgba(16, 185, 129, 0.32));
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(250, 204, 21, 0.65);
-      border-radius: 16px;
-      padding: 11px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.82rem;
-      color: #fef9c3;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    }
-    .champion-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .champion-name { font-weight: 800; color: #fde047; }
-    .champion-badge {
-      background: rgba(250, 204, 21, 0.28);
-      color: #fef08a;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 99px;
-      white-space: nowrap;
-    }
-    .champion-gap { font-size: 0.74rem; color: #d1fae5; }
 
     .evening-banner {
       background: linear-gradient(120deg, rgba(168, 85, 247, 0.32), rgba(59, 130, 246, 0.28));
@@ -1288,10 +1355,23 @@
 </head>
 <body>
   <div class="container">
-    <!-- Haftanın Şampiyonu Bandı -->
+    <!-- Geçen Haftanın Şampiyonu Vitrini (Bir sonraki Pazartesiye kadar sabit kalır) -->
+    <div class="hall-of-fame-banner" id="prevWeekChampionBanner" style="display: none;">
+      <div class="hof-top">
+        <span class="hof-kicker">👑 Geçen Haftanın Şampiyonu</span>
+        <span class="hof-crown-pill" id="prevChampionTrees">0 ağaç</span>
+      </div>
+      <div class="hof-winner-row">
+        <span>🥇</span>
+        <span id="prevChampionName">—</span>
+      </div>
+      <div class="hof-sub" id="prevChampionSub">Haftalık orman kupasının sahibi • Önümüzdeki Pazartesiye kadar zirvede</div>
+    </div>
+
+    <!-- Bu Haftanın Canlı Şampiyonluk Yarışı Bandı -->
     <div class="champion-banner" id="weeklyChampionBanner">
       <div class="champion-top-row">
-        <div>🏆 Haftanın Şampiyonu: <span class="champion-name" id="championName">Henüz belirlenmedi</span></div>
+        <div>🌱 Bu Haftanın Lideri: <span class="champion-name" id="championName">Henüz belirlenmedi</span></div>
         <span class="champion-badge" id="championTrees">0 ağaç</span>
       </div>
       <div class="champion-gap" id="championGapText">Haftalık liderlik için ilk ağacını dik.</div>
@@ -1653,7 +1733,7 @@
       if (!('serviceWorker' in navigator)) return;
       try {
         const swCode = `
-          const CACHE_NAME = 'ekranbagi-offline-v1';
+          const CACHE_NAME = 'ekranbagi-offline-v2';
           self.addEventListener('install', event => {
             self.skipWaiting();
             event.waitUntil(
@@ -1819,7 +1899,7 @@
       triggerSceneJump();
 
       const todayData = updateActiveTime();
-      todayData.tree_count = (todayData.tree_count || 0) + 1;
+      todayData.tree_count = Math.max((todayData.tree_count || 0) + 1, getTodayForestCollectionCount());
       localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
       renderUI(todayData, null);
       await syncToSupabase(todayData);
@@ -1926,29 +2006,29 @@
       let innerArt = '';
       if (typeIndex % 3 === 1) {
         innerArt = `
-          <rect x="-5.5" y="-17" width="11" height="17" rx="2.5" fill="#78350f"/>
-          <polygon points="0,-68 -25,-36 25,-36" fill="${slot.color}"/>
-          <polygon points="0,-51 -29,-19 29,-19" fill="${slot.accent}"/>
-          <polygon points="0,-35 -24,-12 24,-12" fill="${slot.color}"/>
+          <rect x="-5" y="-17" width="10" height="17" rx="2.5" fill="#78350f"/>
+          <polygon points="0,-64 -22,-34 22,-34" fill="${slot.color}"/>
+          <polygon points="0,-48 -26,-18 26,-18" fill="${slot.accent}"/>
+          <polygon points="0,-33 -21,-11 21,-11" fill="${slot.color}"/>
         `;
       } else if (typeIndex % 3 === 2) {
         innerArt = `
-          <path d="M-4.5 0 Q-7.5 -19 0 -32 Q7.5 -19 4.5 0 Z" fill="#92400e"/>
-          <circle cx="-14" cy="-34" r="14.5" fill="#f472b6"/>
-          <circle cx="14" cy="-34" r="14.5" fill="#fb7185"/>
-          <circle cx="0" cy="-48" r="17" fill="#f9a8d4"/>
-          <circle cx="-5" cy="-50" r="3.2" fill="#fde047"/>
-          <circle cx="8" cy="-35" r="3.2" fill="#fde047"/>
+          <path d="M-4 0 Q-7 -18 0 -30 Q7 -18 4 0 Z" fill="#92400e"/>
+          <circle cx="-12.5" cy="-32" r="13" fill="#f472b6"/>
+          <circle cx="12.5" cy="-32" r="13" fill="#fb7185"/>
+          <circle cx="0" cy="-45" r="15" fill="#f9a8d4"/>
+          <circle cx="-4.5" cy="-47" r="3" fill="#fde047"/>
+          <circle cx="7" cy="-33" r="3" fill="#fde047"/>
         `;
       } else {
         innerArt = `
-          <path d="M-5 0 L-3.8 -26 L3.8 -26 L5 0 Z" fill="#92400e"/>
-          <path d="M0 -19 L-14 -30" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/>
-          <path d="M0 -22 L14 -33" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/>
-          <circle cx="0" cy="-44" r="20.5" fill="${slot.color}"/>
-          <circle cx="-15" cy="-31" r="14.5" fill="${slot.color}"/>
-          <circle cx="15" cy="-31" r="14.5" fill="${slot.color}"/>
-          <circle cx="-6" cy="-48" r="8" fill="${slot.accent}" opacity="0.68"/>
+          <path d="M-4.5 0 L-3.5 -24 L3.5 -24 L4.5 0 Z" fill="#92400e"/>
+          <path d="M0 -18 L-12 -28" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          <path d="M0 -20 L12 -30" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="0" cy="-41" r="18" fill="${slot.color}"/>
+          <circle cx="-13" cy="-29" r="13" fill="${slot.color}"/>
+          <circle cx="13" cy="-29" r="13" fill="${slot.color}"/>
+          <circle cx="-5" cy="-45" r="7" fill="${slot.accent}" opacity="0.68"/>
         `;
       }
 
@@ -1964,10 +2044,10 @@
     function buildForestFriendsSvg(totalTrees, grassY) {
       let friends = '';
 
-      // Sincap (2+ ağaçta gelir)
+      // Sincap (2+ ağaçta gelir - sol açıklıkta)
       if (totalTrees >= 2) {
         friends += `
-          <g transform="translate(88, ${grassY - 6})">
+          <g transform="translate(86, ${grassY - 5})">
             <g class="friend-bounce">
               <path d="M-4 0 Q-16 -10 -10 -19 Q-4 -22 -2 -10" fill="#d97706"/>
               <ellipse cx="0" cy="-5" rx="6.5" ry="5.5" fill="#f59e0b"/>
@@ -1978,10 +2058,10 @@
         `;
       }
 
-      // Tavşan (4+ ağaçta gelir)
+      // Tavşan (4+ ağaçta gelir - orta çimenlikte)
       if (totalTrees >= 4) {
         friends += `
-          <g transform="translate(216, ${grassY - 5})">
+          <g transform="translate(182, ${grassY - 4})">
             <g class="friend-bounce">
               <ellipse cx="0" cy="-5" rx="7" ry="5" fill="#f8fafc"/>
               <circle cx="5" cy="-9" r="4.2" fill="#ffffff"/>
@@ -1993,10 +2073,10 @@
         `;
       }
 
-      // Baykuş (6+ ağaçta gelir)
+      // Baykuş (6+ ağaçta gelir - sağ üst tepede)
       if (totalTrees >= 6) {
         friends += `
-          <g transform="translate(324, ${grassY - 26})">
+          <g transform="translate(332, ${grassY - 44})">
             <g class="friend-bounce">
               <ellipse cx="0" cy="-6" rx="7.5" ry="8.5" fill="#92400e"/>
               <circle cx="-3" cy="-9" r="3" fill="#fef08a"/>
@@ -2025,7 +2105,8 @@
       const hillMid = isNight ? '#047857' : '#34d399';
       const hillFront = isNight ? '#022c22' : '#059669';
 
-      const baseY = viewH - 36;
+      const backHillY = viewH - 54;
+      const frontHillY = viewH - 22;
       const grassY = viewH - 8;
 
       const rainDrops = isRainy ? `
@@ -2064,25 +2145,41 @@
           ${rainDrops}
         `;
 
-      const treeSlots = [
-        { x: 52, y: baseY, scale: 1.08, cls: 'sway-slow', minTrees: 1, color: '#22c55e', accent: '#86efac', type: 1 },
-        { x: 116, y: baseY + 6, scale: 1.2, cls: 'sway-alt', minTrees: 2, color: '#10b981', accent: '#6ee7b7', type: 0 },
-        { x: 180, y: baseY - 2, scale: 1.28, cls: 'sway-slow', minTrees: 4, color: '#f472b6', accent: '#fbcfe8', type: 2 },
-        { x: 244, y: baseY + 6, scale: 1.18, cls: 'sway-alt', minTrees: 7, color: '#16a34a', accent: '#86efac', type: 1 },
-        { x: 306, y: baseY + 1, scale: 1.2, cls: 'sway-slow', minTrees: 11, color: '#22c55e', accent: '#bbf7d0', type: 0 },
-        { x: 342, y: baseY + 7, scale: 1.08, cls: 'sway-alt', minTrees: 16, color: '#f472b6', accent: '#fbcfe8', type: 2 }
+      // Ağaç sayısı arttıkça üst üste binmeyi önlemek için 2 derinlik katmanı (arka sıra + ön sıra) ve uyarlanabilir ölçek
+      const crowdFactor = totalTrees >= 10 ? 0.82 : totalTrees >= 6 ? 0.9 : 1.0;
+
+      const backRowSlots = [
+        { x: 64,  y: backHillY,     scale: 0.78 * crowdFactor, cls: 'sway-alt',  minTrees: 4,  color: '#059669', accent: '#6ee7b7', type: 1 },
+        { x: 146, y: backHillY - 3, scale: 0.80 * crowdFactor, cls: 'sway-slow', minTrees: 7,  color: '#0d9488', accent: '#5eead4', type: 0 },
+        { x: 226, y: backHillY - 2, scale: 0.78 * crowdFactor, cls: 'sway-alt',  minTrees: 11, color: '#ec4899', accent: '#fbcfe8', type: 2 },
+        { x: 304, y: backHillY + 2, scale: 0.76 * crowdFactor, cls: 'sway-slow', minTrees: 16, color: '#059669', accent: '#a7f3d0', type: 1 }
       ];
 
-      let treesSvg = '';
-      treeSlots.forEach(slot => {
+      const frontRowSlots = [
+        { x: 38,  y: frontHillY,     scale: 1.02 * crowdFactor, cls: 'sway-slow', minTrees: 1,  color: '#22c55e', accent: '#86efac', type: 1 },
+        { x: 118, y: frontHillY + 3, scale: 1.08 * crowdFactor, cls: 'sway-alt',  minTrees: 2,  color: '#10b981', accent: '#6ee7b7', type: 0 },
+        { x: 198, y: frontHillY - 1, scale: 1.12 * crowdFactor, cls: 'sway-slow', minTrees: 5,  color: '#f472b6', accent: '#fbcfe8', type: 2 },
+        { x: 274, y: frontHillY + 3, scale: 1.05 * crowdFactor, cls: 'sway-alt',  minTrees: 9,  color: '#16a34a', accent: '#86efac', type: 1 },
+        { x: 334, y: frontHillY + 1, scale: 0.96 * crowdFactor, cls: 'sway-slow', minTrees: 14, color: '#22c55e', accent: '#bbf7d0', type: 0 }
+      ];
+
+      let backTreesSvg = '';
+      backRowSlots.forEach(slot => {
         if (totalTrees >= slot.minTrees) {
-          treesSvg += buildTreeSvgMarkup(slot, slot.type);
+          backTreesSvg += buildTreeSvgMarkup(slot, slot.type);
+        }
+      });
+
+      let frontTreesSvg = '';
+      frontRowSlots.forEach(slot => {
+        if (totalTrees >= slot.minTrees) {
+          frontTreesSvg += buildTreeSvgMarkup(slot, slot.type);
         }
       });
 
       if (totalTrees === 0) {
-        treesSvg = `
-          <g transform="translate(180, ${baseY + 2}) scale(1.25)">
+        frontTreesSvg = `
+          <g transform="translate(180, ${frontHillY}) scale(1.25)">
             <g class="sway-slow">
               <path d="M0 0 Q-3 -17 0 -32" stroke="#15803d" stroke-width="5.2" fill="none" stroke-linecap="round"/>
               <ellipse cx="-11.5" cy="-30" rx="11.5" ry="5.8" fill="#4ade80" transform="rotate(-24 -11.5 -30)"/>
@@ -2093,7 +2190,7 @@
       }
 
       const butterflySvg = totalTrees >= 1 ? `
-        <g transform="translate(135, ${Math.round(viewH * 0.45)})">
+        <g transform="translate(135, ${Math.round(viewH * 0.42)})">
           <g class="butterfly-flutter">
             <ellipse class="wing-flap" cx="-5" cy="0" rx="6.5" ry="4.2" fill="#fde047"/>
             <ellipse class="wing-flap" cx="5" cy="0" rx="6.5" ry="4.2" fill="#facc15"/>
@@ -2103,7 +2200,7 @@
       ` : '';
 
       const flowersAndGrassSvg = `
-        <g transform="translate(28, ${grassY})">
+        <g transform="translate(24, ${grassY})">
           <g class="grass-wave">
             <path d="M-5 0 L-9 -12 M0 0 L0 -14 M5 0 L9 -11" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/>
           </g>
@@ -2113,9 +2210,9 @@
             <path d="M-5 0 L-9 -11 M0 0 L0 -13 M5 0 L9 -10" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/>
           </g>
         </g>
-        <circle cx="72" cy="${grassY - 12}" r="3.8" fill="#fde047" class="sparkle-twinkle"/>
-        <circle cx="182" cy="${grassY - 8}" r="3.8" fill="#f472b6" class="sparkle-twinkle sparkle-delay"/>
-        <circle cx="298" cy="${grassY - 13}" r="3.8" fill="#fef08a" class="sparkle-twinkle"/>
+        <circle cx="68" cy="${grassY - 10}" r="3.5" fill="#fde047" class="sparkle-twinkle"/>
+        <circle cx="152" cy="${grassY - 7}" r="3.5" fill="#f472b6" class="sparkle-twinkle sparkle-delay"/>
+        <circle cx="305" cy="${grassY - 11}" r="3.5" fill="#fef08a" class="sparkle-twinkle"/>
       `;
 
       const stageLabel = totalTrees >= 16 ? 'Kadim Orman' : totalTrees >= 7 ? 'Renkli Koru' : totalTrees >= 1 ? 'Genç Fidanlık' : 'İlk Filiz';
@@ -2135,10 +2232,11 @@
           </defs>
           <rect width="360" height="${viewH}" fill="url(#skyGrad_${viewH}_${effectiveMode})"/>
           ${celestial}
-          <ellipse cx="95" cy="${baseY + 4}" rx="175" ry="36" fill="${hillBack}" opacity="0.72"/>
-          <ellipse cx="265" cy="${baseY + 10}" rx="195" ry="38" fill="${hillMid}" opacity="0.88"/>
-          <ellipse cx="180" cy="${viewH - 4}" rx="235" ry="30" fill="${hillFront}"/>
-          ${treesSvg}
+          <ellipse cx="95" cy="${backHillY + 18}" rx="175" ry="36" fill="${hillBack}" opacity="0.72"/>
+          ${backTreesSvg}
+          <ellipse cx="265" cy="${frontHillY + 8}" rx="195" ry="38" fill="${hillMid}" opacity="0.9"/>
+          ${frontTreesSvg}
+          <ellipse cx="180" cy="${viewH - 2}" rx="235" ry="26" fill="${hillFront}"/>
           ${buildForestFriendsSvg(totalTrees, grassY)}
           ${butterflySvg}
           ${flowersAndGrassSvg}
@@ -3228,12 +3326,21 @@
     let forestInterval = null;
     const FOCUS_CIRCLE_LEN = 2 * Math.PI * 52;
 
-    function getCurrentWeekKey() {
-      const now = new Date();
-      const day = now.getDay();
+    function getWeekKeyForDate(d) {
+      const day = d.getDay();
       const diffToMonday = (day === 0 ? 6 : day - 1);
-      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+      const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diffToMonday);
       return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCurrentWeekKey() {
+      return getWeekKeyForDate(new Date());
+    }
+
+    function getPreviousWeekKey() {
+      const now = new Date();
+      const lastWeekDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+      return getWeekKeyForDate(lastWeekDate);
     }
 
     function getForestCollection() {
@@ -3249,6 +3356,14 @@
       }
 
       if (savedWeek && savedWeek < currentWeek) {
+        // Hafta değişirken geçen haftanın kendi ağaç sayısını yerel yedek olarak sakla
+        if (parsed.length > 0) {
+          const prevArchiveKey = 'ekranbagi_my_week_trees_' + savedWeek;
+          const prevVal = parseInt(localStorage.getItem(prevArchiveKey) || '0', 10);
+          if (parsed.length > prevVal) {
+            localStorage.setItem(prevArchiveKey, String(parsed.length));
+          }
+        }
         localStorage.setItem('ekranbagi_forest', JSON.stringify([]));
         localStorage.setItem('ekranbagi_forest_week', currentWeek);
         return [];
@@ -3259,6 +3374,15 @@
       }
 
       return parsed;
+    }
+
+    function getTodayForestCollectionCount() {
+      const todayStr = getLocalDateStr(0);
+      return getForestCollection().filter(item => {
+        if (item.day) return item.day === todayStr;
+        if (item.date) return item.date.slice(0, 10) === todayStr;
+        return false;
+      }).length;
     }
 
     function saveForestCollection(list) {
@@ -3347,7 +3471,7 @@
       playChime([523.25, 659.25, 783.99, 1046.5]);
 
       const todayData = updateActiveTime();
-      todayData.tree_count = (todayData.tree_count || 0) + earnedTrees;
+      todayData.tree_count = Math.max((todayData.tree_count || 0) + earnedTrees, getTodayForestCollectionCount());
       localStorage.setItem('ekranbagi_data_' + dateStr, JSON.stringify(todayData));
       renderUI(todayData, null);
       await syncToSupabase(todayData);
@@ -3424,7 +3548,105 @@
       forestInterval = setInterval(updateTimer, 1000);
     }
 
-    // --- HAFTALIK KUPA & ŞAMPİYON SİSTEMİ ---
+    // --- GEÇEN HAFTANIN ŞAMPİYONU (BİR SONRAKİ HAFTAYA KADAR ÜSTTE SABİT) & BU HAFTANIN LİDERİ ---
+    function renderPreviousWeekChampionBanner(name, trees) {
+      const bannerEl = document.getElementById('prevWeekChampionBanner');
+      if (!bannerEl) return;
+
+      if (name && trees > 0) {
+        document.getElementById('prevChampionName').textContent = name;
+        document.getElementById('prevChampionTrees').textContent = `🏆 ${trees} ağaç`;
+        bannerEl.style.display = 'flex';
+      } else {
+        bannerEl.style.display = 'none';
+      }
+    }
+
+    async function refreshPreviousWeekChampion() {
+      const currentWeek = getCurrentWeekKey();
+      const prevWeek = getPreviousWeekKey();
+      const fixedWinnerKey = 'ekranbagi_prev_week_champ_' + currentWeek;
+
+      let candidateMap = {};
+
+      // 1. Varsa önceki haftanın canlı önbelleğinden oku
+      try {
+        const legacyPrevCache = JSON.parse(localStorage.getItem('ekranbagi_weekly_champ_' + prevWeek));
+        if (legacyPrevCache && legacyPrevCache.trees > 0) {
+          candidateMap['cached_prev'] = { nickname: legacyPrevCache.name, trees: legacyPrevCache.trees };
+        }
+      } catch(e) {}
+
+      // 2. Yerel günlük kayıtlardan ve arşivden önceki haftanın kendi ağaçlarını topla
+      let myPrevTrees = parseInt(localStorage.getItem('ekranbagi_my_week_trees_' + prevWeek) || '0', 10);
+      let dailySumPrev = 0;
+      for (let i = 1; i <= 14; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        if (getWeekKeyForDate(d) === prevWeek) {
+          const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          try {
+            const rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + dStr));
+            if (rec && rec.tree_count) dailySumPrev += rec.tree_count;
+          } catch(e) {}
+        }
+      }
+      myPrevTrees = Math.max(myPrevTrees, dailySumPrev);
+      if (myPrevTrees > 0) {
+        candidateMap[deviceId] = { nickname: getNickname(), trees: myPrevTrees };
+      }
+
+      // 3. Supabase'den yalnızca önceki haftaya [prevWeek, currentWeek) ait tüm kullanıcı verilerini çek
+      if (supabaseClient && navigator.onLine) {
+        try {
+          const { data } = await supabaseClient
+            .from('daily_checks')
+            .select('device_id, nickname, tree_count, check_date')
+            .gte('check_date', prevWeek)
+            .lt('check_date', currentWeek);
+
+          if (data && data.length > 0) {
+            const remotePrevMap = {};
+            data.forEach(row => {
+              const id = row.device_id;
+              if (!remotePrevMap[id]) {
+                remotePrevMap[id] = {
+                  nickname: row.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
+                  trees: 0
+                };
+              }
+              if (row.nickname) remotePrevMap[id].nickname = row.nickname;
+              remotePrevMap[id].trees += (row.tree_count || 0);
+            });
+            if (remotePrevMap[deviceId] && myPrevTrees > remotePrevMap[deviceId].trees) {
+              remotePrevMap[deviceId].trees = myPrevTrees;
+            }
+            candidateMap = { ...candidateMap, ...remotePrevMap };
+          }
+        } catch(e) {}
+      }
+
+      const sorted = Object.values(candidateMap).sort((a, b) => b.trees - a.trees);
+      const topPrev = sorted[0];
+
+      if (topPrev && topPrev.trees > 0) {
+        localStorage.setItem(fixedWinnerKey, JSON.stringify({ name: topPrev.nickname, trees: topPrev.trees }));
+        renderPreviousWeekChampionBanner(topPrev.nickname, topPrev.trees);
+        return;
+      }
+
+      // 4. Çevrimdışıysa daha önce bu hafta için dondurulmuş şampiyonu göster
+      try {
+        const savedFixed = JSON.parse(localStorage.getItem(fixedWinnerKey));
+        if (savedFixed && savedFixed.trees > 0) {
+          renderPreviousWeekChampionBanner(savedFixed.name, savedFixed.trees);
+          return;
+        }
+      } catch(e) {}
+
+      renderPreviousWeekChampionBanner(null, 0);
+    }
+
     function setChampionBanner(name, trees, myTrees = 0) {
       const nameEl = document.getElementById('championName');
       const treesEl = document.getElementById('championTrees');
@@ -3434,10 +3656,10 @@
         nameEl.textContent = name;
         treesEl.textContent = `🏆 ${trees} ağaç`;
         if (myTrees >= trees) {
-          gapEl.textContent = '✨ Şu an haftalık zirvedesin!';
+          gapEl.textContent = '✨ Bu haftanın yarışında zirvedesin!';
         } else {
           const diff = trees - myTrees;
-          gapEl.textContent = `🎯 Zirveye ${diff} ağaç kaldı`;
+          gapEl.textContent = `🎯 Bu haftanın zirvesine ${diff} ağaç kaldı`;
         }
       } else {
         nameEl.textContent = 'Henüz belirlenmedi';
@@ -3447,11 +3669,13 @@
     }
 
     async function refreshWeeklyChampion() {
+      await refreshPreviousWeekChampion();
+
       const weekKey = getCurrentWeekKey();
       const cacheKey = 'ekranbagi_weekly_champ_' + weekKey;
 
       let candidateMap = {};
-      const myWeeklyTrees = getForestCollection().length;
+      const myWeeklyTrees = getWeeklyTotalTreesCount();
 
       candidateMap[deviceId] = {
         nickname: getNickname(),
@@ -3551,7 +3775,70 @@
       }
       if (!data.reasons) data.reasons = {};
       if (typeof data.tree_count !== 'number') data.tree_count = 0;
+
+      // Bugünkü koleksiyon ağaçları ile günlük ağaç sayısını tutarlı tut
+      const todayCollectionTrees = getTodayForestCollectionCount();
+      if (todayCollectionTrees > data.tree_count) {
+        data.tree_count = todayCollectionTrees;
+        localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(data));
+      }
+
       return data;
+    }
+
+    function getMergedDayRecord(dateStr) {
+      const cached = monthlyHistoryCache[dateStr] || null;
+      let localRec = null;
+      try {
+        const raw = localStorage.getItem('ekranbagi_data_' + dateStr);
+        if (raw) localRec = JSON.parse(raw);
+      } catch(e) {}
+
+      // Orman koleksiyonunda o güne ait ağaç varsa fallback olarak ekle
+      const collectionTreesForDay = getForestCollection().filter(item => {
+        if (item.day) return item.day === dateStr;
+        if (item.date) return item.date.slice(0, 10) === dateStr;
+        return false;
+      }).length;
+
+      if (!cached && !localRec && collectionTreesForDay === 0) return null;
+
+      const cViews = (cached && cached.view_count) || 0;
+      const lViews = (localRec && localRec.view_count) || 0;
+      const cTrees = (cached && cached.tree_count) || 0;
+      const lTrees = (localRec && localRec.tree_count) || 0;
+      const cMins = (cached && cached.total_minutes) || 0;
+      const lMins = (localRec && localRec.total_minutes) || 0;
+
+      const mergedReasons = {};
+      const srcReasons = [cached && cached.reasons, localRec && localRec.reasons];
+      srcReasons.forEach(rObj => {
+        if (!rObj) return;
+        Object.keys(rObj).forEach(k => {
+          mergedReasons[k] = Math.max(mergedReasons[k] || 0, rObj[k] || 0);
+        });
+      });
+
+      return {
+        view_count: Math.max(cViews, lViews),
+        tree_count: Math.max(cTrees, lTrees, collectionTreesForDay),
+        total_minutes: Math.max(cMins, lMins),
+        reasons: mergedReasons,
+        hourly_counts: (localRec && localRec.hourly_counts) || (cached && cached.hourly_counts) || new Array(24).fill(0)
+      };
+    }
+
+    function getWeeklyTotalTreesCount() {
+      const weekKey = getCurrentWeekKey();
+      let dailySum = 0;
+      for (let i = 0; i < 7; i++) {
+        const dStr = getLocalDateStr(-i);
+        if (dStr >= weekKey) {
+          const rec = getMergedDayRecord(dStr);
+          if (rec) dailySum += (rec.tree_count || 0);
+        }
+      }
+      return Math.max(dailySum, getForestCollection().length);
     }
 
     function buildReasonBreakdownHtml(reasonsObj) {
@@ -3723,14 +4010,29 @@
       document.getElementById('microTip').textContent = TIPS[data.view_count % TIPS.length];
     }
 
-    async function fetchHistoryStats() {
+    function updateSummaryMetricsFromLocal() {
       const yStr = getLocalDateStr(-1);
-      try {
-        const yLocal = JSON.parse(localStorage.getItem('ekranbagi_data_' + yStr));
-        if (yLocal && typeof yLocal.view_count === 'number') {
-          document.getElementById('compareBadge').textContent = `Dün toplam: ${yLocal.view_count} kez`;
+      const yRec = getMergedDayRecord(yStr);
+      if (yRec) {
+        document.getElementById('compareBadge').textContent = `Dün toplam: ${yRec.view_count} kez`;
+      }
+
+      let activeDays = 0;
+      let totalViews7 = 0;
+      for (let i = 0; i < 7; i++) {
+        const rec = getMergedDayRecord(getLocalDateStr(-i));
+        if (rec && (rec.view_count > 0 || rec.tree_count > 0)) {
+          activeDays++;
+          totalViews7 += (rec.view_count || 0);
         }
-      } catch(e) {}
+      }
+      if (activeDays > 0) {
+        document.getElementById('weeklyAvg').textContent = `${Math.round(totalViews7 / activeDays)} kez`;
+      }
+    }
+
+    async function fetchHistoryStats() {
+      updateSummaryMetricsFromLocal();
 
       if (!supabaseClient || !navigator.onLine) return;
       try {
@@ -3749,17 +4051,25 @@
               reasons: row.reasons || {},
               hourly_counts: row.hourly_counts || new Array(24).fill(0)
             };
-          });
-          const yRow = data.find(r => r.check_date === yStr);
-          if (yRow) {
-            document.getElementById('compareBadge').textContent = `Dün toplam: ${yRow.view_count} kez`;
-          }
 
-          const last7 = data.filter(r => r.check_date >= getLocalDateStr(-7));
-          if (last7.length > 0) {
-            const avg = Math.round(last7.reduce((acc, item) => acc + item.view_count, 0) / last7.length);
-            document.getElementById('weeklyAvg').textContent = `${avg} kez`;
-          }
+            // Uzaktan gelen geçmiş gün kaydı yerel kayıttan daha yüksekse yereli de güncelle
+            try {
+              const localKey = 'ekranbagi_data_' + row.check_date;
+              const existingLocal = JSON.parse(localStorage.getItem(localKey) || 'null');
+              if (!existingLocal || (row.tree_count || 0) > (existingLocal.tree_count || 0) || (row.view_count || 0) > (existingLocal.view_count || 0)) {
+                localStorage.setItem(localKey, JSON.stringify({
+                  view_count: Math.max((existingLocal && existingLocal.view_count) || 0, row.view_count || 0),
+                  tree_count: Math.max((existingLocal && existingLocal.tree_count) || 0, row.tree_count || 0),
+                  total_minutes: Math.max((existingLocal && existingLocal.total_minutes) || 0, row.total_minutes || 0),
+                  reasons: (existingLocal && existingLocal.reasons) || row.reasons || {},
+                  hourly_counts: (existingLocal && existingLocal.hourly_counts) || row.hourly_counts || new Array(24).fill(0),
+                  last_opened: (existingLocal && existingLocal.last_opened) || null
+                }));
+              }
+            } catch(e) {}
+          });
+
+          updateSummaryMetricsFromLocal();
           renderCalendar();
         }
       } catch(e) {}
@@ -3784,11 +4094,27 @@
       return '🌱 Yeni Fidan';
     }
 
+    function getLocalPeriodTotals(daysCount) {
+      let trees = 0;
+      let mins = 0;
+      let activeDays = 0;
+      for (let i = 0; i < daysCount; i++) {
+        const rec = getMergedDayRecord(getLocalDateStr(-i));
+        if (rec) {
+          trees += (rec.tree_count || 0);
+          mins += (rec.total_minutes || 0);
+          if ((rec.tree_count || 0) > 0 || (rec.view_count || 0) > 0) activeDays++;
+        }
+      }
+      return { trees, mins, activeDays: Math.max(1, activeDays) };
+    }
+
     async function loadLeaderboardData() {
       const container = document.getElementById('leaderboardContent');
       container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Sıralama yükleniyor...</div>`;
+      const todayStr = getLocalDateStr(0);
       const startDate = currentRankTab === 'daily'
-        ? getLocalDateStr(0)
+        ? todayStr
         : currentRankTab === 'weekly'
           ? getCurrentWeekKey()
           : getLocalDateStr(-29);
@@ -3796,26 +4122,47 @@
       let userMap = {};
 
       const todayData = getTodayData();
+      const monthlyLocal = getLocalPeriodTotals(30);
+      const myLocalTrees = currentRankTab === 'daily'
+        ? Math.max(todayData.tree_count || 0, getTodayForestCollectionCount())
+        : currentRankTab === 'weekly'
+          ? getWeeklyTotalTreesCount()
+          : Math.max(monthlyLocal.trees, getForestCollection().length);
+
+      const myLocalMins = currentRankTab === 'daily'
+        ? (todayData.total_minutes || 0)
+        : monthlyLocal.mins;
+
+      const myLocalDays = currentRankTab === 'daily' ? 1 : monthlyLocal.activeDays;
+
       userMap[deviceId] = {
         device_id: deviceId,
         nickname: getNickname(),
-        totalTrees: currentRankTab === 'daily' ? (todayData.tree_count || 0) : getForestCollection().length,
-        totalMins: todayData.total_minutes || 0,
-        days: 1
+        totalTrees: myLocalTrees,
+        totalMins: myLocalMins,
+        days: myLocalDays
       };
 
       if (supabaseClient && navigator.onLine) {
         try {
-          const { data } = await supabaseClient
+          let query = supabaseClient
             .from('daily_checks')
-            .select('device_id, nickname, tree_count, total_minutes')
-            .gte('check_date', startDate);
+            .select('device_id, nickname, tree_count, total_minutes, check_date');
+
+          if (currentRankTab === 'daily') {
+            query = query.eq('check_date', todayStr);
+          } else {
+            query = query.gte('check_date', startDate);
+          }
+
+          const { data } = await query;
 
           if (data && data.length > 0) {
+            const remoteMap = {};
             data.forEach(r => {
               const id = r.device_id;
-              if (!userMap[id]) {
-                userMap[id] = {
+              if (!remoteMap[id]) {
+                remoteMap[id] = {
                   device_id: id,
                   nickname: r.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
                   totalTrees: 0,
@@ -3823,11 +4170,18 @@
                   days: 0
                 };
               }
-              if (r.nickname) userMap[id].nickname = r.nickname;
-              userMap[id].totalTrees += (r.tree_count || 0);
-              userMap[id].totalMins += (r.total_minutes || 0);
-              userMap[id].days += 1;
+              if (r.nickname) remoteMap[id].nickname = r.nickname;
+              remoteMap[id].totalTrees += (r.tree_count || 0);
+              remoteMap[id].totalMins += (r.total_minutes || 0);
+              remoteMap[id].days += 1;
             });
+
+            if (remoteMap[deviceId]) {
+              remoteMap[deviceId].totalTrees = Math.max(remoteMap[deviceId].totalTrees, myLocalTrees);
+              remoteMap[deviceId].totalMins = Math.max(remoteMap[deviceId].totalMins, myLocalMins);
+              remoteMap[deviceId].days = Math.max(remoteMap[deviceId].days, myLocalDays);
+            }
+            userMap = { ...userMap, ...remoteMap };
           }
         } catch(e) {}
       }
@@ -3891,11 +4245,7 @@
         const cell = document.createElement('div');
         cell.className = 'cal-day' + (dateStr === todayStr ? ' today' : '');
 
-        let rec = monthlyHistoryCache[dateStr];
-        if (!rec) {
-          try { rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + dateStr)); } catch(e) {}
-        }
-
+        const rec = getMergedDayRecord(dateStr);
         const trees = (rec && rec.tree_count) ? rec.tree_count : 0;
         if (trees > 0) {
           cell.classList.add('has-trees');
@@ -3912,17 +4262,18 @@
     function openDayDetailModal(dateStr, day, month, year, rec) {
       document.getElementById('dayModalTitle').textContent = `${day} ${MONTHS_TR[month]} ${year} Analizi`;
       const contentEl = document.getElementById('dayModalContent');
-      if (!rec || (!rec.view_count && !rec.tree_count)) {
+      const freshRec = getMergedDayRecord(dateStr) || rec;
+      if (!freshRec || (!freshRec.view_count && !freshRec.tree_count)) {
         contentEl.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Bu güne ait kayıtlı veri bulunmuyor.</div>`;
       } else {
         contentEl.innerHTML = `
           <div class="day-stat-grid">
-            <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #6ee7b7;">🌳 ${rec.tree_count || 0}</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Bakış Sayısı</div><div class="day-stat-val">${rec.view_count || 0} kez</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${rec.total_minutes || 0} dk</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Odak Durumu</div><div class="day-stat-val" style="font-size: 0.9rem;">${(rec.tree_count || 0) > 0 ? '🌲 Aktif' : '🌱 Beklemede'}</div></div>
+            <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #6ee7b7;">🌳 ${freshRec.tree_count || 0}</div></div>
+            <div class="day-stat-box"><div class="day-stat-label">Bakış Sayısı</div><div class="day-stat-val">${freshRec.view_count || 0} kez</div></div>
+            <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${freshRec.total_minutes || 0} dk</div></div>
+            <div class="day-stat-box"><div class="day-stat-label">Odak Durumu</div><div class="day-stat-val" style="font-size: 0.9rem;">${(freshRec.tree_count || 0) > 0 ? '🌲 Aktif' : '🌱 Beklemede'}</div></div>
           </div>
-          ${buildReasonBreakdownHtml(rec.reasons)}
+          ${buildReasonBreakdownHtml(freshRec.reasons)}
         `;
       }
       document.getElementById('dayDetailModal').classList.add('open');
@@ -3930,7 +4281,13 @@
 
     function closeDayDetailModal() { document.getElementById('dayDetailModal').classList.remove('open'); }
 
-    function openReportModal() { switchReportTab('weekly'); document.getElementById('reportModal').classList.add('open'); }
+    async function openReportModal() {
+      switchReportTab('weekly');
+      document.getElementById('reportModal').classList.add('open');
+      await fetchHistoryStats();
+      const isMonthly = document.getElementById('tabMonthly').classList.contains('active');
+      renderReportContent(isMonthly ? 30 : 7);
+    }
     function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
 
     function switchReportTab(tab) {
@@ -3944,8 +4301,7 @@
       const mergedReasons = {};
 
       for (let i = 0; i < daysCount; i++) {
-        let rec = monthlyHistoryCache[getLocalDateStr(-i)];
-        if (!rec) { try { rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + getLocalDateStr(-i))); } catch(e) {} }
+        const rec = getMergedDayRecord(getLocalDateStr(-i));
         if (rec) {
           totalV += (rec.view_count || 0);
           totalM += (rec.total_minutes || 0);
