@@ -58,6 +58,32 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
     .dot.offline { background: #fbbf24; }
 
+    .guest-warn-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .guest-warn-btn {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .evening-banner {
       display: none;
       background: rgba(30, 27, 75, 0.85);
@@ -198,7 +224,6 @@
     .sway-alt { transform-origin: bottom center; animation: treeSwayAlt 6.4s ease-in-out infinite; }
     .cloud-drift-1 { animation: cloudMove1 28s linear infinite; }
     .cloud-drift-2 { animation: cloudMove2 36s linear infinite; }
-    /* Yavaşlatılmış arı uçuşu */
     .bee-flutter { animation: beeFloatSlow 16s ease-in-out infinite; }
     .wing-flap { transform-origin: center; animation: wingBeat 0.35s ease-in-out infinite alternate; }
     .bird-glide { animation: birdFly 22s linear infinite; }
@@ -551,11 +576,21 @@
     .modal-title { font-size: 1rem; font-weight: 800; }
     .close-btn { background: rgba(255, 255, 255, 0.12); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 
+    .field-label { display: block; font-size: 0.74rem; font-weight: 700; color: #a7f3d0; margin-bottom: 5px; }
     .nick-input {
       width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; margin-bottom: 12px; outline: none;
     }
     .nick-input:focus { border-color: #34d399; }
+    .profile-id-hint {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
     .btn-save { flex: 1; background: #10b981; border: none; color: #fff; padding: 10px; border-radius: 12px; font-weight: 700; cursor: pointer; }
 
@@ -656,7 +691,7 @@
     <div class="top-bar">
       <div class="brand">🌿 Ekran Bağı</div>
       <div class="top-right-actions">
-        <button class="nick-pill" onclick="openNicknameModal()" title="Takma adını değiştir">
+        <button class="nick-pill" onclick="openNicknameModal()" title="Profili değiştir veya PIN belirle">
           <span>👤</span>
           <span id="displayNickname">Yükleniyor...</span>
         </button>
@@ -666,6 +701,11 @@
           <span id="syncLabel">Eşitlendi</span>
         </div>
       </div>
+    </div>
+
+    <div class="guest-warn-banner" id="guestWarnBanner">
+      <span>🔐 Ağaçlarının başka isimlerle karışmaması ve her cihazdan erişebilmen için <b>İsim + 4 Haneli PIN</b> belirle.</span>
+      <button class="guest-warn-btn" onclick="openNicknameModal()">Profil Seç</button>
     </div>
 
     <div class="evening-banner" id="eveningBanner">
@@ -897,19 +937,28 @@
     </div>
   </div>
 
-  <!-- Takma Ad Modal -->
+  <!-- Profil (Takma Ad + 4 Haneli PIN) Modal -->
   <div class="modal-overlay" id="nicknameModal" onclick="if(event.target === this) closeNicknameModal()">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">👤 Takma Adını Belirle</div>
+        <div class="modal-title">👤 Profil & PIN Girişi</div>
         <button class="close-btn" onclick="closeNicknameModal()">×</button>
       </div>
-      <p style="font-size: 0.82rem; color: #d1fae5; margin-bottom: 12px; line-height: 1.4;">
-        Ağaç sıralamasında ve haftalık kupada görünecek takma adını yaz (En fazla 18 karakter).
+      <p style="font-size: 0.8rem; color: #d1fae5; margin-bottom: 12px; line-height: 1.45;">
+        Aynı telefondan farklı kişiler girdiğinde verilerin karışmaması ve başka cihazdan da aynı hesaba erişebilmek için <b>Takma Ad</b> ve <b>4 Haneli PIN</b> girin.
       </p>
-      <input type="text" id="inNickname" class="nick-input" maxlength="18" placeholder="Örn: OrmanMuhafızı" />
+      <label class="field-label" for="inNickname">Takma Ad (En fazla 18 karakter)</label>
+      <input type="text" id="inNickname" class="nick-input" maxlength="18" placeholder="Örn: Ali veya Hasan" />
+
+      <label class="field-label" for="inProfilePin">4 Haneli Kişisel PIN (Rakam)</label>
+      <input type="text" id="inProfilePin" class="nick-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Örn: 1234" />
+
+      <div class="profile-id-hint" id="profilePreviewBox">
+        💡 Farklı bir isim + PIN girdiğinizde o profilin ağaçları ve raporları otomatik yüklenir.
+      </div>
+
       <div class="modal-actions">
-        <button class="btn-save" onclick="saveNickname()">Kaydet</button>
+        <button class="btn-save" id="btnSaveProfile" onclick="saveNicknameAndPin()">Profile Geç / Kaydet</button>
       </div>
     </div>
   </div>
@@ -1057,10 +1106,187 @@
       }
     }
 
+    // --- KULLANICI PROFİLİ (TAKMA AD + 4 HANELİ PIN) YÖNETİMİ ---
+    function normalizeNicknameSlug(nick) {
+      return (nick || '')
+        .trim()
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u')
+        .replace(/ş/g, 's')
+        .replace(/ı/g, 'i')
+        .replace(/ö/g, 'o')
+        .replace(/ç/g, 'c')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function buildProfileId(nick, pin) {
+      const slug = normalizeNicknameSlug(nick);
+      const cleanPin = String(pin || '').replace(/\D/g, '').slice(0, 4);
+      if (slug && cleanPin.length === 4) {
+        return `user_${slug}_${cleanPin}`;
+      }
+      return null;
+    }
+
     let deviceId = localStorage.getItem('ekranbagi_device_id');
     if (!deviceId) {
       deviceId = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '_' + Math.random().toString(36).slice(2, 10)));
       localStorage.setItem('ekranbagi_device_id', deviceId);
+    }
+
+    function hasRegisteredProfile() {
+      const pin = localStorage.getItem('ekranbagi_profile_pin') || '';
+      const nick = localStorage.getItem('ekranbagi_nickname') || '';
+      return Boolean(buildProfileId(nick, pin));
+    }
+
+    function getProfilePin() {
+      return localStorage.getItem('ekranbagi_profile_pin') || '';
+    }
+
+    function getNickname() {
+      let nick = localStorage.getItem('ekranbagi_nickname');
+      if (!nick) {
+        nick = 'Misafir_' + deviceId.slice(-4).toUpperCase();
+        localStorage.setItem('ekranbagi_nickname', nick);
+      }
+      return nick;
+    }
+
+    function updateNicknameDisplay() {
+      const nick = getNickname();
+      const pin = getProfilePin();
+      const labelEl = document.getElementById('displayNickname');
+      if (labelEl) {
+        labelEl.textContent = pin ? `${nick} #${pin}` : nick;
+      }
+      const warnBanner = document.getElementById('guestWarnBanner');
+      if (warnBanner) {
+        warnBanner.style.display = hasRegisteredProfile() ? 'none' : 'flex';
+      }
+    }
+
+    function clearLocalProfileScopedData() {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (
+          k.startsWith('ekranbagi_data_') ||
+          k.startsWith('ekranbagi_weekly_champ_') ||
+          k.startsWith('ekranbagi_prev_week_champ_') ||
+          k.startsWith('ekranbagi_my_week_trees_') ||
+          k.startsWith('ekranbagi_quest_done_') ||
+          k === 'ekranbagi_forest' ||
+          k === 'ekranbagi_forest_week' ||
+          k === 'ekranbagi_active_forest' ||
+          k === 'ekranbagi_sync_queue'
+        ) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+      monthlyHistoryCache = {};
+    }
+
+    function openNicknameModal() {
+      const currentNick = localStorage.getItem('ekranbagi_nickname') || '';
+      document.getElementById('inNickname').value = currentNick.startsWith('Misafir_') ? '' : currentNick;
+      document.getElementById('inProfilePin').value = getProfilePin();
+      document.getElementById('nicknameModal').classList.add('open');
+    }
+
+    function closeNicknameModal() {
+      document.getElementById('nicknameModal').classList.remove('open');
+    }
+
+    async function saveNicknameAndPin() {
+      const rawNick = document.getElementById('inNickname').value.trim();
+      const rawPin = document.getElementById('inProfilePin').value.replace(/\D/g, '').trim();
+
+      if (!rawNick) {
+        alert('Lütfen bir takma ad girin.');
+        return;
+      }
+      if (rawPin.length !== 4) {
+        alert('Lütfen 4 haneli rakamlardan oluşan bir PIN girin (Örn: 1234).');
+        return;
+      }
+
+      const cleanNick = rawNick.slice(0, 18);
+      const newProfileId = buildProfileId(cleanNick, rawPin);
+      if (!newProfileId) {
+        alert('Takma ad en az bir harf veya rakam içermelidir.');
+        return;
+      }
+
+      const saveBtn = document.getElementById('btnSaveProfile');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Profil Yükleniyor...';
+      }
+
+      try {
+        const oldProfileId = deviceId;
+        const wasUnregisteredGuest = !hasRegisteredProfile();
+        const isSwitchingToDifferentAccount = oldProfileId !== newProfileId;
+
+        localStorage.setItem('ekranbagi_nickname', cleanNick);
+        localStorage.setItem('ekranbagi_profile_pin', rawPin);
+        localStorage.setItem('ekranbagi_device_id', newProfileId);
+        deviceId = newProfileId;
+
+        if (isSwitchingToDifferentAccount) {
+          // Eğer mevcut oturum henüz PIN tanımlanmamış geçici bir misafir hesabıysa
+          // ve kullanıcının bugünkü verileri varsa, yeni oluşturduğu hesaba taşınır;
+          // zaten kayıtlı başka bir hesaptan geçiş yapılıyorsa önceki kişinin yerel verileri temizlenir.
+          if (!wasUnregisteredGuest) {
+            clearLocalProfileScopedData();
+          } else {
+            // Misafir kuyruğundaki bekleyen öğeleri yeni profil kimliğine güncelle
+            const q = getSyncQueue().map(item => ({
+              ...item,
+              device_id: newProfileId,
+              nickname: cleanNick
+            }));
+            saveSyncQueue(q);
+          }
+        }
+
+        updateNicknameDisplay();
+        closeNicknameModal();
+
+        // Yeni seçilen profilin Supabase'deki geçmiş verilerini ve ağaçlarını çek
+        await fetchHistoryStats();
+
+        // Eğer Supabase'de bu profilin haftalık ağaçları varsa yerel koleksiyonu da senkronize et
+        const weekKey = getCurrentWeekKey();
+        const currentCol = getForestCollection();
+        const remoteWeeklyTrees = getWeeklyTotalTreesCount();
+        if (remoteWeeklyTrees > currentCol.length) {
+          const diff = remoteWeeklyTrees - currentCol.length;
+          const todayStr = getLocalDateStr(0);
+          for (let i = 0; i < diff; i++) {
+            currentCol.push({ mins: 15, emoji: '🌲', date: new Date().toISOString(), day: todayStr });
+          }
+          saveForestCollection(currentCol);
+        }
+
+        const todayData = getTodayData();
+        renderUI(todayData, todayData.last_opened);
+        renderCalendar();
+        renderForestUI();
+
+        await syncToSupabase(todayData);
+        await refreshWeeklyChampion();
+        playChime([523.25, 659.25, 783.99]);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Profile Geç / Kaydet';
+        }
+      }
     }
 
     const SYNC_QUEUE_KEY = 'ekranbagi_sync_queue';
@@ -1360,7 +1586,6 @@
     function buildForestFriendsSvg(totalTrees, grassY) {
       let friends = '';
 
-      // 2+ ağaçta: Sincap
       if (totalTrees >= 2) {
         friends += `
           <g transform="translate(86, ${grassY - 5})">
@@ -1374,7 +1599,6 @@
         `;
       }
 
-      // 3+ ağaçta: Sevimli Kirpi
       if (totalTrees >= 3) {
         friends += `
           <g transform="translate(132, ${grassY - 3})">
@@ -1389,7 +1613,6 @@
         `;
       }
 
-      // 4+ ağaçta: Tavşan
       if (totalTrees >= 4) {
         friends += `
           <g transform="translate(182, ${grassY - 4})">
@@ -1404,7 +1627,6 @@
         `;
       }
 
-      // 6+ ağaçta: Baykuş
       if (totalTrees >= 6) {
         friends += `
           <g transform="translate(332, ${grassY - 44})">
@@ -1420,7 +1642,6 @@
         `;
       }
 
-      // 10+ ağaçta: Geyik
       if (totalTrees >= 10) {
         friends += `
           <g transform="translate(245, ${grassY - 6})">
@@ -1562,13 +1783,11 @@
         `;
       }
 
-      // Küçük parıldayan gölet detayı
       const pondSvg = totalTrees >= 5 ? `
         <ellipse cx="292" cy="${grassY + 1}" rx="28" ry="6.5" fill="${isNight ? '#0369a1' : '#38bdf8'}" opacity="0.72"/>
         <ellipse cx="292" cy="${grassY + 1}" rx="18" ry="3.2" fill="#bae6fd" opacity="0.5"/>
       ` : '';
 
-      // Yavaşlatılmış arı (sarı-siyah çizgili gövde + kanatlar)
       const beeSvg = totalTrees >= 1 ? `
         <g transform="translate(142, ${Math.round(viewH * 0.45)})">
           <g class="bee-flutter">
@@ -1649,39 +1868,6 @@
       }
     }
 
-    function getNickname() {
-      let nick = localStorage.getItem('ekranbagi_nickname');
-      if (!nick) {
-        nick = 'Kullanıcı_' + deviceId.slice(-4).toUpperCase();
-        localStorage.setItem('ekranbagi_nickname', nick);
-      }
-      return nick;
-    }
-
-    function updateNicknameDisplay() {
-      document.getElementById('displayNickname').textContent = getNickname();
-    }
-
-    function openNicknameModal() {
-      document.getElementById('inNickname').value = getNickname();
-      document.getElementById('nicknameModal').classList.add('open');
-    }
-
-    function closeNicknameModal() {
-      document.getElementById('nicknameModal').classList.remove('open');
-    }
-
-    async function saveNickname() {
-      const val = document.getElementById('inNickname').value.trim();
-      if (!val) return;
-      const cleanNick = val.slice(0, 18);
-      localStorage.setItem('ekranbagi_nickname', cleanNick);
-      updateNicknameDisplay();
-      closeNicknameModal();
-      await syncToSupabase(getTodayData());
-      await refreshWeeklyChampion();
-    }
-
     const TIPS = [
       "💧 Bir bardak su iç ve omuzlarını dikleştir.",
       "👀 Gözlerini 20 saniye boyunca 6 metre uzağa odakla.",
@@ -1723,7 +1909,6 @@
       banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
-    // Zihin Oyunları Günlük 30 Dk Sabit Kota (1 saatte +5 dk bonus kaldırıldı)
     const DAILY_MAX_GAME_MINUTES = 30;
     let gameActiveInterval = null;
     let gameAudienceMode = localStorage.getItem('ekranbagi_audience_mode') || 'normal';
@@ -3355,6 +3540,8 @@
       const yRec = getMergedDayRecord(yStr);
       if (yRec) {
         document.getElementById('compareBadge').textContent = `Dün toplam: ${yRec.view_count} kez`;
+      } else {
+        document.getElementById('compareBadge').textContent = `Dün: --`;
       }
 
       let activeDays = 0;
@@ -3368,6 +3555,8 @@
       }
       if (activeDays > 0) {
         document.getElementById('weeklyAvg').textContent = `${Math.round(totalViews7 / activeDays)} kez`;
+      } else {
+        document.getElementById('weeklyAvg').textContent = `--`;
       }
     }
 
