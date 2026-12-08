@@ -131,7 +131,7 @@
     .live-scene-box {
       position: relative;
       width: 100%;
-      height: 210px;
+      height: 215px;
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid rgba(167, 243, 208, 0.32);
@@ -162,14 +162,14 @@
       flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .weather-group { display: flex; gap: 5px; }
+    .weather-group { display: flex; gap: 4px; flex-wrap: wrap; }
     .weather-chip {
       background: rgba(255, 255, 255, 0.09);
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #e2e8f0;
       border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 0.7rem;
+      padding: 4px 8px;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -194,29 +194,33 @@
       color: #94a3b8;
     }
 
-    .sway-slow { transform-origin: bottom center; animation: treeSway 4.8s ease-in-out infinite; }
-    .sway-alt { transform-origin: bottom center; animation: treeSwayAlt 5.6s ease-in-out infinite; }
-    .cloud-drift-1 { animation: cloudMove1 22s linear infinite; }
-    .cloud-drift-2 { animation: cloudMove2 30s linear infinite; }
-    .butterfly-flutter { animation: butterflyFloat 7s ease-in-out infinite; }
-    .wing-flap { transform-origin: center; animation: wingBeat 0.32s ease-in-out infinite alternate; }
-    .grass-wave { transform-origin: bottom center; animation: grassRustle 3.2s ease-in-out infinite; }
-    .sparkle-twinkle { animation: sparklePulse 2.4s ease-in-out infinite; }
-    .sparkle-delay { animation-delay: 1.1s; }
-    .friend-bounce { transform-origin: bottom center; animation: friendHop 3.4s ease-in-out infinite; }
+    .sway-slow { transform-origin: bottom center; animation: treeSway 5.5s ease-in-out infinite; }
+    .sway-alt { transform-origin: bottom center; animation: treeSwayAlt 6.4s ease-in-out infinite; }
+    .cloud-drift-1 { animation: cloudMove1 28s linear infinite; }
+    .cloud-drift-2 { animation: cloudMove2 36s linear infinite; }
+    /* Yavaşlatılmış arı uçuşu */
+    .bee-flutter { animation: beeFloatSlow 16s ease-in-out infinite; }
+    .wing-flap { transform-origin: center; animation: wingBeat 0.35s ease-in-out infinite alternate; }
+    .bird-glide { animation: birdFly 22s linear infinite; }
+    .petal-drift { animation: petalFall 9s ease-in-out infinite; }
+    .firefly-glow { animation: fireflyPulse 3.6s ease-in-out infinite; }
+    .grass-wave { transform-origin: bottom center; animation: grassRustle 3.8s ease-in-out infinite; }
+    .sparkle-twinkle { animation: sparklePulse 2.8s ease-in-out infinite; }
+    .sparkle-delay { animation-delay: 1.3s; }
+    .friend-bounce { transform-origin: bottom center; animation: friendHop 4.2s ease-in-out infinite; }
 
     .excited-anim .sway-slow,
-    .excited-anim .sway-alt { animation: treeCheer 0.65s ease-in-out 2; }
-    .excited-anim .butterfly-flutter { animation: butterflyCheer 0.9s ease-in-out 2; }
-    .excited-anim .friend-bounce { animation: friendCheer 0.55s ease-in-out 2; }
+    .excited-anim .sway-alt { animation: treeCheer 0.7s ease-in-out 2; }
+    .excited-anim .bee-flutter { animation: beeCheer 1.4s ease-in-out 1; }
+    .excited-anim .friend-bounce { animation: friendCheer 0.6s ease-in-out 2; }
 
     @keyframes treeSway {
-      0%, 100% { transform: rotate(-1.8deg); }
-      50% { transform: rotate(2.1deg); }
+      0%, 100% { transform: rotate(-1.6deg); }
+      50% { transform: rotate(1.9deg); }
     }
     @keyframes treeSwayAlt {
-      0%, 100% { transform: rotate(1.9deg); }
-      50% { transform: rotate(-2.2deg); }
+      0%, 100% { transform: rotate(1.7deg); }
+      50% { transform: rotate(-2.0deg); }
     }
     @keyframes cloudMove1 {
       0% { transform: translateX(-45px); }
@@ -230,20 +234,36 @@
       50.01% { transform: translateX(380px); }
       100% { transform: translateX(380px); }
     }
-    @keyframes butterflyFloat {
+    @keyframes beeFloatSlow {
       0% { transform: translate(0px, 0px); }
-      25% { transform: translate(34px, -12px); }
-      50% { transform: translate(68px, 4px); }
-      75% { transform: translate(28px, 12px); }
+      25% { transform: translate(16px, -7px); }
+      50% { transform: translate(32px, 3px); }
+      75% { transform: translate(14px, 8px); }
       100% { transform: translate(0px, 0px); }
     }
     @keyframes wingBeat {
       0% { transform: scaleX(1); }
-      100% { transform: scaleX(0.32); }
+      100% { transform: scaleX(0.38); }
+    }
+    @keyframes birdFly {
+      0% { transform: translate(-30px, 0px); opacity: 0; }
+      10% { opacity: 0.85; }
+      50% { transform: translate(190px, -8px); }
+      90% { opacity: 0.85; }
+      100% { transform: translate(390px, 4px); opacity: 0; }
+    }
+    @keyframes petalFall {
+      0% { transform: translate(0px, -10px) rotate(0deg); opacity: 0.85; }
+      50% { transform: translate(18px, 35px) rotate(25deg); opacity: 0.95; }
+      100% { transform: translate(-8px, 85px) rotate(-15deg); opacity: 0; }
+    }
+    @keyframes fireflyPulse {
+      0%, 100% { opacity: 0.2; transform: translate(0, 0) scale(0.8); }
+      50% { opacity: 1; transform: translate(5px, -6px) scale(1.3); }
     }
     @keyframes grassRustle {
-      0%, 100% { transform: rotate(-3deg); }
-      50% { transform: rotate(3.5deg); }
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(3deg); }
     }
     @keyframes sparklePulse {
       0%, 100% { opacity: 0.35; transform: scale(0.85); }
@@ -251,19 +271,19 @@
     }
     @keyframes friendHop {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-3.5px); }
     }
     @keyframes treeCheer {
       0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.1) rotate(4deg); }
+      50% { transform: scale(1.08) rotate(3.5deg); }
     }
-    @keyframes butterflyCheer {
+    @keyframes beeCheer {
       0%, 100% { transform: translate(0px, 0px) scale(1); }
-      50% { transform: translate(45px, -18px) scale(1.2); }
+      50% { transform: translate(20px, -12px) scale(1.15); }
     }
     @keyframes friendCheer {
       0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-10px) scale(1.12); }
+      50% { transform: translateY(-9px) scale(1.1); }
     }
 
     .fo-desc { font-size: 0.78rem; color: #d1fae5; margin-bottom: 10px; line-height: 1.4; }
@@ -360,6 +380,11 @@
       background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(125, 211, 252, 0.4);
       color: #e0f2fe; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
     }
+    .quota-badge.exhausted {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(252, 165, 165, 0.5);
+      color: #fecaca;
+    }
     .games-sub-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .games-sub { font-size: 0.74rem; color: #cbd5e1; line-height: 1.35; }
     .bonus-pill-btn {
@@ -420,8 +445,15 @@
       background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(125, 211, 252, 0.35);
       color: #fff; padding: 10px 8px; border-radius: 14px; font-size: 0.76rem;
       font-weight: 700; cursor: pointer; text-align: center; line-height: 1.3;
+      transition: opacity 0.2s ease, background 0.2s ease;
     }
-    .game-btn:hover { background: rgba(56, 189, 248, 0.28); }
+    .game-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.28); }
+    .game-btn:disabled, .game-btn.locked-quota {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
     .game-btn.full-span { grid-column: span 2; }
     .game-best-pill { display: block; font-size: 0.67rem; color: #fde047; margin-top: 3px; font-weight: 800; }
 
@@ -506,7 +538,7 @@
     .modal-box.wide-forest-modal { max-width: 440px; }
     .expanded-scene-wrap {
       width: 100%;
-      height: 240px;
+      height: 245px;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(167, 243, 208, 0.35);
@@ -561,7 +593,7 @@
     .rank-trees { font-weight: 800; font-size: 0.88rem; color: #6ee7b7; }
     .rank-mins { font-size: 0.7rem; color: #cbd5e1; }
 
-    .species-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .species-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
     .species-card {
       background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 12px; padding: 7px 4px; text-align: center;
@@ -683,6 +715,7 @@
       <div class="scene-controls-bar">
         <div class="weather-group">
           <button class="weather-chip active" id="weather-sunny" onclick="setForestWeather('sunny')">☀️ Güneşli</button>
+          <button class="weather-chip" id="weather-spring" onclick="setForestWeather('spring')">🌸 Bahar</button>
           <button class="weather-chip" id="weather-rainy" onclick="setForestWeather('rainy')">🌧️ Yağmurlu</button>
           <button class="weather-chip" id="weather-night" onclick="setForestWeather('night')">🌙 Gece</button>
         </div>
@@ -738,8 +771,8 @@
         <span class="quota-badge" id="gameQuotaBadge">⏳ Kalan: 30/30 dk</span>
       </div>
       <div class="games-sub-row">
-        <div class="games-sub" id="brainModeDesc">Ekran kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın.</div>
-        <button class="bonus-pill-btn" onclick="openFocusBonusInfo()">🌟 Odak Bonusu</button>
+        <div class="games-sub" id="brainModeDesc">Günlük <b>30 dakika</b> oyun hakkın bulunur; süre dolduğunda oyunlar ertesi güne kadar kilitlenir.</div>
+        <button class="bonus-pill-btn" onclick="openFocusBonusInfo()">🌟 Oyun Bilgisi</button>
       </div>
 
       <div class="audience-switch-row">
@@ -752,15 +785,15 @@
         <span>🎮 Tur: <b id="gameRoundsCount">0</b></span>
         <span>🔥 En Uzun Seri: <b id="gameStreakCount">0</b></span>
         <span>🏅 Unvan: <b id="playerRankTitle">Çırak</b></span>
-        <span id="gameBonusNote">💤 Bonus: +0 dk</span>
+        <span id="gameQuotaStatusNote">⏳ Günlük Limit: 30 dk</span>
       </div>
 
       <div class="games-grid">
-        <button class="game-btn" onclick="openSchulteGame()">🔢 Sayı Sıralama<span class="game-best-pill" id="schulteBestPill">⏱️ Süre: --</span></button>
-        <button class="game-btn" onclick="openMemoryGame()">🧩 Hafıza Matrisi<span class="game-best-pill" id="memoryBestPill">🏅 Çırak (Sv.1)</span></button>
-        <button class="game-btn" onclick="openStroopGame()">🎨 Renk Refleksi<span class="game-best-pill" id="stroopBestPill">⚡ Rekor: 0</span></button>
-        <button class="game-btn" onclick="openWordHuntGame()">🔤 Harf Avı<span class="game-best-pill" id="wordBestPill">📝 Rekor: 0</span></button>
-        <button class="game-btn full-span" onclick="openMotifMatchGame()">🕌 Kilim & Çini Motifi Eşleme<span class="game-best-pill" id="motifBestPill">🕌 Çırak (Sv.1)</span></button>
+        <button class="game-btn" id="btnGameSchulte" onclick="openSchulteGame()">🔢 Sayı Sıralama<span class="game-best-pill" id="schulteBestPill">⏱️ Süre: --</span></button>
+        <button class="game-btn" id="btnGameMemory" onclick="openMemoryGame()">🧩 Hafıza Matrisi<span class="game-best-pill" id="memoryBestPill">🏅 Çırak (Sv.1)</span></button>
+        <button class="game-btn" id="btnGameStroop" onclick="openStroopGame()">🎨 Renk Refleksi<span class="game-best-pill" id="stroopBestPill">⚡ Rekor: 0</span></button>
+        <button class="game-btn" id="btnGameWord" onclick="openWordHuntGame()">🔤 Harf Avı<span class="game-best-pill" id="wordBestPill">📝 Rekor: 0</span></button>
+        <button class="game-btn full-span" id="btnGameMotif" onclick="openMotifMatchGame()">🕌 Kilim & Çini Motifi Eşleme<span class="game-best-pill" id="motifBestPill">🕌 Çırak (Sv.1)</span></button>
       </div>
     </div>
 
@@ -955,9 +988,7 @@
           if (!isAuthErr) {
             return { ok: false, error };
           }
-        } catch (e) {
-          // REST fallback ile tekrar dene
-        }
+        } catch (e) {}
       }
 
       try {
@@ -1005,9 +1036,7 @@
           if (!isAuthErr) {
             return { data: null, error };
           }
-        } catch (e) {
-          // REST fallback ile devam et
-        }
+        } catch (e) {}
       }
 
       try {
@@ -1231,9 +1260,9 @@
     let forestWeather = localStorage.getItem('ekranbagi_forest_weather') || 'sunny';
 
     function setForestWeather(mode) {
-      forestWeather = ['sunny', 'rainy', 'night'].includes(mode) ? mode : 'sunny';
+      forestWeather = ['sunny', 'spring', 'rainy', 'night'].includes(mode) ? mode : 'sunny';
       localStorage.setItem('ekranbagi_forest_weather', forestWeather);
-      ['sunny', 'rainy', 'night'].forEach(m => {
+      ['sunny', 'spring', 'rainy', 'night'].forEach(m => {
         const el = document.getElementById('weather-' + m);
         if (el) el.className = 'weather-chip' + (forestWeather === m ? ' active' : '');
       });
@@ -1250,8 +1279,10 @@
       const badges = [
         { icon: '🌱', label: 'İlk Fidan', unlocked: trees >= 1 },
         { icon: '🐿️', label: 'Sincap Dostu', unlocked: trees >= 2 },
+        { icon: '🦔', label: 'Kirpi Kardeş', unlocked: trees >= 3 },
         { icon: '🌟', label: 'Mola Kahramanı', unlocked: questsDone >= 1 },
-        { icon: '🦉', label: 'Orman Kaşifi', unlocked: trees >= 6 }
+        { icon: '🦉', label: 'Orman Kaşifi', unlocked: trees >= 6 },
+        { icon: '🦌', label: 'Orman Koruyucusu', unlocked: trees >= 10 }
       ];
 
       bar.innerHTML = badges.map(b =>
@@ -1260,7 +1291,13 @@
     }
 
     function triggerSceneJump(isExpanded = false) {
-      playChime([587.33, 783.99, 880]);
+      if (forestWeather === 'night') {
+        playChime([440, 554.37, 659.25]);
+      } else if (forestWeather === 'spring') {
+        playChime([659.25, 783.99, 987.77]);
+      } else {
+        playChime([587.33, 783.99, 880]);
+      }
       const targetEl = isExpanded
         ? document.getElementById('expandedForestScene')
         : document.getElementById('liveForestScene');
@@ -1268,7 +1305,7 @@
       targetEl.classList.remove('excited-anim');
       void targetEl.offsetWidth;
       targetEl.classList.add('excited-anim');
-      setTimeout(() => targetEl.classList.remove('excited-anim'), 1350);
+      setTimeout(() => targetEl.classList.remove('excited-anim'), 1450);
     }
 
     function openExpandedForestModal() {
@@ -1323,6 +1360,7 @@
     function buildForestFriendsSvg(totalTrees, grassY) {
       let friends = '';
 
+      // 2+ ağaçta: Sincap
       if (totalTrees >= 2) {
         friends += `
           <g transform="translate(86, ${grassY - 5})">
@@ -1336,6 +1374,22 @@
         `;
       }
 
+      // 3+ ağaçta: Sevimli Kirpi
+      if (totalTrees >= 3) {
+        friends += `
+          <g transform="translate(132, ${grassY - 3})">
+            <g class="friend-bounce">
+              <path d="M-9 0 A9 8 0 0 1 7 0 Z" fill="#78350f"/>
+              <path d="M-8 -4 L-11 -7 M-5 -7 L-7 -10 M-1 -8 L-1 -11 M3 -7 L4 -10" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>
+              <ellipse cx="7" cy="-3" rx="4.5" ry="3.2" fill="#fed7aa"/>
+              <circle cx="11" cy="-3.2" r="1.1" fill="#0f172a"/>
+              <circle cx="8" cy="-4.2" r="1" fill="#0f172a"/>
+            </g>
+          </g>
+        `;
+      }
+
+      // 4+ ağaçta: Tavşan
       if (totalTrees >= 4) {
         friends += `
           <g transform="translate(182, ${grassY - 4})">
@@ -1350,6 +1404,7 @@
         `;
       }
 
+      // 6+ ağaçta: Baykuş
       if (totalTrees >= 6) {
         friends += `
           <g transform="translate(332, ${grassY - 44})">
@@ -1365,20 +1420,40 @@
         `;
       }
 
+      // 10+ ağaçta: Geyik
+      if (totalTrees >= 10) {
+        friends += `
+          <g transform="translate(245, ${grassY - 6})">
+            <g class="friend-bounce">
+              <rect x="-6" y="-8" width="2.2" height="8" fill="#92400e"/>
+              <rect x="4" y="-8" width="2.2" height="8" fill="#92400e"/>
+              <ellipse cx="0" cy="-11" rx="9" ry="5.5" fill="#d97706"/>
+              <circle cx="-2" cy="-12" r="1.2" fill="#fef3c7"/>
+              <circle cx="2" cy="-10" r="1.2" fill="#fef3c7"/>
+              <rect x="5" y="-20" width="3.5" height="9" rx="1.5" fill="#d97706"/>
+              <circle cx="8" cy="-21" r="4.2" fill="#f59e0b"/>
+              <path d="M6 -24 L4 -30 M6 -27 L3 -28 M9 -24 L11 -30 M9 -27 L12 -28" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="9.5" cy="-21.5" r="1.1" fill="#0f172a"/>
+            </g>
+          </g>
+        `;
+      }
+
       return friends;
     }
 
-    function generateForestSvgString(totalTrees, viewH = 210, showBadge = true) {
+    function generateForestSvgString(totalTrees, viewH = 215, showBadge = true) {
       const hour = new Date().getHours();
       const effectiveMode = forestWeather === 'sunny' && (hour >= 20 || hour < 6) ? 'night' : forestWeather;
       const isNight = effectiveMode === 'night';
       const isRainy = effectiveMode === 'rainy';
+      const isSpring = effectiveMode === 'spring';
 
-      const skyTop = isNight ? '#1e1b4b' : (isRainy ? '#334155' : '#0284c7');
-      const skyMid = isNight ? '#312e81' : (isRainy ? '#475569' : '#38bdf8');
-      const skyBottom = isNight ? '#065f46' : (isRainy ? '#0f766e' : '#fef08a');
-      const hillBack = isNight ? '#065f46' : '#2dd4bf';
-      const hillMid = isNight ? '#047857' : '#34d399';
+      const skyTop = isNight ? '#1e1b4b' : (isRainy ? '#334155' : (isSpring ? '#0ea5e9' : '#0284c7'));
+      const skyMid = isNight ? '#312e81' : (isRainy ? '#475569' : (isSpring ? '#7dd3fc' : '#38bdf8'));
+      const skyBottom = isNight ? '#065f46' : (isRainy ? '#0f766e' : (isSpring ? '#fbcfe8' : '#fef08a'));
+      const hillBack = isNight ? '#065f46' : (isSpring ? '#34d399' : '#2dd4bf');
+      const hillMid = isNight ? '#047857' : (isSpring ? '#10b981' : '#34d399');
       const hillFront = isNight ? '#022c22' : '#059669';
 
       const backHillY = viewH - 54;
@@ -1391,6 +1466,27 @@
         <line x1="190" y1="55" x2="183" y2="71" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/>
         <line x1="255" y1="65" x2="248" y2="81" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/>
         <line x1="310" y1="58" x2="303" y2="74" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/>
+      ` : '';
+
+      const springPetals = isSpring ? `
+        <ellipse cx="95" cy="45" rx="3.2" ry="2" fill="#f472b6" class="petal-drift"/>
+        <ellipse cx="175" cy="30" rx="3" ry="1.8" fill="#fbcfe8" class="petal-drift" style="animation-delay:2.2s"/>
+        <ellipse cx="265" cy="40" rx="3.4" ry="2" fill="#f9a8d4" class="petal-drift" style="animation-delay:4.5s"/>
+      ` : '';
+
+      const skyBirds = !isNight && !isRainy ? `
+        <g transform="translate(0, 66)">
+          <g class="bird-glide">
+            <path d="M0 0 Q4 -4 8 0 Q12 -4 16 0" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M22 6 Q25 3 28 6 Q31 3 34 6" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+        </g>
+      ` : '';
+
+      const fireflies = isNight && totalTrees >= 1 ? `
+        <circle cx="95" cy="${grassY - 25}" r="2.4" fill="#fde047" class="firefly-glow"/>
+        <circle cx="210" cy="${grassY - 34}" r="2.2" fill="#bef264" class="firefly-glow" style="animation-delay:1.4s"/>
+        <circle cx="295" cy="${grassY - 22}" r="2.5" fill="#fde047" class="firefly-glow" style="animation-delay:2.3s"/>
       ` : '';
 
       const celestial = isNight
@@ -1418,6 +1514,8 @@
               <circle cx="7" cy="-3" r="8" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/>
             </g>
           </g>
+          ${skyBirds}
+          ${springPetals}
           ${rainDrops}
         `;
 
@@ -1464,12 +1562,22 @@
         `;
       }
 
-      const butterflySvg = totalTrees >= 1 ? `
-        <g transform="translate(135, ${Math.round(viewH * 0.42)})">
-          <g class="butterfly-flutter">
-            <ellipse class="wing-flap" cx="-5" cy="0" rx="6.5" ry="4.2" fill="#fde047"/>
-            <ellipse class="wing-flap" cx="5" cy="0" rx="6.5" ry="4.2" fill="#facc15"/>
-            <line x1="0" y1="-2.5" x2="0" y2="2.5" stroke="#78350f" stroke-width="1.6"/>
+      // Küçük parıldayan gölet detayı
+      const pondSvg = totalTrees >= 5 ? `
+        <ellipse cx="292" cy="${grassY + 1}" rx="28" ry="6.5" fill="${isNight ? '#0369a1' : '#38bdf8'}" opacity="0.72"/>
+        <ellipse cx="292" cy="${grassY + 1}" rx="18" ry="3.2" fill="#bae6fd" opacity="0.5"/>
+      ` : '';
+
+      // Yavaşlatılmış arı (sarı-siyah çizgili gövde + kanatlar)
+      const beeSvg = totalTrees >= 1 ? `
+        <g transform="translate(142, ${Math.round(viewH * 0.45)})">
+          <g class="bee-flutter">
+            <ellipse class="wing-flap" cx="-2" cy="-5" rx="5.5" ry="3.5" fill="#e0f2fe" opacity="0.88"/>
+            <ellipse class="wing-flap" cx="3" cy="-5" rx="5.5" ry="3.5" fill="#ffffff" opacity="0.88"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="4.2" fill="#facc15"/>
+            <line x1="-2.5" y1="-3.8" x2="-2.5" y2="3.8" stroke="#1e293b" stroke-width="1.6"/>
+            <line x1="1.5" y1="-3.8" x2="1.5" y2="3.8" stroke="#1e293b" stroke-width="1.6"/>
+            <circle cx="5.2" cy="-0.8" r="1.1" fill="#0f172a"/>
           </g>
         </g>
       ` : '';
@@ -1512,8 +1620,10 @@
           <ellipse cx="265" cy="${frontHillY + 8}" rx="195" ry="38" fill="${hillMid}" opacity="0.9"/>
           ${frontTreesSvg}
           <ellipse cx="180" cy="${viewH - 2}" rx="235" ry="26" fill="${hillFront}"/>
+          ${pondSvg}
           ${buildForestFriendsSvg(totalTrees, grassY)}
-          ${butterflySvg}
+          ${beeSvg}
+          ${fireflies}
           ${flowersAndGrassSvg}
           ${badgeSvg}
         </svg>
@@ -1525,17 +1635,17 @@
       const expandedEl = document.getElementById('expandedForestScene');
       const totalTrees = getForestCollection().length;
 
-      ['sunny', 'rainy', 'night'].forEach(m => {
+      ['sunny', 'spring', 'rainy', 'night'].forEach(m => {
         const el = document.getElementById('weather-' + m);
         if (el) el.className = 'weather-chip' + (forestWeather === m ? ' active' : '');
       });
       renderKidsBadges();
 
       if (canvasEl) {
-        canvasEl.innerHTML = generateForestSvgString(totalTrees, 210, true);
+        canvasEl.innerHTML = generateForestSvgString(totalTrees, 215, true);
       }
       if (expandedEl) {
-        expandedEl.innerHTML = generateForestSvgString(totalTrees, 240, true);
+        expandedEl.innerHTML = generateForestSvgString(totalTrees, 245, true);
       }
     }
 
@@ -1592,9 +1702,10 @@
     const TREE_SPECIES = [
       { emoji: '🪴', name: 'Saksı Fidanı', reqTrees: 0 },
       { emoji: '🐿️', name: 'Sincap & Çam', reqTrees: 2 },
+      { emoji: '🦔', name: 'Kirpi & Koru', reqTrees: 3 },
       { emoji: '🐇', name: 'Tavşan & Kiraz', reqTrees: 4 },
       { emoji: '🦉', name: 'Baykuş & Meşe', reqTrees: 6 },
-      { emoji: '👑', name: 'Kadim Korucu', reqTrees: 15 }
+      { emoji: '🦌', name: 'Geyik & Kadim', reqTrees: 10 }
     ];
 
     function getForestReward(minutes) {
@@ -1612,10 +1723,8 @@
       banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
     }
 
-    const BASE_GAME_MINUTES = 30;
-    const IDLE_HOUR_MS = 60 * 60 * 1000;
-    const IDLE_BONUS_PER_HOUR = 5;
-    const LAST_HIDDEN_AT_KEY = 'ekranbagi_last_hidden_at';
+    // Zihin Oyunları Günlük 30 Dk Sabit Kota (1 saatte +5 dk bonus kaldırıldı)
+    const DAILY_MAX_GAME_MINUTES = 30;
     let gameActiveInterval = null;
     let gameAudienceMode = localStorage.getItem('ekranbagi_audience_mode') || 'normal';
 
@@ -1674,8 +1783,8 @@
 
       if (descEl) {
         descEl.innerHTML = isKidsMode()
-          ? '👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turları. (Çocuk rekorları ayrı tutulur)'
-          : 'Ekran kapalı kaldığın her <b>1 saat</b> için <b>+5 dk oyun süresi</b> kazanırsın. (Yetişkin rekorları ayrı tutulur)';
+          ? '👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turları. Günlük toplam oyun süresi <b>30 dk</b> ile sınırlıdır.'
+          : 'Günlük <b>30 dakika</b> oyun hakkın bulunur; süre bittiğinde oyunlar yarın sıfırlanana kadar oynanamaz.';
       }
 
       updateGameBestPills();
@@ -1715,55 +1824,19 @@
       alert(`✅ "${modeLabel}" modunun oyun seviyeleri ve rekorları sıfırlandı.`);
     }
 
-    function getIdleBonusMinutesToday() {
-      const todayStr = getLocalDateStr(0);
-      return parseInt(localStorage.getItem('ekranbagi_idle_bonus_mins_' + todayStr) || '0');
-    }
-
-    function addIdleBonusMinutesToday(minsToAdd) {
-      if (minsToAdd <= 0) return;
-      const todayStr = getLocalDateStr(0);
-      const key = 'ekranbagi_idle_bonus_mins_' + todayStr;
-      const nextVal = getIdleBonusMinutesToday() + minsToAdd;
-      localStorage.setItem(key, String(nextVal));
-    }
-
-    function markScreenHidden() {
-      localStorage.setItem(LAST_HIDDEN_AT_KEY, String(Date.now()));
-    }
-
-    function claimIdleBonusOnReturn() {
-      const rawHidden = localStorage.getItem(LAST_HIDDEN_AT_KEY);
-      if (!rawHidden) return 0;
-      const hiddenAt = parseInt(rawHidden, 10);
-      localStorage.removeItem(LAST_HIDDEN_AT_KEY);
-      if (!hiddenAt || Number.isNaN(hiddenAt)) return 0;
-
-      const elapsedMs = Date.now() - hiddenAt;
-      if (elapsedMs < IDLE_HOUR_MS) return 0;
-
-      const completedHours = Math.floor(elapsedMs / IDLE_HOUR_MS);
-      const earnedBonusMins = completedHours * IDLE_BONUS_PER_HOUR;
-      if (earnedBonusMins > 0) {
-        addIdleBonusMinutesToday(earnedBonusMins);
-        updateGameQuotaBadge();
-      }
-      return earnedBonusMins;
-    }
-
     function getMaxGameMinutesToday() {
-      return BASE_GAME_MINUTES + getIdleBonusMinutesToday();
+      return DAILY_MAX_GAME_MINUTES;
     }
 
     function getGameUsageToday() {
       const todayStr = getLocalDateStr(0);
-      return parseInt(localStorage.getItem('ekranbagi_game_time_' + todayStr) || '0');
+      return parseInt(localStorage.getItem('ekranbagi_game_time_' + todayStr) || '0', 10);
     }
 
     function addGameUsageSeconds(secs) {
       const todayStr = getLocalDateStr(0);
       const secsKey = 'ekranbagi_game_time_' + todayStr + '_secs';
-      const currentSecs = parseInt(localStorage.getItem(secsKey) || '0') + secs;
+      const currentSecs = parseInt(localStorage.getItem(secsKey) || '0', 10) + secs;
       localStorage.setItem(secsKey, String(currentSecs));
       localStorage.setItem('ekranbagi_game_time_' + todayStr, String(Math.floor(currentSecs / 60)));
       updateGameQuotaBadge();
@@ -1785,18 +1858,35 @@
 
     function updateGameQuotaBadge() {
       const maxMins = getMaxGameMinutesToday();
-      const idleBonusMins = getIdleBonusMinutesToday();
-      const remainingMins = Math.max(0, maxMins - getGameUsageToday());
+      const usedMins = getGameUsageToday();
+      const remainingMins = Math.max(0, maxMins - usedMins);
+      const isExhausted = remainingMins <= 0;
 
       const badge = document.getElementById('gameQuotaBadge');
       if (badge) {
-        badge.textContent = remainingMins > 0 ? `⏳ Kalan: ${remainingMins}/${maxMins} dk` : `💤 1 Saat Kapalı Kal (+5dk)`;
+        if (!isExhausted) {
+          badge.classList.remove('exhausted');
+          badge.textContent = `⏳ Kalan: ${remainingMins}/${maxMins} dk`;
+        } else {
+          badge.classList.add('exhausted');
+          badge.textContent = `🔒 Günlük 30 Dk Doldu`;
+        }
       }
 
-      const bonusNote = document.getElementById('gameBonusNote');
-      if (bonusNote) {
-        bonusNote.textContent = `💤 Kapalı Kalma Bonusu: +${idleBonusMins} dk (Her 1 saat kapalı kalma = +5 dk)`;
+      const statusNote = document.getElementById('gameQuotaStatusNote');
+      if (statusNote) {
+        statusNote.textContent = !isExhausted
+          ? `⏳ Kalan Hak: ${remainingMins} dk`
+          : `🔒 Bugünkü 30 dk hakkın bitti`;
       }
+
+      ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          if (isExhausted) btn.classList.add('locked-quota');
+          else btn.classList.remove('locked-quota');
+        }
+      });
     }
 
     function updateGameBestPills() {
@@ -1837,7 +1927,7 @@
     }
 
     function checkGameQuota() {
-      return getGameUsageToday() < getMaxGameMinutesToday();
+      return getGameUsageToday() < DAILY_MAX_GAME_MINUTES;
     }
 
     function startGameTimer() {
@@ -1847,7 +1937,7 @@
         if (!checkGameQuota()) {
           clearInterval(gameActiveInterval);
           closeGameModal();
-          alert(`Bugünkü oyun süren doldu! Ekranı 1 saat kapalı tutarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin. 💤`);
+          alert('🔒 Bugünkü 30 dakikalık zihin oyunu süren doldu! Yarın yeni hakların açılacak.');
         }
       }, 5000);
     }
@@ -1864,15 +1954,17 @@
     function openFocusBonusInfo() {
       const streak = getModeInt('ekranbagi_game_streak', 0);
       const bestStreak = getModeInt('ekranbagi_game_best_streak', 0);
+      const usedMins = getGameUsageToday();
+      const remainingMins = Math.max(0, DAILY_MAX_GAME_MINUTES - usedMins);
       const modeLabel = isKidsMode() ? 'Aile / Çocuk Dostu' : 'Yetişkin / Standart';
-      document.getElementById('gameModalTitle').textContent = '🌟 Kademeli Isınma & Odak Bonusu';
+      document.getElementById('gameModalTitle').textContent = '🌟 Zihin Oyunları & Günlük Limit';
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.82rem; color: #e2e8f0; line-height: 1.5; margin-bottom: 10px;">
-          Oyunlarda arka arkaya doğru yaptıkça <b>Odak Bonusu</b> devreye girer. Yetişkin ve Çocuk/Aile modlarının rekorları ayrı kaydedilir:
+          Zihin oyunları için günlük toplam <b>30 dakika</b> oyun hakkın bulunur. Süre bittiğinde oyunlar yarın sıfırlanana kadar kilitlenir:
         </p>
         <div class="game-score-box" style="text-align:left;">
-          • <b>Renk Refleksi:</b> Her 3 doğruda seviye atlar, her 5 seri doğruda <b>Odak Bonusu (+2s)</b> verir.<br/>
-          • <b>Sayı Sıralama:</b> Ardışık hızlı dokunuşlarda <b>Odak Bonusu</b> sayacı tetiklenir.<br/>
+          • <b>Günlük Oyun Hakkı:</b> 30 dakika (Kullanılan: ${usedMins} dk • Kalan: ${remainingMins} dk)<br/>
+          • <b>Renk Refleksi:</b> Her 3 doğruda seviye atlar, her 5 seri doğruda oyun içi <b>+2 sn</b> verir.<br/>
           • <b>Unvan Yolu:</b> Çırak → Kalfa → Usta → Zihin Kurdu.<br/>
           • <b>Ayrı Rekorlar:</b> Yetişkin ve Çocuk/Aile modları birbirinin seviyesini etkilemez.
         </div>
@@ -1921,7 +2013,7 @@
 
     function openWordHuntGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
         return;
       }
       if (wordHuntTimerInterval) clearInterval(wordHuntTimerInterval);
@@ -2085,7 +2177,7 @@
 
     function openMotifMatchGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
         return;
       }
       motifLevel = getModeInt('ekranbagi_motif_best', 1);
@@ -2197,7 +2289,7 @@
 
     function openSchulteGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
         return;
       }
       schulteGridSize = 3;
@@ -2304,7 +2396,7 @@
 
     function openMemoryGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
         return;
       }
       memLevel = getModeInt('ekranbagi_mem_best', 1);
@@ -2431,7 +2523,7 @@
 
     function openStroopGame() {
       if (!checkGameQuota()) {
-        alert(`Bugünkü oyun kotan doldu! 1 saat kapalı kalarak +${IDLE_BONUS_PER_HOUR} dk oyun süresi kazanabilirsin.`);
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
         return;
       }
       startGameTimer();
@@ -3579,7 +3671,6 @@
 
     window.addEventListener('load', () => {
       setupServiceWorker();
-      claimIdleBonusOnReturn();
       setGameAudienceMode(gameAudienceMode);
       updateSyncStatusUI();
       updateSoundButton();
@@ -3600,13 +3691,12 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        markScreenHidden();
         updateActiveTime();
       } else if (document.visibilityState === 'visible') {
-        claimIdleBonusOnReturn();
         sessionStartTime = Date.now();
         updateSyncStatusUI();
         updateEveningBanner();
+        updateGameQuotaBadge();
         checkForestStatusOnVisible();
         renderForestUI();
         recordCheck(false);
