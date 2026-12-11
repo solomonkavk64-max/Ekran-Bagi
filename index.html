@@ -684,6 +684,242 @@
     .motif-card-btn.revealed { background: rgba(15, 23, 42, 0.85); border-color: #7dd3fc; }
     .motif-card-btn.matched { background: rgba(16, 185, 129, 0.26); border-color: #6ee7b7; }
     .motif-card-btn.wrong { background: rgba(239, 68, 68, 0.35); border-color: #fca5a5; }
+  
+    .role-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .role-badge-pill.child {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #bae6fd;
+    }
+
+    .role-switch-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .role-choice-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .role-choice-btn.active {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+    .role-choice-btn.active.child-sel {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .family-forest-strip {
+      background: rgba(6, 78, 59, 0.55);
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+    .family-forest-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #ecfdf5;
+      margin-bottom: 5px;
+    }
+    .family-progress-track {
+      height: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .family-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #fde047);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .family-members-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 0.68rem;
+      color: #a7f3d0;
+    }
+    .family-member-chip {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .withered-alert-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.76rem;
+      color: #fef3c7;
+      line-height: 1.4;
+    }
+    .withered-rescue-btn {
+      margin-top: 7px;
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .story-card {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.42), rgba(6, 78, 59, 0.48));
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .story-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+    .story-text {
+      font-size: 0.77rem;
+      color: #f1f5f9;
+      line-height: 1.45;
+    }
+
+    .friend-nametag-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .friend-name-chip {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .friend-name-chip:hover {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    .parent-control-card {
+      background: rgba(30, 41, 59, 0.68);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .parent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .parent-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+    .parent-btn-sm {
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .reward-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+    .reward-claim-btn {
+      background: #10b981;
+      border: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.7rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .reward-claim-btn:disabled {
+      background: rgba(148, 163, 184, 0.25);
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .game-lock-overlay-note {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.75rem;
+      margin-bottom: 10px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .evening-sleep-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(165, 180, 252, 0.45);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
   </style>
 </head>
 <body>
@@ -691,9 +927,10 @@
     <div class="top-bar">
       <div class="brand">🌿 Ekran Bağı</div>
       <div class="top-right-actions">
-        <button class="nick-pill" onclick="openNicknameModal()" title="Profili değiştir veya PIN belirle">
+        <button class="nick-pill" onclick="openNicknameModal()" title="Profili değiştir, Yetişkin/Çocuk seç veya PIN belirle">
           <span>👤</span>
           <span id="displayNickname">Yükleniyor...</span>
+          <span class="role-badge-pill" id="displayRoleBadge">🧑 Yetişkin</span>
         </button>
         <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Ses efektini aç/kapat">🔊</button>
         <div class="sync-badge">
@@ -752,6 +989,24 @@
         </div>
       </div>
 
+      <div class="family-forest-strip" id="familyForestStrip">
+        <div class="family-forest-top">
+          <span>👨‍👩‍👧‍👦 Haftalık Ortak Aile Korusu</span>
+          <span id="familyForestCountLabel">0 / 25 Ağaç</span>
+        </div>
+        <div class="family-progress-track">
+          <div class="family-progress-fill" id="familyForestProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="family-members-tags" id="familyMembersTags">
+          <span class="family-member-chip">Aile profilleri yükleniyor...</span>
+        </div>
+      </div>
+
+      <div class="withered-alert-box" id="witheredSproutBox">
+        <div>🥀 <b>Susuz Kalmış Filiz Var!</b> Yarım kalan odak seansındaki fidanın seni bekliyor. Bugünkü Gerçek Dünya Mola Görevi'ni tamamlayarak onu kurtarabilirsin!</div>
+        <button type="button" class="withered-rescue-btn" onclick="rescueWitheredSprout()">💧 Mola Göreviyle Filizi Kurtar (+1 🪴)</button>
+      </div>
+
       <div class="scene-controls-bar">
         <div class="weather-group">
           <button class="weather-chip active" id="weather-sunny" onclick="setForestWeather('sunny')">☀️ Güneşli</button>
@@ -763,6 +1018,7 @@
       </div>
 
       <div class="kids-badges-row" id="kidsBadgesBar"></div>
+      <div class="friend-nametag-bar" id="friendNameTagBar"></div>
 
       <div class="live-scene-box" id="liveForestScene" onclick="triggerSceneJump(false)" title="Orman dostlarını zıplatmak için dokun!">
         <div id="liveForestCanvas" style="width:100%;height:100%;"></div>
@@ -793,6 +1049,13 @@
       </div>
 
       <div id="forestMsg" class="fo-status-msg"></div>
+      <div class="story-card" id="weeklyForestStoryCard" style="margin-top: 10px; margin-bottom: 0;">
+        <div class="story-header">
+          <span id="weeklyStoryTitle">📖 Haftanın Orman Macerası • Bölüm 1</span>
+          <span id="weeklyStoryStageTag" style="font-size:0.68rem;color:#a7f3d0;">Filizlenme</span>
+        </div>
+        <div class="story-text" id="weeklyStoryText">Orman dostları yeni haftada dikilecek ilk fidanları heyecanla bekliyor!</div>
+      </div>
     </div>
 
     <div class="quest-card">
@@ -805,7 +1068,26 @@
       <div class="quest-feedback" id="questFeedback"></div>
     </div>
 
-    <div class="games-card">
+    <div class="evening-sleep-card" id="eveningSleepCard">
+      <div style="font-size:1.5rem;margin-bottom:4px;">🌙✨</div>
+      <div style="font-size:0.9rem;font-weight:800;color:#e0e7ff;margin-bottom:4px;">Akşam Sakinleşme Zamanı</div>
+      <div style="font-size:0.77rem;color:#cbd5e1;line-height:1.45;">
+        Saat 21:00'den sonra gözlerini ve zihnini dinlendirmek için oyunlar uyku moduna geçer. Gece ormanındaki ateşböceklerini izleyip uykuya hazırlanabilirsin!
+      </div>
+    </div>
+
+    <div class="parent-control-card" id="parentControlCard">
+      <div class="parent-header">
+        <div class="parent-title" id="parentCardTitle">🎁 Aile Ödül Vitrini & Kurallar</div>
+        <button type="button" class="parent-btn-sm" onclick="openParentSettingsModal()">🔐 Ebeveyn Ayarları</button>
+      </div>
+      <div style="font-size:0.74rem;color:#cbd5e1;margin-bottom:8px;line-height:1.4;" id="parentRuleSummaryText">
+        Çocuk profilleri için gerçek dünya ödülleri ve oyun kuralları ebeveyn tarafından yönetilir.
+      </div>
+      <div id="familyRewardsListContainer"></div>
+    </div>
+
+    <div class="games-card" id="gamesMainCard">
       <div class="games-header">
         <div class="games-title">🧠 Zihin Oyunları</div>
         <span class="quota-badge" id="gameQuotaBadge">⏳ Kalan: 30/30 dk</span>
@@ -819,6 +1101,10 @@
         <button type="button" class="aud-btn active" id="audNormalBtn" onclick="setGameAudienceMode('normal')">🧑 Yetişkin / Standart</button>
         <button type="button" class="aud-btn" id="audKidsBtn" onclick="setGameAudienceMode('kids')">👨‍👩‍👧 Aile / Çocuk Dostu</button>
         <button type="button" class="reset-mode-btn" onclick="resetCurrentModeGameStats()" title="Aktif modun rekor ve seviyelerini sıfırla">🔄 Sıfırla</button>
+      </div>
+
+      <div class="game-lock-overlay-note" id="questFirstLockNote">
+        🎯 <b>Önce Mola, Sonra Oyun:</b> Ebeveyn kuralı aktif! Bugünkü zihin oyunlarını açmak için önce yukarıdaki <b>Gerçek Dünya Mola Görevi</b>'ni tamamlamalısın.
       </div>
 
       <div class="games-stats-strip">
@@ -937,29 +1223,47 @@
     </div>
   </div>
 
-  <!-- Profil (Takma Ad + 4 Haneli PIN) Modal -->
+  <!-- Profil (Takma Ad + Rol + 4 Haneli PIN) Modal -->
   <div class="modal-overlay" id="nicknameModal" onclick="if(event.target === this) closeNicknameModal()">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">👤 Profil & PIN Girişi</div>
+        <div class="modal-title">👤 Profil, Rol & PIN Girişi</div>
         <button class="close-btn" onclick="closeNicknameModal()">×</button>
       </div>
-      <p style="font-size: 0.8rem; color: #d1fae5; margin-bottom: 12px; line-height: 1.45;">
-        Aynı telefondan farklı kişiler girdiğinde verilerin karışmaması ve başka cihazdan da aynı hesaba erişebilmek için <b>Takma Ad</b> ve <b>4 Haneli PIN</b> girin.
+      <p style="font-size: 0.8rem; color: #d1fae5; margin-bottom: 10px; line-height: 1.45;">
+        Yetişkin ve çocuk verilerinin tamamen ayrışması için profil türünü seçip <b>Takma Ad</b> ve <b>4 Haneli PIN</b> girin.
       </p>
+
+      <label class="field-label">Profil Türü (Yetişkin / Çocuk Ayrımı)</label>
+      <div class="role-switch-row">
+        <button type="button" class="role-choice-btn active" id="roleChoiceAdult" onclick="selectModalProfileRole('adult')">🧑 Yetişkin / Ebeveyn</button>
+        <button type="button" class="role-choice-btn" id="roleChoiceChild" onclick="selectModalProfileRole('child')">🧒 Çocuk Profili</button>
+      </div>
+
       <label class="field-label" for="inNickname">Takma Ad (En fazla 18 karakter)</label>
-      <input type="text" id="inNickname" class="nick-input" maxlength="18" placeholder="Örn: Ali veya Hasan" />
+      <input type="text" id="inNickname" class="nick-input" maxlength="18" placeholder="Örn: Faruk veya Zeynep" />
 
       <label class="field-label" for="inProfilePin">4 Haneli Kişisel PIN (Rakam)</label>
       <input type="text" id="inProfilePin" class="nick-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Örn: 1234" />
 
       <div class="profile-id-hint" id="profilePreviewBox">
-        💡 Farklı bir isim + PIN girdiğinizde o profilin ağaçları ve raporları otomatik yüklenir.
+        💡 <b>Çocuk Profili</b> seçildiğinde arayüz çocuk dostu moda geçer, ebeveyn kuralları aktif olur ve ortak aile korusuna ağaç eklenir.
       </div>
 
       <div class="modal-actions">
         <button class="btn-save" id="btnSaveProfile" onclick="saveNicknameAndPin()">Profile Geç / Kaydet</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Ebeveyn Ayarları & Ödül Yönetimi Modalı -->
+  <div class="modal-overlay" id="parentSettingsModal" onclick="if(event.target === this) closeParentSettingsModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🔐 Ebeveyn Ayarları & Ödüller</div>
+        <button class="close-btn" onclick="closeParentSettingsModal()">×</button>
+      </div>
+      <div id="parentSettingsBody"></div>
     </div>
   </div>
 
@@ -977,6 +1281,11 @@
         <button class="report-tab active" id="rankDaily" onclick="switchRankTab('daily')">Bugün</button>
         <button class="report-tab" id="rankWeekly" onclick="switchRankTab('weekly')">Haftalık</button>
         <button class="report-tab" id="rankMonthly" onclick="switchRankTab('monthly')">Aylık</button>
+      </div>
+      <div class="rank-tabs" style="margin-top:-6px;">
+        <button class="report-tab active" id="rankFilterAll" onclick="switchRankRoleFilter('all')">👨‍👩‍👧‍👦 Tümü</button>
+        <button class="report-tab" id="rankFilterAdult" onclick="switchRankRoleFilter('adult')">🧑 Yetişkinler</button>
+        <button class="report-tab" id="rankFilterChild" onclick="switchRankRoleFilter('child')">🧒 Çocuklar</button>
       </div>
       <div id="leaderboardContent">
         <div style="text-align: center; color: #cbd5e1; padding: 20px;">Yükleniyor...</div>
@@ -1106,7 +1415,9 @@
       }
     }
 
-    // --- KULLANICI PROFİLİ (TAKMA AD + 4 HANELİ PIN) YÖNETİMİ ---
+    // --- KULLANICI PROFİLİ (TAKMA AD + YETİŞKİN/ÇOCUK ROLÜ + 4 HANELİ PIN) YÖNETİMİ ---
+    let modalSelectedRole = 'adult';
+
     function normalizeNicknameSlug(nick) {
       return (nick || '')
         .trim()
@@ -1120,13 +1431,20 @@
         .replace(/[^a-z0-9]/g, '');
     }
 
-    function buildProfileId(nick, pin) {
+    function buildProfileId(nick, pin, role = 'adult') {
       const slug = normalizeNicknameSlug(nick);
       const cleanPin = String(pin || '').replace(/\D/g, '').slice(0, 4);
+      const rolePrefix = role === 'child' ? 'kid' : 'adult';
       if (slug && cleanPin.length === 4) {
-        return `user_${slug}_${cleanPin}`;
+        return `user_${rolePrefix}_${slug}_${cleanPin}`;
       }
       return null;
+    }
+
+    function inferRoleFromDeviceId(id) {
+      if (!id) return 'adult';
+      if (id.startsWith('user_kid_')) return 'child';
+      return 'adult';
     }
 
     let deviceId = localStorage.getItem('ekranbagi_device_id');
@@ -1135,10 +1453,41 @@
       localStorage.setItem('ekranbagi_device_id', deviceId);
     }
 
+    function getProfileRole() {
+      const saved = localStorage.getItem('ekranbagi_profile_role');
+      if (saved === 'child' || saved === 'adult') return saved;
+      return inferRoleFromDeviceId(deviceId);
+    }
+
+    function isChildProfile() {
+      return getProfileRole() === 'child';
+    }
+
+    function pKey(baseKey) {
+      return `${baseKey}__${deviceId}`;
+    }
+
+    function getScopedItem(baseKey, legacyFallback = true) {
+      const val = localStorage.getItem(pKey(baseKey));
+      if (val !== null) return val;
+      if (legacyFallback) return localStorage.getItem(baseKey);
+      return null;
+    }
+
+    function setScopedItem(baseKey, val) {
+      localStorage.setItem(pKey(baseKey), String(val));
+    }
+
+    function removeScopedItem(baseKey) {
+      localStorage.removeItem(pKey(baseKey));
+      localStorage.removeItem(baseKey);
+    }
+
     function hasRegisteredProfile() {
       const pin = localStorage.getItem('ekranbagi_profile_pin') || '';
       const nick = localStorage.getItem('ekranbagi_nickname') || '';
-      return Boolean(buildProfileId(nick, pin));
+      const role = getProfileRole();
+      return Boolean(buildProfileId(nick, pin, role));
     }
 
     function getProfilePin() {
@@ -1154,17 +1503,51 @@
       return nick;
     }
 
+    function registerKnownLocalProfile(id, nick, role) {
+      if (!id || id.startsWith('dev_')) return;
+      try {
+        const list = JSON.parse(localStorage.getItem('ekranbagi_known_profiles') || '[]');
+        const idx = list.findIndex(x => x.id === id);
+        const entry = { id, nickname: nick, role: role || inferRoleFromDeviceId(id), updatedAt: Date.now() };
+        if (idx >= 0) list[idx] = entry;
+        else list.push(entry);
+        localStorage.setItem('ekranbagi_known_profiles', JSON.stringify(list));
+      } catch(e) {}
+    }
+
     function updateNicknameDisplay() {
       const nick = getNickname();
       const pin = getProfilePin();
+      const role = getProfileRole();
       const labelEl = document.getElementById('displayNickname');
       if (labelEl) {
         labelEl.textContent = pin ? `${nick} #${pin}` : nick;
+      }
+      const roleEl = document.getElementById('displayRoleBadge');
+      if (roleEl) {
+        if (role === 'child') {
+          roleEl.className = 'role-badge-pill child';
+          roleEl.textContent = '🧒 Çocuk';
+        } else {
+          roleEl.className = 'role-badge-pill';
+          roleEl.textContent = '🧑 Yetişkin';
+        }
       }
       const warnBanner = document.getElementById('guestWarnBanner');
       if (warnBanner) {
         warnBanner.style.display = hasRegisteredProfile() ? 'none' : 'flex';
       }
+      if (hasRegisteredProfile()) {
+        registerKnownLocalProfile(deviceId, nick, role);
+      }
+    }
+
+    function selectModalProfileRole(role) {
+      modalSelectedRole = role === 'child' ? 'child' : 'adult';
+      const adultBtn = document.getElementById('roleChoiceAdult');
+      const childBtn = document.getElementById('roleChoiceChild');
+      if (adultBtn) adultBtn.className = 'role-choice-btn' + (modalSelectedRole === 'adult' ? ' active' : '');
+      if (childBtn) childBtn.className = 'role-choice-btn' + (modalSelectedRole === 'child' ? ' active child-sel' : '');
     }
 
     function clearLocalProfileScopedData() {
@@ -1194,6 +1577,7 @@
       const currentNick = localStorage.getItem('ekranbagi_nickname') || '';
       document.getElementById('inNickname').value = currentNick.startsWith('Misafir_') ? '' : currentNick;
       document.getElementById('inProfilePin').value = getProfilePin();
+      selectModalProfileRole(getProfileRole());
       document.getElementById('nicknameModal').classList.add('open');
     }
 
@@ -1215,7 +1599,8 @@
       }
 
       const cleanNick = rawNick.slice(0, 18);
-      const newProfileId = buildProfileId(cleanNick, rawPin);
+      const selectedRole = modalSelectedRole;
+      const newProfileId = buildProfileId(cleanNick, rawPin, selectedRole);
       if (!newProfileId) {
         alert('Takma ad en az bir harf veya rakam içermelidir.');
         return;
@@ -1234,17 +1619,20 @@
 
         localStorage.setItem('ekranbagi_nickname', cleanNick);
         localStorage.setItem('ekranbagi_profile_pin', rawPin);
+        localStorage.setItem('ekranbagi_profile_role', selectedRole);
         localStorage.setItem('ekranbagi_device_id', newProfileId);
         deviceId = newProfileId;
+        registerKnownLocalProfile(newProfileId, cleanNick, selectedRole);
+
+        // Eğer Yetişkin profiline geçildiyse varsayılan ebeveyn PIN'i yoksa bu PIN'i ata
+        if (selectedRole === 'adult' && !localStorage.getItem('ekranbagi_parent_pin')) {
+          localStorage.setItem('ekranbagi_parent_pin', rawPin);
+        }
 
         if (isSwitchingToDifferentAccount) {
-          // Eğer mevcut oturum henüz PIN tanımlanmamış geçici bir misafir hesabıysa
-          // ve kullanıcının bugünkü verileri varsa, yeni oluşturduğu hesaba taşınır;
-          // zaten kayıtlı başka bir hesaptan geçiş yapılıyorsa önceki kişinin yerel verileri temizlenir.
           if (!wasUnregisteredGuest) {
             clearLocalProfileScopedData();
           } else {
-            // Misafir kuyruğundaki bekleyen öğeleri yeni profil kimliğine güncelle
             const q = getSyncQueue().map(item => ({
               ...item,
               device_id: newProfileId,
@@ -1254,14 +1642,14 @@
           }
         }
 
+        // Rol seçimine göre oyun modunu otomatik hizala
+        setGameAudienceMode(selectedRole === 'child' ? 'kids' : 'normal', true);
+
         updateNicknameDisplay();
         closeNicknameModal();
 
-        // Yeni seçilen profilin Supabase'deki geçmiş verilerini ve ağaçlarını çek
         await fetchHistoryStats();
 
-        // Eğer Supabase'de bu profilin haftalık ağaçları varsa yerel koleksiyonu da senkronize et
-        const weekKey = getCurrentWeekKey();
         const currentCol = getForestCollection();
         const remoteWeeklyTrees = getWeeklyTotalTreesCount();
         if (remoteWeeklyTrees > currentCol.length) {
@@ -1277,9 +1665,12 @@
         renderUI(todayData, todayData.last_opened);
         renderCalendar();
         renderForestUI();
+        renderParentAndRewardsCard();
+        applyParentalRulesToGames();
 
         await syncToSupabase(todayData);
         await refreshWeeklyChampion();
+        await refreshFamilySharedForest();
         playChime([523.25, 659.25, 783.99]);
       } finally {
         if (saveBtn) {
@@ -1380,26 +1771,50 @@
 
     let currentQuestIndex = 0;
 
-    const GENERAL_REASON_OPTIONS = [
+    const ADULT_REASON_OPTIONS = [
       { key: 'Can Sıkıntısı', label: '🥱 Can Sıkıntısı' },
       { key: 'Alışkanlık', label: '🔄 Alışkanlık' },
       { key: 'İş / Bilgi', label: '💼 İş / Bilgi' },
       { key: 'Sosyal / Mesaj', label: '💬 Sosyal / Mesaj' }
     ];
 
-    const REAL_WORLD_QUESTS = [
-      'Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳',
-      'Bir bardak su iç ve omuzlarını esnet 💧',
-      'Kısa bir yürüyüş veya 10 kere zıplama molası yap 🐇',
-      'Odanda mavi renkli 3 eşya bul veya ailendeki biriyle 2 dakika sohbet et 🤗',
-      'Çalışma veya oturma alanını 1 dakika toparla 🧩'
+    const CHILD_REASON_OPTIONS = [
+      { key: 'Can Sıkıntısı', label: '🥱 Canım Sıkıldı' },
+      { key: 'Oyun / Video', label: '🎮 Oyun / Video' },
+      { key: 'Ödev / Merak', label: '📚 Ödev / Merak' },
+      { key: 'Aile / Mesaj', label: '👨‍👩‍👧 Aile / Mesaj' }
     ];
+
+    const ADULT_REAL_WORLD_QUESTS = [
+      'Pencereden dışarı bakıp 20 saniye uzağa odaklan ve derin nefes al 🌳',
+      'Bir bardak su iç ve omuzlarını 1 dakika esnet 💧',
+      'Telefonu masaya bırakıp 5 dakika yürüyüş yap 🚶‍♂️',
+      'Ailendeki biriyle ekransız 5 dakika sohbet et 🤗',
+      'Çalışma masanı veya çevreni 2 dakika toparla 🧩'
+    ];
+
+    const CHILD_REAL_WORLD_QUESTS = [
+      'Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳',
+      'Bir bardak su iç ve 10 kere tavşan gibi zıpla 🐇',
+      '10 sayfa kitap oku veya sevdiğin bir oyuncağı düzenle 📚',
+      'Odanda mavi renkli 3 eşya bul ve annene/babana göster 🔵',
+      'Oyuncaklarını topla ve 1 dakika esneme hareketi yap 🧩'
+    ];
+
+    function getActiveReasonOptions() {
+      return isChildProfile() ? CHILD_REASON_OPTIONS : ADULT_REASON_OPTIONS;
+    }
+
+    function getActiveRealWorldQuests() {
+      return isChildProfile() ? CHILD_REAL_WORLD_QUESTS : ADULT_REAL_WORLD_QUESTS;
+    }
 
     function renderReasonGrid(dataObj) {
       const grid = document.getElementById('reasonGrid');
       if (!grid) return;
 
-      grid.innerHTML = GENERAL_REASON_OPTIONS.map(opt => {
+      const options = getActiveReasonOptions();
+      grid.innerHTML = options.map(opt => {
         const count = (dataObj && dataObj.reasons && dataObj.reasons[opt.key]) ? dataObj.reasons[opt.key] : 0;
         return `
           <button class="reason-btn" onclick="logReason('${opt.key}', this)">
@@ -1410,26 +1825,46 @@
       }).join('');
     }
 
+    function isTodayQuestCompleted() {
+      const todayStr = getLocalDateStr(0);
+      return getScopedItem('ekranbagi_quest_done_' + todayStr, true) === '1';
+    }
+
     function nextRealWorldQuest() {
-      currentQuestIndex = (currentQuestIndex + 1) % REAL_WORLD_QUESTS.length;
-      document.getElementById('questText').textContent = REAL_WORLD_QUESTS[currentQuestIndex];
+      const list = getActiveRealWorldQuests();
+      currentQuestIndex = (currentQuestIndex + 1) % list.length;
+      document.getElementById('questText').textContent = list[currentQuestIndex];
       document.getElementById('questFeedback').textContent = '';
     }
 
     async function completeRealWorldQuest() {
       const todayStr = getLocalDateStr(0);
       const questKey = 'ekranbagi_quest_done_' + todayStr;
-      if (localStorage.getItem(questKey) === '1') {
+      if (getScopedItem(questKey, true) === '1') {
         document.getElementById('questFeedback').textContent = '🌼 Bugünkü mola görevi ödülünü zaten aldın. Yarın yeni görev var!';
         return;
       }
 
-      localStorage.setItem(questKey, '1');
-      const doneCount = parseInt(localStorage.getItem('ekranbagi_quest_total_done') || '0', 10) + 1;
-      localStorage.setItem('ekranbagi_quest_total_done', String(doneCount));
+      setScopedItem(questKey, '1');
+      const doneCount = parseInt(getScopedItem('ekranbagi_quest_total_done', true) || '0', 10) + 1;
+      setScopedItem('ekranbagi_quest_total_done', String(doneCount));
+
+      // Ardışık gün mola görevi serisi (Rozet vitrini için)
+      const yesterdayStr = getLocalDateStr(-1);
+      const hadYesterday = getScopedItem('ekranbagi_quest_done_' + yesterdayStr, true) === '1';
+      const curQuestStreak = hadYesterday
+        ? parseInt(getScopedItem('ekranbagi_quest_streak', false) || '1', 10) + 1
+        : 1;
+      setScopedItem('ekranbagi_quest_streak', String(curQuestStreak));
+
+      // Eğer susuz kalmış fidan varsa onu da otomatik kurtar
+      const hadWithered = getScopedItem('ekranbagi_withered_sprout', false) === '1';
+      if (hadWithered) {
+        removeScopedItem('ekranbagi_withered_sprout');
+      }
 
       const list = getForestCollection();
-      list.push({ mins: 10, emoji: '🪴', date: new Date().toISOString(), day: todayStr });
+      list.push({ mins: 10, emoji: hadWithered ? '🌱' : '🪴', date: new Date().toISOString(), day: todayStr });
       saveForestCollection(list);
       playChime([523.25, 659.25, 783.99]);
       triggerSceneJump();
@@ -1438,10 +1873,396 @@
       todayData.tree_count = Math.max((todayData.tree_count || 0) + 1, getTodayForestCollectionCount());
       localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
       renderUI(todayData, null);
+      renderWitheredSproutCard();
+      applyParentalRulesToGames();
       await syncToSupabase(todayData);
       await refreshWeeklyChampion();
+      await refreshFamilySharedForest();
 
-      document.getElementById('questFeedback').textContent = '🎉 Harika iş! +1 🪴 ağaç ve orman dostu neşesi kazandın!';
+      document.getElementById('questFeedback').textContent = hadWithered
+        ? '💧 Susuz kalmış filizin canlandı ve +1 🌱 ormanına eklendi!'
+        : '🎉 Harika iş! +1 🪴 ağaç kazandın ve bugünkü oyun kilidin açıldı!';
+    }
+
+    async function rescueWitheredSprout() {
+      await completeRealWorldQuest();
+    }
+
+    function renderWitheredSproutCard() {
+      const box = document.getElementById('witheredSproutBox');
+      if (!box) return;
+      const hasWithered = getScopedItem('ekranbagi_withered_sprout', false) === '1';
+      box.style.display = hasWithered ? 'block' : 'none';
+    }
+
+    // --- ORMAN DOSTLARINA İSİM VERME & HAFTALIK HİKAYE ---
+    const FOREST_FRIENDS_META = [
+      { key: 'squirrel', emoji: '🐿️', defaultName: 'Fındık', reqTrees: 2 },
+      { key: 'hedgehog', emoji: '🦔', defaultName: 'Diken', reqTrees: 3 },
+      { key: 'rabbit', emoji: '🐇', defaultName: 'Pamuk', reqTrees: 4 },
+      { key: 'owl', emoji: '🦉', defaultName: 'Bilge', reqTrees: 6 },
+      { key: 'deer', emoji: '🦌', defaultName: 'Yıldız', reqTrees: 10 }
+    ];
+
+    function getFriendCustomName(key, defaultName) {
+      return getScopedItem('ekranbagi_friend_name_' + key, false) || defaultName;
+    }
+
+    function renameForestFriend(key, defaultName) {
+      const current = getFriendCustomName(key, defaultName);
+      const next = prompt(`Orman dostuna yeni bir isim ver (En fazla 12 karakter):`, current);
+      if (next && next.trim()) {
+        setScopedItem('ekranbagi_friend_name_' + key, next.trim().slice(0, 12));
+        playChime([659.25, 783.99]);
+        renderFriendNameTags();
+        renderWeeklyForestStory();
+      }
+    }
+
+    function renderFriendNameTags() {
+      const bar = document.getElementById('friendNameTagBar');
+      if (!bar) return;
+      const trees = getForestCollection().length;
+      const unlockedFriends = FOREST_FRIENDS_META.filter(f => trees >= f.reqTrees);
+      if (unlockedFriends.length === 0) {
+        bar.innerHTML = `<span style="font-size:0.68rem;color:#94a3b8;">🐾 2 ağaç diktiğinde Sincap dostun ormana katılır ve ona isim verebilirsin!</span>`;
+        return;
+      }
+      bar.innerHTML = unlockedFriends.map(f => {
+        const cName = escapeHtml(getFriendCustomName(f.key, f.defaultName));
+        return `<button type="button" class="friend-name-chip" onclick="renameForestFriend('${f.key}', '${f.defaultName}')" title="İsmini değiştirmek için dokun">${f.emoji} ${cName} ✎</button>`;
+      }).join('');
+    }
+
+    function renderWeeklyForestStory() {
+      const titleEl = document.getElementById('weeklyStoryTitle');
+      const stageEl = document.getElementById('weeklyStoryStageTag');
+      const textEl = document.getElementById('weeklyStoryText');
+      if (!titleEl || !textEl) return;
+
+      const trees = getForestCollection().length;
+      const sqName = getFriendCustomName('squirrel', 'Fındık');
+      const hgName = getFriendCustomName('hedgehog', 'Diken');
+      const rbName = getFriendCustomName('rabbit', 'Pamuk');
+      const owName = getFriendCustomName('owl', 'Bilge');
+
+      if (trees === 0) {
+        titleEl.textContent = '📖 Haftanın Orman Macerası • Bölüm 1';
+        stageEl.textContent = 'Başlangıç';
+        textEl.textContent = 'Boş çayırda rüzgar hafifçe esiyor. İlk fidanını diktiğinde orman dostları uyanıp yanına gelecek!';
+      } else if (trees < 3) {
+        titleEl.textContent = '📖 Haftanın Orman Macerası • Bölüm 2';
+        stageEl.textContent = 'İlk Dostlar';
+        textEl.textContent = `Sincap ${sqName} yeni diktiğin fidanların dallarına zıpladı! Bir ağaç daha dikersen Kirpi ${hgName} de keşfe katılacak.`;
+      } else if (trees < 6) {
+        titleEl.textContent = '📖 Haftanın Orman Macerası • Bölüm 3';
+        stageEl.textContent = 'Neşeli Koru';
+        textEl.textContent = `Sincap ${sqName}, Kirpi ${hgName} ve Tavşan ${rbName} göletin kenarında saklambaç oynuyor. Koru giderek şenleniyor!`;
+      } else if (trees < 10) {
+        titleEl.textContent = '📖 Haftanın Orman Macerası • Bölüm 4';
+        stageEl.textContent = 'Bilge Koruluk';
+        textEl.textContent = `Baykuş ${owName} en yüksek meşe dalına kondu ve tüm dostlara yıldızlı gece masalları anlatmaya başladı!`;
+      } else {
+        titleEl.textContent = '📖 Haftanın Orman Macerası • Final Bölümü';
+        stageEl.textContent = 'Kadim Orman';
+        textEl.textContent = `Efsanevi Kadim Orman tamamlandı! Tüm orman dostları ekran dışı molaların sayesinde huzur içinde bayram ediyor.`;
+      }
+    }
+
+    // --- HAFTALIK ORTAK AİLE KORUSU ---
+    async function refreshFamilySharedForest() {
+      const weekKey = getCurrentWeekKey();
+      const targetGoal = parseInt(localStorage.getItem('ekranbagi_family_goal') || '25', 10);
+      const memberMap = {};
+
+      // Kendi haftalık ağacımız
+      memberMap[deviceId] = {
+        nickname: getNickname(),
+        role: getProfileRole(),
+        trees: getWeeklyTotalTreesCount()
+      };
+
+      // Aynı cihazdaki diğer kayıtlı aile profilleri
+      try {
+        const known = JSON.parse(localStorage.getItem('ekranbagi_known_profiles') || '[]');
+        known.forEach(p => {
+          if (!memberMap[p.id]) {
+            memberMap[p.id] = { nickname: p.nickname, role: p.role, trees: 0 };
+          }
+        });
+      } catch(e) {}
+
+      if (navigator.onLine) {
+        const { data } = await sbSelectDailyChecks(
+          `select=device_id,nickname,tree_count&check_date=gte.${weekKey}`
+        );
+        if (data && data.length > 0) {
+          const remoteTotals = {};
+          data.forEach(row => {
+            const id = row.device_id;
+            if (!remoteTotals[id]) {
+              remoteTotals[id] = {
+                nickname: row.nickname || ('Üye_' + id.slice(-4)),
+                role: inferRoleFromDeviceId(id),
+                trees: 0
+              };
+            }
+            if (row.nickname) remoteTotals[id].nickname = row.nickname;
+            remoteTotals[id].trees += (row.tree_count || 0);
+          });
+          Object.keys(remoteTotals).forEach(id => {
+            if (memberMap[id]) {
+              memberMap[id].trees = Math.max(memberMap[id].trees, remoteTotals[id].trees);
+            } else {
+              memberMap[id] = remoteTotals[id];
+            }
+          });
+        }
+      }
+
+      const members = Object.values(memberMap).sort((a, b) => b.trees - a.trees);
+      const totalFamilyTrees = members.reduce((sum, m) => sum + (m.trees || 0), 0);
+      const pct = Math.min(100, Math.round((totalFamilyTrees / Math.max(1, targetGoal)) * 100));
+
+      const countEl = document.getElementById('familyForestCountLabel');
+      const fillEl = document.getElementById('familyForestProgressFill');
+      const tagsEl = document.getElementById('familyMembersTags');
+
+      if (countEl) countEl.textContent = `${totalFamilyTrees} / ${targetGoal} Ağaç (%${pct})`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (tagsEl) {
+        tagsEl.innerHTML = members.slice(0, 6).map(m => {
+          const icon = m.role === 'child' ? '🧒' : '🧑';
+          return `<span class="family-member-chip">${icon} ${escapeHtml(m.nickname)}: ${m.trees} 🌳</span>`;
+        }).join('');
+      }
+    }
+
+    // --- EBEVEYN KURALLARI & GERÇEK DÜNYA ÖDÜL VİTRİNİ ---
+    function getParentalRules() {
+      try {
+        const raw = localStorage.getItem('ekranbagi_parent_rules');
+        if (raw) return JSON.parse(raw);
+      } catch(e) {}
+      return {
+        requireQuestBeforeGames: false,
+        eveningSleepLockForKids: true,
+        childDailyGameLimitMins: 30,
+        familyWeeklyGoal: 25
+      };
+    }
+
+    function saveParentalRules(rules) {
+      localStorage.setItem('ekranbagi_parent_rules', JSON.stringify(rules));
+      localStorage.setItem('ekranbagi_family_goal', String(rules.familyWeeklyGoal || 25));
+    }
+
+    function getFamilyRewardsList() {
+      try {
+        const raw = localStorage.getItem('ekranbagi_family_rewards');
+        if (raw) return JSON.parse(raw);
+      } catch(e) {}
+      return [
+        { id: 'rw1', title: '🍦 Hafta Sonu Dondurma / Tatlı Molası', costTrees: 5 },
+        { id: 'rw2', title: '🎲 Birlikte Kutu Oyunu / Park Saati', costTrees: 8 },
+        { id: 'rw3', title: '🎬 Aile Sinema Gecesi Seçimi', costTrees: 12 }
+      ];
+    }
+
+    function saveFamilyRewardsList(list) {
+      localStorage.setItem('ekranbagi_family_rewards', JSON.stringify(list));
+    }
+
+    function getSpentRewardTrees() {
+      return parseInt(getScopedItem('ekranbagi_spent_reward_trees', false) || '0', 10);
+    }
+
+    function getAvailableRewardTrees() {
+      return Math.max(0, getWeeklyTotalTreesCount() - getSpentRewardTrees());
+    }
+
+    function claimFamilyReward(rewardId) {
+      const rewards = getFamilyRewardsList();
+      const rw = rewards.find(r => r.id === rewardId);
+      if (!rw) return;
+
+      const avail = getAvailableRewardTrees();
+      if (avail < rw.costTrees) {
+        alert(`Bu ödül için ${rw.costTrees} kullanılabilir haftalık ağacın olmalı (Mevcut: ${avail} 🌳).`);
+        return;
+      }
+
+      if (!confirm(`"${rw.title}" ödülünü ${rw.costTrees} ağaç karşılığında talep etmek istiyor musun?`)) return;
+
+      setScopedItem('ekranbagi_spent_reward_trees', String(getSpentRewardTrees() + rw.costTrees));
+      playChime([523.25, 659.25, 783.99, 1046.5]);
+      renderParentAndRewardsCard();
+      alert(`🎉 Tebrikler! "${rw.title}" ödül kuponun oluşturuldu. Ebeveynine gösterebilirsin!`);
+    }
+
+    function renderParentAndRewardsCard() {
+      const container = document.getElementById('familyRewardsListContainer');
+      const summaryEl = document.getElementById('parentRuleSummaryText');
+      if (!container) return;
+
+      const rules = getParentalRules();
+      const rewards = getFamilyRewardsList();
+      const availTrees = getAvailableRewardTrees();
+
+      if (summaryEl) {
+        const ruleParts = [];
+        if (rules.requireQuestBeforeGames) ruleParts.push('Önce Mola Görevi aktif');
+        if (rules.eveningSleepLockForKids) ruleParts.push('21:00 Çocuk Uyku Kilidi açık');
+        ruleParts.push(`Kullanılabilir Ödül Ağacın: ${availTrees} 🌳`);
+        summaryEl.textContent = ruleParts.join(' • ');
+      }
+
+      container.innerHTML = rewards.map(rw => {
+        const canClaim = availTrees >= rw.costTrees;
+        return `
+          <div class="reward-list-item">
+            <div>
+              <div style="font-weight:800;color:#f8fafc;">${escapeHtml(rw.title)}</div>
+              <div style="font-size:0.68rem;color:#fde047;">Gereken: ${rw.costTrees} 🌳</div>
+            </div>
+            <button type="button" class="reward-claim-btn" ${canClaim ? '' : 'disabled'} onclick="claimFamilyReward('${rw.id}')">
+              ${canClaim ? 'Ödülü Al' : `${rw.costTrees - availTrees} 🌳 eksik`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function verifyParentAccess() {
+      if (getProfileRole() === 'adult' && hasRegisteredProfile()) return true;
+      const savedParentPin = localStorage.getItem('ekranbagi_parent_pin') || getProfilePin();
+      if (!savedParentPin) {
+        alert('Önce Yetişkin / Ebeveyn profili ile 4 haneli bir PIN oluşturmalısın.');
+        openNicknameModal();
+        return false;
+      }
+      const entered = prompt('Ebeveyn ayarlarını açmak için 4 haneli Ebeveyn PIN kodunu girin:');
+      if (entered === savedParentPin) return true;
+      if (entered !== null) alert('❌ Hatalı Ebeveyn PIN kodu.');
+      return false;
+    }
+
+    function openParentSettingsModal() {
+      if (!verifyParentAccess()) return;
+      const rules = getParentalRules();
+      const rewards = getFamilyRewardsList();
+
+      const rewardsHtml = rewards.map((rw, idx) => `
+        <div class="reward-list-item">
+          <span>${escapeHtml(rw.title)} (<b>${rw.costTrees} 🌳</b>)</span>
+          <button type="button" class="reset-mode-btn" onclick="deleteFamilyReward(${idx})">Sil</button>
+        </div>
+      `).join('');
+
+      document.getElementById('parentSettingsBody').innerHTML = `
+        <div style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
+          Çocuk profilleri için ekran dengesi kurallarını ve haftalık ağaçlarla alınabilecek gerçek dünya ödüllerini düzenleyin:
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="chkQuestFirst" ${rules.requireQuestBeforeGames ? 'checked' : ''} />
+          <span>🎯 <b>Önce Mola, Sonra Oyun:</b> Çocuklar günlük mola görevini yapmadan zihin oyunlarını açamasın</span>
+        </label>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="chkEveningLock" ${rules.eveningSleepLockForKids ? 'checked' : ''} />
+          <span>🌙 <b>Akşam 21:00 Uyku Modu:</b> Çocuk profillerinde 21:00 sonrası oyunlar kapansın</span>
+        </label>
+
+        <label class="field-label">Çocuk Günlük Oyun Limiti (Dakika)</label>
+        <input type="number" id="inChildGameLimit" class="nick-input" min="5" max="60" value="${rules.childDailyGameLimitMins || 30}" />
+
+        <label class="field-label">Haftalık Ortak Aile Korusu Hedefi (Ağaç)</label>
+        <input type="number" id="inFamilyGoal" class="nick-input" min="5" max="200" value="${rules.familyWeeklyGoal || 25}" />
+
+        <button type="button" class="btn-save" style="width:100%;margin-bottom:14px;" onclick="saveParentSettingsFromModal()">Kuralları Kaydet</button>
+
+        <div style="font-size:0.82rem;font-weight:800;color:#fde047;margin-bottom:6px;">🎁 Aile Ödül Listesi</div>
+        ${rewardsHtml}
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input type="text" id="inNewRewardTitle" class="nick-input" style="margin-bottom:0;" placeholder="Örn: Parkta bisiklet turu" />
+          <input type="number" id="inNewRewardCost" class="nick-input" style="width:78px;margin-bottom:0;" min="1" max="50" value="6" />
+          <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 12px;" onclick="addNewFamilyReward()">Ekle</button>
+        </div>
+      `;
+      document.getElementById('parentSettingsModal').classList.add('open');
+    }
+
+    function closeParentSettingsModal() {
+      document.getElementById('parentSettingsModal').classList.remove('open');
+    }
+
+    function saveParentSettingsFromModal() {
+      const rules = {
+        requireQuestBeforeGames: document.getElementById('chkQuestFirst').checked,
+        eveningSleepLockForKids: document.getElementById('chkEveningLock').checked,
+        childDailyGameLimitMins: Math.max(5, Math.min(60, parseInt(document.getElementById('inChildGameLimit').value || '30', 10))),
+        familyWeeklyGoal: Math.max(5, Math.min(200, parseInt(document.getElementById('inFamilyGoal').value || '25', 10)))
+      };
+      saveParentalRules(rules);
+      updateGameQuotaBadge();
+      renderParentAndRewardsCard();
+      applyParentalRulesToGames();
+      updateEveningBanner();
+      refreshFamilySharedForest();
+      closeParentSettingsModal();
+      playChime([523.25, 659.25]);
+    }
+
+    function addNewFamilyReward() {
+      const title = (document.getElementById('inNewRewardTitle').value || '').trim();
+      const cost = Math.max(1, parseInt(document.getElementById('inNewRewardCost').value || '5', 10));
+      if (!title) return;
+      const list = getFamilyRewardsList();
+      list.push({ id: 'rw_' + Date.now(), title, costTrees: cost });
+      saveFamilyRewardsList(list);
+      renderParentAndRewardsCard();
+      openParentSettingsModal();
+    }
+
+    function deleteFamilyReward(idx) {
+      const list = getFamilyRewardsList();
+      list.splice(idx, 1);
+      saveFamilyRewardsList(list);
+      renderParentAndRewardsCard();
+      openParentSettingsModal();
+    }
+
+    function isGameBlockedByParentRule() {
+      const rules = getParentalRules();
+      if (isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted()) {
+        return '🎯 Önce bugünkü Gerçek Dünya Mola Görevi tamamlamalısın!';
+      }
+      const hour = new Date().getHours();
+      if (isChildProfile() && rules.eveningSleepLockForKids && (hour >= 21 || hour < 6)) {
+        return '🌙 Saat 21:00 sonrası uyku modu aktif! Oyunlar yarın sabah açılacak.';
+      }
+      return null;
+    }
+
+    function applyParentalRulesToGames() {
+      const lockNote = document.getElementById('questFirstLockNote');
+      const rules = getParentalRules();
+      const needQuest = isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted();
+      if (lockNote) {
+        lockNote.style.display = needQuest ? 'block' : 'none';
+      }
+
+      const blockMsg = isGameBlockedByParentRule();
+      ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (blockMsg || !checkGameQuota()) {
+          btn.classList.add('locked-quota');
+        } else {
+          btn.classList.remove('locked-quota');
+        }
+      });
     }
 
     function isSoundEnabled() {
@@ -1500,13 +2321,17 @@
       const bar = document.getElementById('kidsBadgesBar');
       if (!bar) return;
       const trees = getForestCollection().length;
-      const questsDone = parseInt(localStorage.getItem('ekranbagi_quest_total_done') || '0', 10);
+      const questsDone = parseInt(getScopedItem('ekranbagi_quest_total_done', true) || '0', 10);
+      const questStreak = parseInt(getScopedItem('ekranbagi_quest_streak', false) || '0', 10);
+      const earlySleepCount = parseInt(getScopedItem('ekranbagi_early_sleep_days', false) || '0', 10);
 
       const badges = [
         { icon: '🌱', label: 'İlk Fidan', unlocked: trees >= 1 },
         { icon: '🐿️', label: 'Sincap Dostu', unlocked: trees >= 2 },
         { icon: '🦔', label: 'Kirpi Kardeş', unlocked: trees >= 3 },
         { icon: '🌟', label: 'Mola Kahramanı', unlocked: questsDone >= 1 },
+        { icon: '🔥', label: '3 Gün Mola Serisi', unlocked: questStreak >= 3 },
+        { icon: '🌙', label: 'Erken Uyku Dostu', unlocked: earlySleepCount >= 1 },
         { icon: '🦉', label: 'Orman Kaşifi', unlocked: trees >= 6 },
         { icon: '🦌', label: 'Orman Koruyucusu', unlocked: trees >= 10 }
       ];
@@ -1514,6 +2339,9 @@
       bar.innerHTML = badges.map(b =>
         `<span class="kids-badge ${b.unlocked ? '' : 'locked'}">${b.icon} ${b.label}</span>`
       ).join('');
+
+      renderFriendNameTags();
+      renderWeeklyForestStory();
     }
 
     function triggerSceneJump(isExpanded = false) {
@@ -1904,14 +2732,41 @@
 
     function updateEveningBanner() {
       const banner = document.getElementById('eveningBanner');
-      if (!banner) return;
+      const sleepCard = document.getElementById('eveningSleepCard');
+      const gamesCard = document.getElementById('gamesMainCard');
       const hour = new Date().getHours();
-      banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
+      const isLate = (hour >= 21 || hour < 6);
+      const rules = getParentalRules();
+
+      if (banner) {
+        banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
+      }
+
+      if (isChildProfile() && rules.eveningSleepLockForKids && isLate) {
+        if (sleepCard) sleepCard.style.display = 'block';
+        if (gamesCard) gamesCard.style.display = 'none';
+      } else {
+        if (sleepCard) sleepCard.style.display = 'none';
+        if (gamesCard) gamesCard.style.display = 'block';
+      }
+
+      // 21:00 öncesi son kontrol yapıldıysa ertesi gün erken uyku rozeti ver
+      const todayStr = getLocalDateStr(0);
+      if (hour < 21) {
+        setScopedItem('ekranbagi_last_daytime_check', todayStr);
+      }
+      const lastDayCheck = getScopedItem('ekranbagi_last_daytime_check', false);
+      const yesterdayStr = getLocalDateStr(-1);
+      if (lastDayCheck === yesterdayStr && getScopedItem('ekranbagi_early_sleep_awarded_' + yesterdayStr, false) !== '1') {
+        setScopedItem('ekranbagi_early_sleep_awarded_' + yesterdayStr, '1');
+        const prevDays = parseInt(getScopedItem('ekranbagi_early_sleep_days', false) || '0', 10) + 1;
+        setScopedItem('ekranbagi_early_sleep_days', String(prevDays));
+      }
     }
 
     const DAILY_MAX_GAME_MINUTES = 30;
     let gameActiveInterval = null;
-    let gameAudienceMode = localStorage.getItem('ekranbagi_audience_mode') || 'normal';
+    let gameAudienceMode = getScopedItem('ekranbagi_audience_mode', true) || (isChildProfile() ? 'kids' : 'normal');
 
     function isKidsMode() {
       return gameAudienceMode === 'kids';
@@ -1919,16 +2774,12 @@
 
     function getModeStorageKey(baseKey, modeOverride = null) {
       const m = modeOverride || (isKidsMode() ? 'kids' : 'normal');
-      return `${baseKey}_${m}`;
+      return `${baseKey}_${m}__${deviceId}`;
     }
 
     function getModeInt(baseKey, fallbackVal = 0) {
       const scoped = localStorage.getItem(getModeStorageKey(baseKey));
       if (scoped !== null) return parseInt(scoped, 10) || fallbackVal;
-      if (!isKidsMode()) {
-        const legacy = localStorage.getItem(baseKey);
-        if (legacy !== null) return parseInt(legacy, 10) || fallbackVal;
-      }
       return fallbackVal;
     }
 
@@ -1937,12 +2788,7 @@
     }
 
     function getModeStr(baseKey) {
-      const scoped = localStorage.getItem(getModeStorageKey(baseKey));
-      if (scoped !== null) return scoped;
-      if (!isKidsMode()) {
-        return localStorage.getItem(baseKey);
-      }
-      return null;
+      return localStorage.getItem(getModeStorageKey(baseKey));
     }
 
     function getTitleByLevel(level) {
@@ -1952,9 +2798,13 @@
       return 'Çırak';
     }
 
-    function setGameAudienceMode(mode) {
-      gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
-      localStorage.setItem('ekranbagi_audience_mode', gameAudienceMode);
+    function setGameAudienceMode(mode, forceAuto = false) {
+      if (forceAuto) {
+        gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
+      } else {
+        gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
+      }
+      setScopedItem('ekranbagi_audience_mode', gameAudienceMode);
 
       memLevel = getModeInt('ekranbagi_mem_best', 1);
       motifLevel = getModeInt('ekranbagi_motif_best', 1);
@@ -1966,12 +2816,14 @@
       if (nBtn) nBtn.className = 'aud-btn' + (!isKidsMode() ? ' active' : '');
       if (kBtn) kBtn.className = 'aud-btn' + (isKidsMode() ? ' active' : '');
 
+      const maxMins = getMaxGameMinutesToday();
       if (descEl) {
         descEl.innerHTML = isKidsMode()
-          ? '👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turları. Günlük toplam oyun süresi <b>30 dk</b> ile sınırlıdır.'
-          : 'Günlük <b>30 dakika</b> oyun hakkın bulunur; süre bittiğinde oyunlar yarın sıfırlanana kadar oynanamaz.';
+          ? `👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turları. Günlük toplam oyun süresi <b>${maxMins} dk</b> ile sınırlıdır.`
+          : `Günlük <b>${maxMins} dakika</b> oyun hakkın bulunur; süre bittiğinde oyunlar yarın sıfırlanana kadar oynanamaz.`;
       }
 
+      updateGameQuotaBadge();
       updateGameBestPills();
     }
 
@@ -2010,20 +2862,24 @@
     }
 
     function getMaxGameMinutesToday() {
+      if (isChildProfile()) {
+        const rules = getParentalRules();
+        return rules.childDailyGameLimitMins || DAILY_MAX_GAME_MINUTES;
+      }
       return DAILY_MAX_GAME_MINUTES;
     }
 
     function getGameUsageToday() {
       const todayStr = getLocalDateStr(0);
-      return parseInt(localStorage.getItem('ekranbagi_game_time_' + todayStr) || '0', 10);
+      return parseInt(getScopedItem('ekranbagi_game_time_' + todayStr, false) || '0', 10);
     }
 
     function addGameUsageSeconds(secs) {
       const todayStr = getLocalDateStr(0);
       const secsKey = 'ekranbagi_game_time_' + todayStr + '_secs';
-      const currentSecs = parseInt(localStorage.getItem(secsKey) || '0', 10) + secs;
-      localStorage.setItem(secsKey, String(currentSecs));
-      localStorage.setItem('ekranbagi_game_time_' + todayStr, String(Math.floor(currentSecs / 60)));
+      const currentSecs = parseInt(getScopedItem(secsKey, false) || '0', 10) + secs;
+      setScopedItem(secsKey, String(currentSecs));
+      setScopedItem('ekranbagi_game_time_' + todayStr, String(Math.floor(currentSecs / 60)));
       updateGameQuotaBadge();
     }
 
@@ -2112,7 +2968,8 @@
     }
 
     function checkGameQuota() {
-      return getGameUsageToday() < DAILY_MAX_GAME_MINUTES;
+      if (isGameBlockedByParentRule()) return false;
+      return getGameUsageToday() < getMaxGameMinutesToday();
     }
 
     function startGameTimer() {
@@ -2991,9 +3848,11 @@
     function failForest(reasonText) {
       localStorage.removeItem('ekranbagi_active_forest');
       if (forestInterval) clearInterval(forestInterval);
+      setScopedItem('ekranbagi_withered_sprout', '1');
+      renderWitheredSproutCard();
       const msgEl = document.getElementById('forestMsg');
       msgEl.className = 'fo-status-msg fail';
-      msgEl.textContent = reasonText;
+      msgEl.textContent = reasonText + ' (Mola görevi yaparak filizi kurtarabilirsin!)';
       msgEl.style.display = 'block';
       renderForestUI();
     }
@@ -3609,6 +4468,7 @@
     }
 
     let currentRankTab = 'daily';
+    let currentRankRoleFilter = 'all';
     function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab('daily'); }
     function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
     function switchRankTab(tab) {
@@ -3616,6 +4476,13 @@
       document.getElementById('rankDaily').className = 'report-tab' + (tab === 'daily' ? ' active' : '');
       document.getElementById('rankWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
       document.getElementById('rankMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
+      loadLeaderboardData();
+    }
+    function switchRankRoleFilter(roleFilter) {
+      currentRankRoleFilter = roleFilter;
+      document.getElementById('rankFilterAll').className = 'report-tab' + (roleFilter === 'all' ? ' active' : '');
+      document.getElementById('rankFilterAdult').className = 'report-tab' + (roleFilter === 'adult' ? ' active' : '');
+      document.getElementById('rankFilterChild').className = 'report-tab' + (roleFilter === 'child' ? ' active' : '');
       loadLeaderboardData();
     }
 
@@ -3710,14 +4577,23 @@
         }
       }
 
-      const sorted = Object.values(userMap).sort((a, b) => {
-        if (b.totalTrees !== a.totalTrees) return b.totalTrees - a.totalTrees;
-        return a.totalMins - b.totalMins;
-      });
+      const sorted = Object.values(userMap)
+        .map(u => ({ ...u, role: inferRoleFromDeviceId(u.device_id) }))
+        .filter(u => currentRankRoleFilter === 'all' || u.role === currentRankRoleFilter)
+        .sort((a, b) => {
+          if (b.totalTrees !== a.totalTrees) return b.totalTrees - a.totalTrees;
+          return a.totalMins - b.totalMins;
+        });
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px; font-size: 0.8rem;">Bu kategoride henüz kayıt bulunmuyor.</div>`;
+        return;
+      }
 
       let html = '<div class="rank-list">';
       sorted.forEach((u, idx) => {
         const isMe = u.device_id === deviceId;
+        const roleTag = u.role === 'child' ? '🧒 Çocuk' : '🧑 Yetişkin';
         const posClass = idx === 0 ? 'rank-pos top1' : idx === 1 ? 'rank-pos top2' : idx === 2 ? 'rank-pos top3' : 'rank-pos';
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1);
         html += `
@@ -3725,7 +4601,7 @@
             <div class="rank-left">
               <div class="${posClass}">${medal}</div>
               <div>
-                <div class="rank-name">${escapeHtml(u.nickname)} ${isMe ? '(Sen)' : ''}</div>
+                <div class="rank-name">${escapeHtml(u.nickname)} <span style="font-size:0.68rem;color:#7dd3fc;">(${roleTag})</span> ${isMe ? '(Sen)' : ''}</div>
                 <div class="rank-sub">${u.days} aktif gün</div>
                 <div class="rank-badge-pill">${getUserBadge(u)}</div>
               </div>
@@ -3860,13 +4736,20 @@
 
     window.addEventListener('load', () => {
       setupServiceWorker();
-      setGameAudienceMode(gameAudienceMode);
+      const initialMode = getScopedItem('ekranbagi_audience_mode', true) || (isChildProfile() ? 'kids' : 'normal');
+      setGameAudienceMode(initialMode, true);
       updateSyncStatusUI();
       updateSoundButton();
-      updateEveningBanner();
       updateNicknameDisplay();
+      updateEveningBanner();
       updateGameQuotaBadge();
       updateGameBestPills();
+      renderWitheredSproutCard();
+      renderParentAndRewardsCard();
+      applyParentalRulesToGames();
+      const qList = getActiveRealWorldQuests();
+      const qTextEl = document.getElementById('questText');
+      if (qTextEl && qList.length > 0) qTextEl.textContent = qList[0];
       checkForestStatusOnVisible();
       const initialData = getTodayData();
       renderUI(initialData, initialData.last_opened);
@@ -3876,6 +4759,7 @@
       flushSyncQueue();
       fetchHistoryStats();
       refreshWeeklyChampion();
+      refreshFamilySharedForest();
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -3886,11 +4770,14 @@
         updateSyncStatusUI();
         updateEveningBanner();
         updateGameQuotaBadge();
+        renderWitheredSproutCard();
+        applyParentalRulesToGames();
         checkForestStatusOnVisible();
         renderForestUI();
         recordCheck(false);
         flushSyncQueue();
         refreshWeeklyChampion();
+        refreshFamilySharedForest();
       }
     });
   </script>
