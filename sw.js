@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ekran-bagi-v8';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'ekran-bagi-v9';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
