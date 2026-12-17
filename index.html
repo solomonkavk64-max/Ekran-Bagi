@@ -920,6 +920,41 @@
       text-align: center;
     }
 
+    .auth-required-note {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fef3c7;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .known-profiles-box {
+      margin-bottom: 12px;
+    }
+    .known-profiles-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .known-profile-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .known-profile-chip:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #6ee7b7;
+    }
+
   </style>
 </head>
 <body>
@@ -927,10 +962,10 @@
     <div class="top-bar">
       <div class="brand">🌿 Ekran Bağı</div>
       <div class="top-right-actions">
-        <button class="nick-pill" onclick="openNicknameModal()" title="Profili değiştir, Yetişkin/Çocuk seç veya PIN belirle">
+        <button class="nick-pill" onclick="openNicknameModal()" title="Profili değiştir, Yetişkin/Çocuk seç veya PIN gir">
           <span>👤</span>
-          <span id="displayNickname">Yükleniyor...</span>
-          <span class="role-badge-pill" id="displayRoleBadge">🧑 Yetişkin</span>
+          <span id="displayNickname">PIN Gerekli</span>
+          <span class="role-badge-pill" id="displayRoleBadge">🔐 Giriş</span>
         </button>
         <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Ses efektini aç/kapat">🔊</button>
         <div class="sync-badge">
@@ -941,8 +976,8 @@
     </div>
 
     <div class="guest-warn-banner" id="guestWarnBanner">
-      <span>🔐 Ağaçlarının başka isimlerle karışmaması ve her cihazdan erişebilmen için <b>İsim + 4 Haneli PIN</b> belirle.</span>
-      <button class="guest-warn-btn" onclick="openNicknameModal()">Profil Seç</button>
+      <span>🔐 Misafir girişi kapalıdır. Devam etmek için <b>İsim + 4 Haneli PIN</b> ile profil girişi yap.</span>
+      <button class="guest-warn-btn" onclick="openNicknameModal()">PIN Girişi</button>
     </div>
 
     <div class="evening-banner" id="eveningBanner">
@@ -1223,16 +1258,21 @@
     </div>
   </div>
 
-  <!-- Profil (Takma Ad + Rol + 4 Haneli PIN) Modal -->
-  <div class="modal-overlay" id="nicknameModal" onclick="if(event.target === this) closeNicknameModal()">
+  <!-- Profil (Takma Ad + Rol + 4 Haneli PIN) Giriş Modalı -->
+  <div class="modal-overlay" id="nicknameModal" onclick="handleNicknameOverlayClick(event)">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">👤 Profil, Rol & PIN Girişi</div>
-        <button class="close-btn" onclick="closeNicknameModal()">×</button>
+        <div class="modal-title" id="nicknameModalTitle">🔐 Profil & PIN Girişi</div>
+        <button class="close-btn" id="btnCloseNicknameModal" onclick="closeNicknameModal()">×</button>
       </div>
-      <p style="font-size: 0.8rem; color: #d1fae5; margin-bottom: 10px; line-height: 1.45;">
-        Yetişkin ve çocuk verilerinin tamamen ayrışması için profil türünü seçip <b>Takma Ad</b> ve <b>4 Haneli PIN</b> girin.
-      </p>
+      <div class="auth-required-note" id="authRequiredNotice">
+        Misafir girişi devre dışıdır. Uygulamaya girmek için <b>Profil Türü</b>, <b>Takma Ad</b> ve <b>4 Haneli PIN</b> ile giriş yapın.
+      </div>
+
+      <div class="known-profiles-box" id="knownProfilesBox" style="display:none;">
+        <span class="field-label">Bu Cihazdaki Kayıtlı Profiller (Hızlı Doldur)</span>
+        <div class="known-profiles-list" id="knownProfilesList"></div>
+      </div>
 
       <label class="field-label">Profil Türü (Yetişkin / Çocuk Ayrımı)</label>
       <div class="role-switch-row">
@@ -1244,14 +1284,14 @@
       <input type="text" id="inNickname" class="nick-input" maxlength="18" placeholder="Örn: Faruk veya Zeynep" />
 
       <label class="field-label" for="inProfilePin">4 Haneli Kişisel PIN (Rakam)</label>
-      <input type="text" id="inProfilePin" class="nick-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Örn: 1234" />
+      <input type="password" id="inProfilePin" class="nick-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Örn: 1234" />
 
       <div class="profile-id-hint" id="profilePreviewBox">
-        💡 <b>Çocuk Profili</b> seçildiğinde arayüz çocuk dostu moda geçer, ebeveyn kuralları aktif olur ve ortak aile korusuna ağaç eklenir.
+        🔐 Daha önce açılmış profiliniz varsa aynı <b>Takma Ad + Rol + PIN</b> ile verilerinize giriş yapılır; yeni profilse bu PIN ile oluşturulur.
       </div>
 
       <div class="modal-actions">
-        <button class="btn-save" id="btnSaveProfile" onclick="saveNicknameAndPin()">Profile Geç / Kaydet</button>
+        <button class="btn-save" id="btnSaveProfile" onclick="saveNicknameAndPin()">PIN ile Giriş Yap / Kaydet</button>
       </div>
     </div>
   </div>
@@ -1334,6 +1374,10 @@
     }
 
     async function sbUpsertDailyCheck(payload) {
+      if (!hasRegisteredProfile() || !payload.device_id || payload.device_id.startsWith('dev_')) {
+        return { ok: false, error: { message: 'Profil ve PIN girişi yapılmadan buluta yazılmaz.' } };
+      }
+
       if (supabaseClient) {
         try {
           const { error } = await supabaseClient
@@ -1415,8 +1459,9 @@
       }
     }
 
-    // --- KULLANICI PROFİLİ (TAKMA AD + YETİŞKİN/ÇOCUK ROLÜ + 4 HANELİ PIN) YÖNETİMİ ---
+    // --- KULLANICI PROFİLİ (TAKMA AD + YETİŞKİN/ÇOCUK ROLÜ + 4 HANELİ PIN) YÖNETİMİ (MİSAFİR GİRİŞİ KAPALI) ---
     let modalSelectedRole = 'adult';
+    let sessionAuthenticated = false;
 
     function normalizeNicknameSlug(nick) {
       return (nick || '')
@@ -1447,27 +1492,44 @@
       return 'adult';
     }
 
-    let deviceId = localStorage.getItem('ekranbagi_device_id');
-    if (!deviceId) {
-      deviceId = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '_' + Math.random().toString(36).slice(2, 10)));
-      localStorage.setItem('ekranbagi_device_id', deviceId);
-    }
-
     function getProfileRole() {
       const saved = localStorage.getItem('ekranbagi_profile_role');
       if (saved === 'child' || saved === 'adult') return saved;
-      return inferRoleFromDeviceId(deviceId);
+      const curId = localStorage.getItem('ekranbagi_device_id') || '';
+      return inferRoleFromDeviceId(curId);
     }
 
     function isChildProfile() {
       return getProfileRole() === 'child';
     }
 
-    function pKey(baseKey) {
-      return `${baseKey}__${deviceId}`;
+    function hasRegisteredProfile() {
+      const pin = (localStorage.getItem('ekranbagi_profile_pin') || '').replace(/\D/g, '');
+      const nick = (localStorage.getItem('ekranbagi_nickname') || '').trim();
+      const role = getProfileRole();
+      const expectedId = buildProfileId(nick, pin, role);
+      const activeId = localStorage.getItem('ekranbagi_device_id') || '';
+      return Boolean(expectedId && activeId === expectedId && !nick.startsWith('Misafir_'));
     }
 
-    function getScopedItem(baseKey, legacyFallback = true) {
+    function getProfilePin() {
+      return hasRegisteredProfile() ? (localStorage.getItem('ekranbagi_profile_pin') || '') : '';
+    }
+
+    function getNickname() {
+      if (!hasRegisteredProfile()) return 'PIN Gerekli';
+      return (localStorage.getItem('ekranbagi_nickname') || '').trim();
+    }
+
+    let deviceId = hasRegisteredProfile() ? localStorage.getItem('ekranbagi_device_id') : '';
+
+    function pKey(baseKey) {
+      const idPart = deviceId || 'locked_profile';
+      return `${baseKey}__${idPart}`;
+    }
+
+    function getScopedItem(baseKey, legacyFallback = false) {
+      if (!hasRegisteredProfile()) return null;
       const val = localStorage.getItem(pKey(baseKey));
       if (val !== null) return val;
       if (legacyFallback) return localStorage.getItem(baseKey);
@@ -1475,6 +1537,7 @@
     }
 
     function setScopedItem(baseKey, val) {
+      if (!hasRegisteredProfile()) return;
       localStorage.setItem(pKey(baseKey), String(val));
     }
 
@@ -1483,49 +1546,101 @@
       localStorage.removeItem(baseKey);
     }
 
-    function hasRegisteredProfile() {
-      const pin = localStorage.getItem('ekranbagi_profile_pin') || '';
-      const nick = localStorage.getItem('ekranbagi_nickname') || '';
-      const role = getProfileRole();
-      return Boolean(buildProfileId(nick, pin, role));
-    }
-
-    function getProfilePin() {
-      return localStorage.getItem('ekranbagi_profile_pin') || '';
-    }
-
-    function getNickname() {
-      let nick = localStorage.getItem('ekranbagi_nickname');
-      if (!nick) {
-        nick = 'Misafir_' + deviceId.slice(-4).toUpperCase();
-        localStorage.setItem('ekranbagi_nickname', nick);
+    function getKnownProfilesList() {
+      try {
+        const list = JSON.parse(localStorage.getItem('ekranbagi_known_profiles') || '[]');
+        return Array.isArray(list) ? list.filter(x => x && x.id && x.nickname) : [];
+      } catch(e) {
+        return [];
       }
-      return nick;
     }
 
     function registerKnownLocalProfile(id, nick, role) {
       if (!id || id.startsWith('dev_')) return;
       try {
-        const list = JSON.parse(localStorage.getItem('ekranbagi_known_profiles') || '[]');
+        const list = getKnownProfilesList();
+        const cleanRole = role === 'child' ? 'child' : 'adult';
         const idx = list.findIndex(x => x.id === id);
-        const entry = { id, nickname: nick, role: role || inferRoleFromDeviceId(id), updatedAt: Date.now() };
-        if (idx >= 0) list[idx] = entry;
+        const entry = { id, nickname: nick, role: cleanRole, updatedAt: Date.now() };
+        if (idx >= 0) list[idx] = { ...list[idx], ...entry };
         else list.push(entry);
         localStorage.setItem('ekranbagi_known_profiles', JSON.stringify(list));
       } catch(e) {}
     }
 
+    function fillKnownProfile(nick, role) {
+      selectModalProfileRole(role === 'child' ? 'child' : 'adult');
+      const nickInput = document.getElementById('inNickname');
+      const pinInput = document.getElementById('inProfilePin');
+      if (nickInput) nickInput.value = nick;
+      if (pinInput) {
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+
+    function renderKnownProfilesChips() {
+      const box = document.getElementById('knownProfilesBox');
+      const listEl = document.getElementById('knownProfilesList');
+      if (!box || !listEl) return;
+
+      const profiles = getKnownProfilesList().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (profiles.length === 0) {
+        box.style.display = 'none';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      box.style.display = 'block';
+      listEl.innerHTML = profiles.slice(0, 6).map(p => {
+        const icon = p.role === 'child' ? '🧒' : '🧑';
+        const safeNick = escapeHtml(p.nickname);
+        const jsNick = p.nickname.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<button type="button" class="known-profile-chip" onclick="fillKnownProfile('${jsNick}', '${p.role || 'adult'}')">${icon} ${safeNick}</button>`;
+      }).join('');
+    }
+
+    function applyEntryLockState() {
+      const loggedIn = hasRegisteredProfile() && sessionAuthenticated;
+      const closeBtn = document.getElementById('btnCloseNicknameModal');
+      const requiredNotice = document.getElementById('authRequiredNotice');
+      const modalTitle = document.getElementById('nicknameModalTitle');
+
+      if (!loggedIn) {
+        if (closeBtn) closeBtn.style.display = 'none';
+        if (requiredNotice) requiredNotice.style.display = 'block';
+        if (modalTitle) modalTitle.textContent = '🔐 Profil & PIN Girişi (Zorunlu)';
+      } else {
+        if (closeBtn) closeBtn.style.display = 'inline-flex';
+        if (requiredNotice) requiredNotice.style.display = 'none';
+        if (modalTitle) modalTitle.textContent = '👤 Profil, Rol & PIN Değiştir';
+      }
+    }
+
+    function handleNicknameOverlayClick(event) {
+      if (event.target !== event.currentTarget) return;
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      closeNicknameModal();
+    }
+
     function updateNicknameDisplay() {
+      const isAuth = hasRegisteredProfile() && sessionAuthenticated;
       const nick = getNickname();
       const pin = getProfilePin();
       const role = getProfileRole();
       const labelEl = document.getElementById('displayNickname');
+
       if (labelEl) {
-        labelEl.textContent = pin ? `${nick} #${pin}` : nick;
+        if (!isAuth) labelEl.textContent = 'PIN Gerekli';
+        else labelEl.textContent = pin ? `${nick} #${pin}` : nick;
       }
+
       const roleEl = document.getElementById('displayRoleBadge');
       if (roleEl) {
-        if (role === 'child') {
+        if (!isAuth) {
+          roleEl.className = 'role-badge-pill child';
+          roleEl.textContent = '🔐 Giriş';
+        } else if (role === 'child') {
           roleEl.className = 'role-badge-pill child';
           roleEl.textContent = '🧒 Çocuk';
         } else {
@@ -1533,11 +1648,13 @@
           roleEl.textContent = '🧑 Yetişkin';
         }
       }
+
       const warnBanner = document.getElementById('guestWarnBanner');
       if (warnBanner) {
-        warnBanner.style.display = hasRegisteredProfile() ? 'none' : 'flex';
+        warnBanner.style.display = isAuth ? 'none' : 'flex';
       }
-      if (hasRegisteredProfile()) {
+
+      if (isAuth) {
         registerKnownLocalProfile(deviceId, nick, role);
       }
     }
@@ -1574,14 +1691,23 @@
     }
 
     function openNicknameModal() {
-      const currentNick = localStorage.getItem('ekranbagi_nickname') || '';
-      document.getElementById('inNickname').value = currentNick.startsWith('Misafir_') ? '' : currentNick;
-      document.getElementById('inProfilePin').value = getProfilePin();
+      const currentNick = hasRegisteredProfile() ? (localStorage.getItem('ekranbagi_nickname') || '') : '';
+      const nickInput = document.getElementById('inNickname');
+      const pinInput = document.getElementById('inProfilePin');
+      if (nickInput) nickInput.value = currentNick;
+      if (pinInput) pinInput.value = '';
       selectModalProfileRole(getProfileRole());
+      renderKnownProfilesChips();
+      applyEntryLockState();
       document.getElementById('nicknameModal').classList.add('open');
+      setTimeout(() => {
+        if (nickInput && !nickInput.value) nickInput.focus();
+        else if (pinInput) pinInput.focus();
+      }, 60);
     }
 
     function closeNicknameModal() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       document.getElementById('nicknameModal').classList.remove('open');
     }
 
@@ -1600,8 +1726,8 @@
 
       const cleanNick = rawNick.slice(0, 18);
       const selectedRole = modalSelectedRole;
-      const newProfileId = buildProfileId(cleanNick, rawPin, selectedRole);
-      if (!newProfileId) {
+      const targetProfileId = buildProfileId(cleanNick, rawPin, selectedRole);
+      if (!targetProfileId) {
         alert('Takma ad en az bir harf veya rakam içermelidir.');
         return;
       }
@@ -1609,44 +1735,36 @@
       const saveBtn = document.getElementById('btnSaveProfile');
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Profil Yükleniyor...';
+        saveBtn.textContent = 'PIN Doğrulanıyor...';
       }
 
       try {
-        const oldProfileId = deviceId;
-        const wasUnregisteredGuest = !hasRegisteredProfile();
-        const isSwitchingToDifferentAccount = oldProfileId !== newProfileId;
+        const previousDeviceId = deviceId;
+        const wasLoggedIn = hasRegisteredProfile() && sessionAuthenticated;
+        const isSwitchingAccount = wasLoggedIn && previousDeviceId !== targetProfileId;
 
         localStorage.setItem('ekranbagi_nickname', cleanNick);
         localStorage.setItem('ekranbagi_profile_pin', rawPin);
         localStorage.setItem('ekranbagi_profile_role', selectedRole);
-        localStorage.setItem('ekranbagi_device_id', newProfileId);
-        deviceId = newProfileId;
-        registerKnownLocalProfile(newProfileId, cleanNick, selectedRole);
+        localStorage.setItem('ekranbagi_device_id', targetProfileId);
+        deviceId = targetProfileId;
+        sessionAuthenticated = true;
 
-        // Eğer Yetişkin profiline geçildiyse varsayılan ebeveyn PIN'i yoksa bu PIN'i ata
+        registerKnownLocalProfile(targetProfileId, cleanNick, selectedRole);
+
         if (selectedRole === 'adult' && !localStorage.getItem('ekranbagi_parent_pin')) {
           localStorage.setItem('ekranbagi_parent_pin', rawPin);
         }
 
-        if (isSwitchingToDifferentAccount) {
-          if (!wasUnregisteredGuest) {
-            clearLocalProfileScopedData();
-          } else {
-            const q = getSyncQueue().map(item => ({
-              ...item,
-              device_id: newProfileId,
-              nickname: cleanNick
-            }));
-            saveSyncQueue(q);
-          }
+        if (isSwitchingAccount) {
+          clearLocalProfileScopedData();
         }
 
-        // Rol seçimine göre oyun modunu otomatik hizala
         setGameAudienceMode(selectedRole === 'child' ? 'kids' : 'normal', true);
 
         updateNicknameDisplay();
-        closeNicknameModal();
+        applyEntryLockState();
+        document.getElementById('nicknameModal').classList.remove('open');
 
         await fetchHistoryStats();
 
@@ -1668,14 +1786,14 @@
         renderParentAndRewardsCard();
         applyParentalRulesToGames();
 
-        await syncToSupabase(todayData);
+        await recordCheck(!wasLoggedIn || isSwitchingAccount);
         await refreshWeeklyChampion();
         await refreshFamilySharedForest();
         playChime([523.25, 659.25, 783.99]);
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Profile Geç / Kaydet';
+          saveBtn.textContent = 'PIN ile Giriş Yap / Kaydet';
         }
       }
     }
@@ -1711,6 +1829,7 @@
     }
 
     function enqueueSyncPayload(payload) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       const queue = getSyncQueue();
       const idx = queue.findIndex(item => item.device_id === payload.device_id && item.check_date === payload.check_date);
       if (idx >= 0) {
@@ -1729,7 +1848,10 @@
 
       if (!dot || !label) return;
 
-      if (!isOnline) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        dot.classList.add('offline');
+        label.textContent = 'PIN Gerekli';
+      } else if (!isOnline) {
         dot.classList.add('offline');
         label.textContent = queueLen > 0 ? `Çevrimdışı (${queueLen})` : 'Çevrimdışı';
       } else if (forceError) {
@@ -1745,7 +1867,11 @@
     }
 
     async function flushSyncQueue() {
-      const queue = getSyncQueue();
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        updateSyncStatusUI();
+        return;
+      }
+      const queue = getSyncQueue().filter(item => item.device_id === deviceId);
       if (queue.length === 0) {
         updateSyncStatusUI();
         return;
@@ -1827,7 +1953,7 @@
 
     function isTodayQuestCompleted() {
       const todayStr = getLocalDateStr(0);
-      return getScopedItem('ekranbagi_quest_done_' + todayStr, true) === '1';
+      return getScopedItem('ekranbagi_quest_done_' + todayStr, false) === '1';
     }
 
     function nextRealWorldQuest() {
@@ -1838,26 +1964,29 @@
     }
 
     async function completeRealWorldQuest() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
+
       const todayStr = getLocalDateStr(0);
       const questKey = 'ekranbagi_quest_done_' + todayStr;
-      if (getScopedItem(questKey, true) === '1') {
+      if (getScopedItem(questKey, false) === '1') {
         document.getElementById('questFeedback').textContent = '🌼 Bugünkü mola görevi ödülünü zaten aldın. Yarın yeni görev var!';
         return;
       }
 
       setScopedItem(questKey, '1');
-      const doneCount = parseInt(getScopedItem('ekranbagi_quest_total_done', true) || '0', 10) + 1;
+      const doneCount = parseInt(getScopedItem('ekranbagi_quest_total_done', false) || '0', 10) + 1;
       setScopedItem('ekranbagi_quest_total_done', String(doneCount));
 
-      // Ardışık gün mola görevi serisi (Rozet vitrini için)
       const yesterdayStr = getLocalDateStr(-1);
-      const hadYesterday = getScopedItem('ekranbagi_quest_done_' + yesterdayStr, true) === '1';
+      const hadYesterday = getScopedItem('ekranbagi_quest_done_' + yesterdayStr, false) === '1';
       const curQuestStreak = hadYesterday
         ? parseInt(getScopedItem('ekranbagi_quest_streak', false) || '1', 10) + 1
         : 1;
       setScopedItem('ekranbagi_quest_streak', String(curQuestStreak));
 
-      // Eğer susuz kalmış fidan varsa onu da otomatik kurtar
       const hadWithered = getScopedItem('ekranbagi_withered_sprout', false) === '1';
       if (hadWithered) {
         removeScopedItem('ekranbagi_withered_sprout');
@@ -1975,22 +2104,19 @@
       const targetGoal = parseInt(localStorage.getItem('ekranbagi_family_goal') || '25', 10);
       const memberMap = {};
 
-      // Kendi haftalık ağacımız
-      memberMap[deviceId] = {
-        nickname: getNickname(),
-        role: getProfileRole(),
-        trees: getWeeklyTotalTreesCount()
-      };
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        memberMap[deviceId] = {
+          nickname: getNickname(),
+          role: getProfileRole(),
+          trees: getWeeklyTotalTreesCount()
+        };
+      }
 
-      // Aynı cihazdaki diğer kayıtlı aile profilleri
-      try {
-        const known = JSON.parse(localStorage.getItem('ekranbagi_known_profiles') || '[]');
-        known.forEach(p => {
-          if (!memberMap[p.id]) {
-            memberMap[p.id] = { nickname: p.nickname, role: p.role, trees: 0 };
-          }
-        });
-      } catch(e) {}
+      getKnownProfilesList().forEach(p => {
+        if (!memberMap[p.id]) {
+          memberMap[p.id] = { nickname: p.nickname, role: p.role, trees: 0 };
+        }
+      });
 
       if (navigator.onLine) {
         const { data } = await sbSelectDailyChecks(
@@ -2000,6 +2126,7 @@
           const remoteTotals = {};
           data.forEach(row => {
             const id = row.device_id;
+            if (!id || id.startsWith('dev_')) return;
             if (!remoteTotals[id]) {
               remoteTotals[id] = {
                 nickname: row.nickname || ('Üye_' + id.slice(-4)),
@@ -2031,10 +2158,14 @@
       if (countEl) countEl.textContent = `${totalFamilyTrees} / ${targetGoal} Ağaç (%${pct})`;
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (tagsEl) {
-        tagsEl.innerHTML = members.slice(0, 6).map(m => {
-          const icon = m.role === 'child' ? '🧒' : '🧑';
-          return `<span class="family-member-chip">${icon} ${escapeHtml(m.nickname)}: ${m.trees} 🌳</span>`;
-        }).join('');
+        if (members.length === 0) {
+          tagsEl.innerHTML = `<span class="family-member-chip">Profil girişi yapıldığında aile korusu listelenir</span>`;
+        } else {
+          tagsEl.innerHTML = members.slice(0, 6).map(m => {
+            const icon = m.role === 'child' ? '🧒' : '🧑';
+            return `<span class="family-member-chip">${icon} ${escapeHtml(m.nickname)}: ${m.trees} 🌳</span>`;
+          }).join('');
+        }
       }
     }
 
@@ -2082,6 +2213,10 @@
     }
 
     function claimFamilyReward(rewardId) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
       const rewards = getFamilyRewardsList();
       const rw = rewards.find(r => r.id === rewardId);
       if (!rw) return;
@@ -2118,7 +2253,7 @@
       }
 
       container.innerHTML = rewards.map(rw => {
-        const canClaim = availTrees >= rw.costTrees;
+        const canClaim = hasRegisteredProfile() && sessionAuthenticated && availTrees >= rw.costTrees;
         return `
           <div class="reward-list-item">
             <div>
@@ -2126,7 +2261,7 @@
               <div style="font-size:0.68rem;color:#fde047;">Gereken: ${rw.costTrees} 🌳</div>
             </div>
             <button type="button" class="reward-claim-btn" ${canClaim ? '' : 'disabled'} onclick="claimFamilyReward('${rw.id}')">
-              ${canClaim ? 'Ödülü Al' : `${rw.costTrees - availTrees} 🌳 eksik`}
+              ${canClaim ? 'Ödülü Al' : `${Math.max(0, rw.costTrees - availTrees)} 🌳 eksik`}
             </button>
           </div>
         `;
@@ -2134,11 +2269,14 @@
     }
 
     function verifyParentAccess() {
-      if (getProfileRole() === 'adult' && hasRegisteredProfile()) return true;
-      const savedParentPin = localStorage.getItem('ekranbagi_parent_pin') || getProfilePin();
-      if (!savedParentPin) {
-        alert('Önce Yetişkin / Ebeveyn profili ile 4 haneli bir PIN oluşturmalısın.');
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
         openNicknameModal();
+        return false;
+      }
+      if (getProfileRole() === 'adult') return true;
+      const savedParentPin = localStorage.getItem('ekranbagi_parent_pin') || '';
+      if (!savedParentPin) {
+        alert('Ebeveyn PIN kodu tanımlanmamış. Yetişkin / Ebeveyn profili ile giriş yapın.');
         return false;
       }
       const entered = prompt('Ebeveyn ayarlarını açmak için 4 haneli Ebeveyn PIN kodunu girin:');
@@ -2234,6 +2372,9 @@
     }
 
     function isGameBlockedByParentRule() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        return '🔐 Önce PIN ile profil girişi yapmalısın!';
+      }
       const rules = getParentalRules();
       if (isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted()) {
         return '🎯 Önce bugünkü Gerçek Dünya Mola Görevi tamamlamalısın!';
@@ -2248,7 +2389,7 @@
     function applyParentalRulesToGames() {
       const lockNote = document.getElementById('questFirstLockNote');
       const rules = getParentalRules();
-      const needQuest = isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted();
+      const needQuest = hasRegisteredProfile() && sessionAuthenticated && isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted();
       if (lockNote) {
         lockNote.style.display = needQuest ? 'block' : 'none';
       }
@@ -2321,7 +2462,7 @@
       const bar = document.getElementById('kidsBadgesBar');
       if (!bar) return;
       const trees = getForestCollection().length;
-      const questsDone = parseInt(getScopedItem('ekranbagi_quest_total_done', true) || '0', 10);
+      const questsDone = parseInt(getScopedItem('ekranbagi_quest_total_done', false) || '0', 10);
       const questStreak = parseInt(getScopedItem('ekranbagi_quest_streak', false) || '0', 10);
       const earlySleepCount = parseInt(getScopedItem('ekranbagi_early_sleep_days', false) || '0', 10);
 
@@ -2742,7 +2883,7 @@
         banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
       }
 
-      if (isChildProfile() && rules.eveningSleepLockForKids && isLate) {
+      if (hasRegisteredProfile() && sessionAuthenticated && isChildProfile() && rules.eveningSleepLockForKids && isLate) {
         if (sleepCard) sleepCard.style.display = 'block';
         if (gamesCard) gamesCard.style.display = 'none';
       } else {
@@ -2750,7 +2891,8 @@
         if (gamesCard) gamesCard.style.display = 'block';
       }
 
-      // 21:00 öncesi son kontrol yapıldıysa ertesi gün erken uyku rozeti ver
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+
       const todayStr = getLocalDateStr(0);
       if (hour < 21) {
         setScopedItem('ekranbagi_last_daytime_check', todayStr);
@@ -2766,7 +2908,7 @@
 
     const DAILY_MAX_GAME_MINUTES = 30;
     let gameActiveInterval = null;
-    let gameAudienceMode = getScopedItem('ekranbagi_audience_mode', true) || (isChildProfile() ? 'kids' : 'normal');
+    let gameAudienceMode = getScopedItem('ekranbagi_audience_mode', false) || (isChildProfile() ? 'kids' : 'normal');
 
     function isKidsMode() {
       return gameAudienceMode === 'kids';
@@ -2774,20 +2916,24 @@
 
     function getModeStorageKey(baseKey, modeOverride = null) {
       const m = modeOverride || (isKidsMode() ? 'kids' : 'normal');
-      return `${baseKey}_${m}__${deviceId}`;
+      const idPart = deviceId || 'locked_profile';
+      return `${baseKey}_${m}__${idPart}`;
     }
 
     function getModeInt(baseKey, fallbackVal = 0) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return fallbackVal;
       const scoped = localStorage.getItem(getModeStorageKey(baseKey));
       if (scoped !== null) return parseInt(scoped, 10) || fallbackVal;
       return fallbackVal;
     }
 
     function setModeVal(baseKey, val) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       localStorage.setItem(getModeStorageKey(baseKey), String(val));
     }
 
     function getModeStr(baseKey) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return null;
       return localStorage.getItem(getModeStorageKey(baseKey));
     }
 
@@ -2799,12 +2945,10 @@
     }
 
     function setGameAudienceMode(mode, forceAuto = false) {
-      if (forceAuto) {
-        gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
-      } else {
-        gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
+      gameAudienceMode = mode === 'kids' ? 'kids' : 'normal';
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        setScopedItem('ekranbagi_audience_mode', gameAudienceMode);
       }
-      setScopedItem('ekranbagi_audience_mode', gameAudienceMode);
 
       memLevel = getModeInt('ekranbagi_mem_best', 1);
       motifLevel = getModeInt('ekranbagi_motif_best', 1);
@@ -2820,7 +2964,7 @@
       if (descEl) {
         descEl.innerHTML = isKidsMode()
           ? `👨‍👩‍👧 <b>Aile / Çocuk Dostu Mod:</b> Daha sakin süreler, sade kelime ve motif turları. Günlük toplam oyun süresi <b>${maxMins} dk</b> ile sınırlıdır.`
-          : `Günlük <b>${maxMins} dakika</b> oyun hakkın bulunur; süre bittiğinde oyunlar yarın sıfırlanana kadar oynanamaz.`;
+          : `Günlük <b>${maxMins} dakika</b> oyun hakkın bulunur; süre dolduğunda oyunlar yarın sıfırlanana kadar oynanamaz.`;
       }
 
       updateGameQuotaBadge();
@@ -2828,6 +2972,10 @@
     }
 
     function resetCurrentModeGameStats() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
       const modeLabel = isKidsMode() ? 'Aile / Çocuk Dostu' : 'Yetişkin / Standart';
       const confirmed = confirm(`"${modeLabel}" modundaki tüm oyun seviyelerini, rekorları ve serileri sıfırlamak istiyor musun? (Diğer modun kayıtları korunur)`);
       if (!confirmed) return;
@@ -2846,9 +2994,6 @@
 
       keysToClear.forEach(baseKey => {
         localStorage.removeItem(getModeStorageKey(baseKey));
-        if (!isKidsMode()) {
-          localStorage.removeItem(baseKey);
-        }
       });
 
       memLevel = 1;
@@ -2875,6 +3020,7 @@
     }
 
     function addGameUsageSeconds(secs) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       const todayStr = getLocalDateStr(0);
       const secsKey = 'ekranbagi_game_time_' + todayStr + '_secs';
       const currentSecs = parseInt(getScopedItem(secsKey, false) || '0', 10) + secs;
@@ -2884,6 +3030,7 @@
     }
 
     function recordGameRound(won = true) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       const rounds = getModeInt('ekranbagi_game_rounds', 0) + 1;
       setModeVal('ekranbagi_game_rounds', rounds);
 
@@ -2968,6 +3115,10 @@
     }
 
     function checkGameQuota() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return false;
+      }
       if (isGameBlockedByParentRule()) return false;
       return getGameUsageToday() < getMaxGameMinutesToday();
     }
@@ -3055,7 +3206,7 @@
 
     function openWordHuntGame() {
       if (!checkGameQuota()) {
-        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.');
         return;
       }
       if (wordHuntTimerInterval) clearInterval(wordHuntTimerInterval);
@@ -3219,7 +3370,7 @@
 
     function openMotifMatchGame() {
       if (!checkGameQuota()) {
-        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.');
         return;
       }
       motifLevel = getModeInt('ekranbagi_motif_best', 1);
@@ -3331,7 +3482,7 @@
 
     function openSchulteGame() {
       if (!checkGameQuota()) {
-        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.');
         return;
       }
       schulteGridSize = 3;
@@ -3438,7 +3589,7 @@
 
     function openMemoryGame() {
       if (!checkGameQuota()) {
-        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.');
         return;
       }
       memLevel = getModeInt('ekranbagi_mem_best', 1);
@@ -3565,7 +3716,7 @@
 
     function openStroopGame() {
       if (!checkGameQuota()) {
-        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu! Yarın tekrar oynayabilirsin.');
+        alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.');
         return;
       }
       startGameTimer();
@@ -3746,6 +3897,7 @@
     }
 
     function getForestCollection() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return [];
       const currentWeek = getCurrentWeekKey();
       const savedWeek = localStorage.getItem('ekranbagi_forest_week');
 
@@ -3787,6 +3939,7 @@
     }
 
     function saveForestCollection(list) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       localStorage.setItem('ekranbagi_forest_week', getCurrentWeekKey());
       localStorage.setItem('ekranbagi_forest', JSON.stringify(list));
       updateForestBadge();
@@ -3831,6 +3984,10 @@
     function closeForestModal() { document.getElementById('forestModal').classList.remove('open'); }
 
     function startForest(minutes) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
       const startTime = Date.now();
       const endTime = startTime + minutes * 60000;
       const reward = getForestReward(minutes);
@@ -3888,6 +4045,7 @@
     }
 
     function checkForestStatusOnVisible() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       const raw = localStorage.getItem('ekranbagi_active_forest');
       if (!raw) return;
       const ch = JSON.parse(raw);
@@ -3901,7 +4059,7 @@
     function renderForestUI() {
       updateForestBadge();
       renderLiveForestScene();
-      const raw = localStorage.getItem('ekranbagi_active_forest');
+      const raw = (hasRegisteredProfile() && sessionAuthenticated) ? localStorage.getItem('ekranbagi_active_forest') : null;
       const idleEl = document.getElementById('forestIdleArea');
       const activeEl = document.getElementById('forestActiveArea');
 
@@ -3978,22 +4136,24 @@
         }
       } catch(e) {}
 
-      let myPrevTrees = parseInt(localStorage.getItem('ekranbagi_my_week_trees_' + prevWeek) || '0', 10);
-      let dailySumPrev = 0;
-      for (let i = 1; i <= 14; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        if (getWeekKeyForDate(d) === prevWeek) {
-          const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          try {
-            const rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + dStr));
-            if (rec && rec.tree_count) dailySumPrev += rec.tree_count;
-          } catch(e) {}
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        let myPrevTrees = parseInt(localStorage.getItem('ekranbagi_my_week_trees_' + prevWeek) || '0', 10);
+        let dailySumPrev = 0;
+        for (let i = 1; i <= 14; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          if (getWeekKeyForDate(d) === prevWeek) {
+            const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            try {
+              const rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + dStr));
+              if (rec && rec.tree_count) dailySumPrev += rec.tree_count;
+            } catch(e) {}
+          }
         }
-      }
-      myPrevTrees = Math.max(myPrevTrees, dailySumPrev);
-      if (myPrevTrees > 0) {
-        candidateMap[deviceId] = { nickname: getNickname(), trees: myPrevTrees };
+        myPrevTrees = Math.max(myPrevTrees, dailySumPrev);
+        if (myPrevTrees > 0) {
+          candidateMap[deviceId] = { nickname: getNickname(), trees: myPrevTrees };
+        }
       }
 
       if (navigator.onLine) {
@@ -4005,6 +4165,7 @@
           const remotePrevMap = {};
           data.forEach(row => {
             const id = row.device_id;
+            if (!id || id.startsWith('dev_')) return;
             if (!remotePrevMap[id]) {
               remotePrevMap[id] = {
                 nickname: row.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
@@ -4014,9 +4175,6 @@
             if (row.nickname) remotePrevMap[id].nickname = row.nickname;
             remotePrevMap[id].trees += (row.tree_count || 0);
           });
-          if (remotePrevMap[deviceId] && myPrevTrees > remotePrevMap[deviceId].trees) {
-            remotePrevMap[deviceId].trees = myPrevTrees;
-          }
           candidateMap = { ...candidateMap, ...remotePrevMap };
         }
       }
@@ -4049,7 +4207,9 @@
       if (trees > 0 && name) {
         nameEl.textContent = name;
         treesEl.textContent = `🏆 ${trees} ağaç`;
-        if (myTrees >= trees) {
+        if (!hasRegisteredProfile() || !sessionAuthenticated) {
+          gapEl.textContent = '🔐 Kendi konumunu görmek için PIN ile giriş yap.';
+        } else if (myTrees >= trees) {
           gapEl.textContent = '✨ Bu haftanın yarışında zirvedesin!';
         } else {
           const diff = trees - myTrees;
@@ -4069,12 +4229,14 @@
       const cacheKey = 'ekranbagi_weekly_champ_' + weekKey;
 
       let candidateMap = {};
-      const myWeeklyTrees = getWeeklyTotalTreesCount();
+      const myWeeklyTrees = (hasRegisteredProfile() && sessionAuthenticated) ? getWeeklyTotalTreesCount() : 0;
 
-      candidateMap[deviceId] = {
-        nickname: getNickname(),
-        trees: myWeeklyTrees
-      };
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        candidateMap[deviceId] = {
+          nickname: getNickname(),
+          trees: myWeeklyTrees
+        };
+      }
 
       if (navigator.onLine) {
         const { data } = await sbSelectDailyChecks(
@@ -4085,6 +4247,7 @@
           const remoteMap = {};
           data.forEach(row => {
             const id = row.device_id;
+            if (!id || id.startsWith('dev_')) return;
             if (!remoteMap[id]) {
               remoteMap[id] = {
                 nickname: row.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
@@ -4146,6 +4309,16 @@
     }
 
     function getTodayData() {
+      const emptyTemplate = {
+        view_count: 0,
+        tree_count: 0,
+        hourly_counts: new Array(24).fill(0),
+        reasons: { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 },
+        total_minutes: 0,
+        last_opened: null
+      };
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return emptyTemplate;
+
       const todayStr = getLocalDateStr(0);
       let data = null;
       try {
@@ -4154,14 +4327,7 @@
       } catch(e) {}
 
       if (!data) {
-        data = {
-          view_count: 0,
-          tree_count: 0,
-          hourly_counts: new Array(24).fill(0),
-          reasons: { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 },
-          total_minutes: 0,
-          last_opened: null
-        };
+        data = { ...emptyTemplate, hourly_counts: new Array(24).fill(0), reasons: { ...emptyTemplate.reasons } };
       }
       if (!data.reasons) data.reasons = {};
       if (typeof data.tree_count !== 'number') data.tree_count = 0;
@@ -4176,6 +4342,7 @@
     }
 
     function getMergedDayRecord(dateStr) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return null;
       const cached = monthlyHistoryCache[dateStr] || null;
       let localRec = null;
       try {
@@ -4217,6 +4384,7 @@
     }
 
     function getWeeklyTotalTreesCount() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return 0;
       const weekKey = getCurrentWeekKey();
       let dailySum = 0;
       for (let i = 0; i < 7; i++) {
@@ -4265,6 +4433,11 @@
     }
 
     async function syncToSupabase(localData) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated || !deviceId || deviceId.startsWith('dev_')) {
+        updateSyncStatusUI();
+        return;
+      }
+
       const todayStr = getLocalDateStr(0);
       const safeLastOpened = localData.last_opened || new Date().toISOString();
 
@@ -4309,6 +4482,7 @@
     }
 
     function updateActiveTime() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return getTodayData();
       const now = Date.now();
       const elapsedMins = Math.floor((now - sessionStartTime) / 60000);
       let localData = getTodayData();
@@ -4322,6 +4496,11 @@
     }
 
     async function recordCheck(force = false) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
+
       const now = Date.now();
       if (!force && (now - lastTriggerTime < 5000)) return;
       lastTriggerTime = now;
@@ -4344,6 +4523,10 @@
     }
 
     async function logReason(reasonName, btnElement) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
       if (reasonLoggedThisSession) return;
       reasonLoggedThisSession = true;
 
@@ -4375,6 +4558,8 @@
         if (diffMins < 1) document.getElementById('lastElapsed').textContent = 'Az önce kontrol ettin';
         else if (diffMins < 60) document.getElementById('lastElapsed').textContent = `Son bakıştan ${diffMins} dk geçti`;
         else document.getElementById('lastElapsed').textContent = `Son bakıştan ${Math.floor(diffMins/60)} sa ${diffMins%60} dk geçti`;
+      } else if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        document.getElementById('lastElapsed').textContent = 'PIN girişi bekleniyor';
       }
 
       const barsContainer = document.getElementById('heatmapBars');
@@ -4386,400 +4571,460 @@
         if (val > peakV) { peakV = val; peakH = idx; }
         const bar = document.createElement('div');
         bar.className = 'bar' + (val > 0 ? ' active' : '');
-        bar.style.height = Math.max(8, Math.round((val / maxVal) * 100)) + '%';
+        bar.style.height = `${Math.max(6, (val / maxVal) * 100)}%`;
+        bar.title = `${String(idx).padStart(2, '0')}:00 → ${val} bakış`;
         barsContainer.appendChild(bar);
       });
 
-      document.getElementById('peakHour').textContent = `${String(peakH).padStart(2, '0')}:00`;
+      document.getElementById('peakHour').textContent = peakV > 0 ? `${String(peakH).padStart(2, '0')}:00` : '--:00';
       document.getElementById('microTip').textContent = TIPS[data.view_count % TIPS.length];
     }
 
-    function updateSummaryMetricsFromLocal() {
-      const yStr = getLocalDateStr(-1);
-      const yRec = getMergedDayRecord(yStr);
-      if (yRec) {
-        document.getElementById('compareBadge').textContent = `Dün toplam: ${yRec.view_count} kez`;
-      } else {
-        document.getElementById('compareBadge').textContent = `Dün: --`;
-      }
-
-      let activeDays = 0;
-      let totalViews7 = 0;
-      for (let i = 0; i < 7; i++) {
-        const rec = getMergedDayRecord(getLocalDateStr(-i));
-        if (rec && (rec.view_count > 0 || rec.tree_count > 0)) {
-          activeDays++;
-          totalViews7 += (rec.view_count || 0);
-        }
-      }
-      if (activeDays > 0) {
-        document.getElementById('weeklyAvg').textContent = `${Math.round(totalViews7 / activeDays)} kez`;
-      } else {
-        document.getElementById('weeklyAvg').textContent = `--`;
-      }
-    }
-
     async function fetchHistoryStats() {
-      updateSummaryMetricsFromLocal();
-
-      if (!navigator.onLine) return;
-      const { data, error } = await sbSelectDailyChecks(
-        `select=check_date,view_count,tree_count,total_minutes,reasons,hourly_counts&device_id=eq.${encodeURIComponent(deviceId)}&check_date=gte.${getLocalDateStr(-60)}`
-      );
-
-      if (error) {
-        console.warn('Geçmiş verileri okuma hatası:', error.message || error);
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        document.getElementById('compareBadge').textContent = 'Dün: --';
+        document.getElementById('weeklyAvg').textContent = '--';
+        renderCalendar();
         return;
       }
 
-      if (data && data.length > 0) {
-        data.forEach(row => {
-          monthlyHistoryCache[row.check_date] = {
-            view_count: row.view_count,
-            tree_count: row.tree_count || 0,
-            total_minutes: row.total_minutes || 0,
-            reasons: row.reasons || {},
-            hourly_counts: row.hourly_counts || new Array(24).fill(0)
-          };
-
-          try {
-            const localKey = 'ekranbagi_data_' + row.check_date;
-            const existingLocal = JSON.parse(localStorage.getItem(localKey) || 'null');
-            if (!existingLocal || (row.tree_count || 0) > (existingLocal.tree_count || 0) || (row.view_count || 0) > (existingLocal.view_count || 0)) {
-              localStorage.setItem(localKey, JSON.stringify({
-                view_count: Math.max((existingLocal && existingLocal.view_count) || 0, row.view_count || 0),
-                tree_count: Math.max((existingLocal && existingLocal.tree_count) || 0, row.tree_count || 0),
-                total_minutes: Math.max((existingLocal && existingLocal.total_minutes) || 0, row.total_minutes || 0),
-                reasons: (existingLocal && existingLocal.reasons) || row.reasons || {},
-                hourly_counts: (existingLocal && existingLocal.hourly_counts) || row.hourly_counts || new Array(24).fill(0),
-                last_opened: (existingLocal && existingLocal.last_opened) || null
-              }));
-            }
-          } catch(e) {}
-        });
-
-        const todayStr = getLocalDateStr(0);
-        if (data.some(r => r.check_date === todayStr)) {
-          renderUI(getTodayData(), getTodayData().last_opened);
-        }
-        updateSummaryMetricsFromLocal();
-        renderCalendar();
-      }
-    }
-
-    let currentRankTab = 'daily';
-    let currentRankRoleFilter = 'all';
-    function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab('daily'); }
-    function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
-    function switchRankTab(tab) {
-      currentRankTab = tab;
-      document.getElementById('rankDaily').className = 'report-tab' + (tab === 'daily' ? ' active' : '');
-      document.getElementById('rankWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
-      document.getElementById('rankMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
-      loadLeaderboardData();
-    }
-    function switchRankRoleFilter(roleFilter) {
-      currentRankRoleFilter = roleFilter;
-      document.getElementById('rankFilterAll').className = 'report-tab' + (roleFilter === 'all' ? ' active' : '');
-      document.getElementById('rankFilterAdult').className = 'report-tab' + (roleFilter === 'adult' ? ' active' : '');
-      document.getElementById('rankFilterChild').className = 'report-tab' + (roleFilter === 'child' ? ' active' : '');
-      loadLeaderboardData();
-    }
-
-    function getUserBadge(userObj) {
-      if (userObj.totalTrees >= 10) return '🌲 Orman Ustası';
-      if (userObj.totalTrees >= 3) return '🌿 Odak Sever';
-      if (userObj.days >= 3) return '📅 Düzenli Katılımcı';
-      return '🌱 Yeni Fidan';
-    }
-
-    function getLocalPeriodTotals(daysCount) {
-      let trees = 0;
-      let mins = 0;
-      let activeDays = 0;
-      for (let i = 0; i < daysCount; i++) {
-        const rec = getMergedDayRecord(getLocalDateStr(-i));
-        if (rec) {
-          trees += (rec.tree_count || 0);
-          mins += (rec.total_minutes || 0);
-          if ((rec.tree_count || 0) > 0 || (rec.view_count || 0) > 0) activeDays++;
-        }
-      }
-      return { trees, mins, activeDays: Math.max(1, activeDays) };
-    }
-
-    async function loadLeaderboardData() {
-      const container = document.getElementById('leaderboardContent');
-      container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Sıralama yükleniyor...</div>`;
       const todayStr = getLocalDateStr(0);
-      const startDate = currentRankTab === 'daily'
-        ? todayStr
-        : currentRankTab === 'weekly'
-          ? getCurrentWeekKey()
-          : getLocalDateStr(-29);
+      const yesterdayStr = getLocalDateStr(-1);
+      const startDateStr = getLocalDateStr(-35);
+      const localToday = getTodayData();
 
-      let userMap = {};
-
-      const todayData = getTodayData();
-      const monthlyLocal = getLocalPeriodTotals(30);
-      const myLocalTrees = currentRankTab === 'daily'
-        ? Math.max(todayData.tree_count || 0, getTodayForestCollectionCount())
-        : currentRankTab === 'weekly'
-          ? getWeeklyTotalTreesCount()
-          : Math.max(monthlyLocal.trees, getForestCollection().length);
-
-      const myLocalMins = currentRankTab === 'daily'
-        ? (todayData.total_minutes || 0)
-        : monthlyLocal.mins;
-
-      const myLocalDays = currentRankTab === 'daily' ? 1 : monthlyLocal.activeDays;
-
-      userMap[deviceId] = {
-        device_id: deviceId,
-        nickname: getNickname(),
-        totalTrees: myLocalTrees,
-        totalMins: myLocalMins,
-        days: myLocalDays
-      };
+      let yesterdayCount = null;
+      let total7Days = 0;
+      let daysWithData = 0;
 
       if (navigator.onLine) {
-        const params = currentRankTab === 'daily'
-          ? `select=device_id,nickname,tree_count,total_minutes,check_date&check_date=eq.${todayStr}`
-          : `select=device_id,nickname,tree_count,total_minutes,check_date&check_date=gte.${startDate}`;
+        const { data, error } = await sbSelectDailyChecks(
+          `select=check_date,view_count,tree_count,total_minutes,reasons,hourly_counts&device_id=eq.${encodeURIComponent(deviceId)}&check_date=gte.${startDateStr}`
+        );
 
-        const { data } = await sbSelectDailyChecks(params);
-
-        if (data && data.length > 0) {
-          const remoteMap = {};
-          data.forEach(r => {
-            const id = r.device_id;
-            if (!remoteMap[id]) {
-              remoteMap[id] = {
-                device_id: id,
-                nickname: r.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
-                totalTrees: 0,
-                totalMins: 0,
-                days: 0
-              };
-            }
-            if (r.nickname) remoteMap[id].nickname = r.nickname;
-            remoteMap[id].totalTrees += (r.tree_count || 0);
-            remoteMap[id].totalMins += (r.total_minutes || 0);
-            remoteMap[id].days += 1;
+        if (!error && data) {
+          monthlyHistoryCache = {};
+          data.forEach(row => {
+            monthlyHistoryCache[row.check_date] = {
+              view_count: row.view_count || 0,
+              tree_count: row.tree_count || 0,
+              total_minutes: row.total_minutes || 0,
+              reasons: row.reasons || {},
+              hourly_counts: row.hourly_counts || new Array(24).fill(0)
+            };
           });
 
-          if (remoteMap[deviceId]) {
-            remoteMap[deviceId].totalTrees = Math.max(remoteMap[deviceId].totalTrees, myLocalTrees);
-            remoteMap[deviceId].totalMins = Math.max(remoteMap[deviceId].totalMins, myLocalMins);
-            remoteMap[deviceId].days = Math.max(remoteMap[deviceId].days, myLocalDays);
+          const remoteToday = monthlyHistoryCache[todayStr];
+          if (remoteToday) {
+            const mergedCount = Math.max(localToday.view_count || 0, remoteToday.view_count || 0);
+            const mergedTrees = Math.max(localToday.tree_count || 0, remoteToday.tree_count || 0, getTodayForestCollectionCount());
+            const mergedMins = Math.max(localToday.total_minutes || 0, remoteToday.total_minutes || 0);
+            const mergedReasons = { ...(remoteToday.reasons || {}), ...(localToday.reasons || {}) };
+            Object.keys(remoteToday.reasons || {}).forEach(k => {
+              mergedReasons[k] = Math.max(mergedReasons[k] || 0, remoteToday.reasons[k] || 0);
+            });
+
+            localToday.view_count = mergedCount;
+            localToday.tree_count = mergedTrees;
+            localToday.total_minutes = mergedMins;
+            localToday.reasons = mergedReasons;
+            localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(localToday));
+            renderUI(localToday, localToday.last_opened);
           }
-          userMap = { ...userMap, ...remoteMap };
+
+          renderCalendar();
         }
       }
 
-      const sorted = Object.values(userMap)
-        .map(u => ({ ...u, role: inferRoleFromDeviceId(u.device_id) }))
-        .filter(u => currentRankRoleFilter === 'all' || u.role === currentRankRoleFilter)
-        .sort((a, b) => {
-          if (b.totalTrees !== a.totalTrees) return b.totalTrees - a.totalTrees;
-          return a.totalMins - b.totalMins;
-        });
-
-      if (sorted.length === 0) {
-        container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px; font-size: 0.8rem;">Bu kategoride henüz kayıt bulunmuyor.</div>`;
-        return;
+      for (let i = 0; i < 7; i++) {
+        const dStr = getLocalDateStr(-i);
+        const rec = getMergedDayRecord(dStr);
+        if (rec) {
+          total7Days += (rec.view_count || 0);
+          daysWithData++;
+        }
+        if (dStr === yesterdayStr && rec) {
+          yesterdayCount = rec.view_count || 0;
+        }
       }
 
-      let html = '<div class="rank-list">';
-      sorted.forEach((u, idx) => {
-        const isMe = u.device_id === deviceId;
-        const roleTag = u.role === 'child' ? '🧒 Çocuk' : '🧑 Yetişkin';
-        const posClass = idx === 0 ? 'rank-pos top1' : idx === 1 ? 'rank-pos top2' : idx === 2 ? 'rank-pos top3' : 'rank-pos';
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1);
-        html += `
-          <div class="rank-item ${isMe ? 'me' : ''}">
-            <div class="rank-left">
-              <div class="${posClass}">${medal}</div>
-              <div>
-                <div class="rank-name">${escapeHtml(u.nickname)} <span style="font-size:0.68rem;color:#7dd3fc;">(${roleTag})</span> ${isMe ? '(Sen)' : ''}</div>
-                <div class="rank-sub">${u.days} aktif gün</div>
-                <div class="rank-badge-pill">${getUserBadge(u)}</div>
-              </div>
-            </div>
-            <div class="rank-right">
-              <div class="rank-trees">🌳 ${u.totalTrees} ağaç</div>
-              <div class="rank-mins">${u.totalMins} dk</div>
-            </div>
-          </div>
-        `;
-      });
-      container.innerHTML = html + '</div>';
-    }
+      const todayCountNow = getTodayData().view_count || 0;
+      const badgeEl = document.getElementById('compareBadge');
+      if (yesterdayCount !== null) {
+        const diff = todayCountNow - yesterdayCount;
+        if (diff < 0) badgeEl.textContent = `Dün: ${yesterdayCount} (${diff} azaldı ↓)`;
+        else if (diff > 0) badgeEl.textContent = `Dün: ${yesterdayCount} (+${diff} arttı ↑)`;
+        else badgeEl.textContent = `Dün: ${yesterdayCount} (Aynı)`;
+      } else {
+        badgeEl.textContent = `Dün: Kayıt yok`;
+      }
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      document.getElementById('weeklyAvg').textContent = daysWithData > 0 ? Math.round(total7Days / daysWithData) : '--';
     }
-
-    function changeMonth(delta) { currentCalDate.setMonth(currentCalDate.getMonth() + delta); renderCalendar(); }
 
     function renderCalendar() {
-      const year = currentCalDate.getFullYear(), month = currentCalDate.getMonth();
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
       document.getElementById('calMonthTitle').textContent = `${MONTHS_TR[month]} ${year}`;
+
       const grid = document.getElementById('calGrid');
       grid.innerHTML = '';
 
-      const firstDay = new Date(year, month, 1).getDay();
-      const startOffset = firstDay === 0 ? 6 : firstDay - 1;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      let startWeekday = firstDay.getDay();
+      startWeekday = startWeekday === 0 ? 6 : startWeekday - 1;
+
       const todayStr = getLocalDateStr(0);
 
-      for (let i = 0; i < startOffset; i++) {
-        grid.appendChild(Object.assign(document.createElement('div'), { className: 'cal-day empty' }));
+      for (let i = 0; i < startWeekday; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'cal-day empty';
+        grid.appendChild(emptyCell);
       }
 
-      for (let day = 1; day <= daysInMonth; day++) {
+      for (let day = 1; day <= lastDay.getDate(); day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const cell = document.createElement('div');
-        cell.className = 'cal-day' + (dateStr === todayStr ? ' today' : '');
-
-        const rec = getMergedDayRecord(dateStr);
+        const rec = (hasRegisteredProfile() && sessionAuthenticated) ? getMergedDayRecord(dateStr) : null;
         const trees = (rec && rec.tree_count) ? rec.tree_count : 0;
-        if (trees > 0) {
-          cell.classList.add('has-trees');
-          cell.innerHTML = `<span>${day}</span><span class="cal-tree-pill">🌳 ${trees}</span>`;
-        } else {
-          cell.innerHTML = `<span>${day}</span>`;
-        }
 
-        cell.onclick = () => openDayDetailModal(dateStr, day, month, year, rec);
+        const cell = document.createElement('div');
+        cell.className = 'cal-day' + (dateStr === todayStr ? ' today' : '') + (trees > 0 ? ' has-trees' : '');
+        cell.innerHTML = `<span>${day}</span>` + (trees > 0 ? `<span class="cal-tree-pill">🌳${trees}</span>` : '');
+        cell.onclick = () => openDayDetailModal(dateStr, day, month, year);
         grid.appendChild(cell);
       }
     }
 
-    function openDayDetailModal(dateStr, day, month, year, rec) {
-      document.getElementById('dayModalTitle').textContent = `${day} ${MONTHS_TR[month]} ${year} Analizi`;
-      const contentEl = document.getElementById('dayModalContent');
-      const freshRec = getMergedDayRecord(dateStr) || rec;
-      if (!freshRec || (!freshRec.view_count && !freshRec.tree_count)) {
-        contentEl.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Bu güne ait kayıtlı veri bulunmuyor.</div>`;
-      } else {
-        contentEl.innerHTML = `
-          <div class="day-stat-grid">
-            <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #6ee7b7;">🌳 ${freshRec.tree_count || 0}</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Bakış Sayısı</div><div class="day-stat-val">${freshRec.view_count || 0} kez</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${freshRec.total_minutes || 0} dk</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Odak Durumu</div><div class="day-stat-val" style="font-size: 0.9rem;">${(freshRec.tree_count || 0) > 0 ? '🌲 Aktif' : '🌱 Beklemede'}</div></div>
-          </div>
-          ${buildReasonBreakdownHtml(freshRec.reasons)}
-        `;
+    function changeMonth(delta) {
+      currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function openDayDetailModal(dateStr, day, month, year) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
       }
+      document.getElementById('dayModalTitle').textContent = `${day} ${MONTHS_TR[month]} ${year}`;
+      const rec = getMergedDayRecord(dateStr) || { view_count: 0, tree_count: 0, total_minutes: 0, reasons: {} };
+
+      document.getElementById('dayModalContent').innerHTML = `
+        <div class="day-stat-grid">
+          <div class="day-stat-box"><div class="day-stat-label">Ekran Bakışı</div><div class="day-stat-val">${rec.view_count || 0}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val">🌳 ${rec.tree_count || 0}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Aktif Süre</div><div class="day-stat-val">${rec.total_minutes || 0} dk</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Tarih</div><div class="day-stat-val" style="font-size:0.88rem;">${dateStr}</div></div>
+        </div>
+        ${buildReasonBreakdownHtml(rec.reasons)}
+      `;
       document.getElementById('dayDetailModal').classList.add('open');
     }
 
     function closeDayDetailModal() { document.getElementById('dayDetailModal').classList.remove('open'); }
 
-    async function openReportModal() {
-      switchReportTab('weekly');
+    let currentReportTab = 'weekly';
+    function openReportModal() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        return;
+      }
       document.getElementById('reportModal').classList.add('open');
-      await fetchHistoryStats();
-      const isMonthly = document.getElementById('tabMonthly').classList.contains('active');
-      renderReportContent(isMonthly ? 30 : 7);
+      switchReportTab(currentReportTab);
     }
     function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
 
     function switchReportTab(tab) {
+      currentReportTab = tab;
       document.getElementById('tabWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
       document.getElementById('tabMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
-      renderReportContent(tab === 'weekly' ? 7 : 30);
-    }
 
-    function renderReportContent(daysCount) {
-      let totalV = 0, totalM = 0, totalT = 0;
-      const mergedReasons = {};
+      const daysCount = tab === 'weekly' ? 7 : 30;
+      let totalViews = 0, totalTrees = 0, totalMins = 0, activeDays = 0;
+      const combinedReasons = {};
 
       for (let i = 0; i < daysCount; i++) {
-        const rec = getMergedDayRecord(getLocalDateStr(-i));
+        const dStr = getLocalDateStr(-i);
+        const rec = getMergedDayRecord(dStr);
         if (rec) {
-          totalV += (rec.view_count || 0);
-          totalM += (rec.total_minutes || 0);
-          totalT += (rec.tree_count || 0);
+          totalViews += (rec.view_count || 0);
+          totalTrees += (rec.tree_count || 0);
+          totalMins += (rec.total_minutes || 0);
+          if ((rec.view_count || 0) > 0 || (rec.tree_count || 0) > 0) activeDays++;
           if (rec.reasons) {
             Object.keys(rec.reasons).forEach(k => {
-              mergedReasons[k] = (mergedReasons[k] || 0) + (rec.reasons[k] || 0);
+              combinedReasons[k] = (combinedReasons[k] || 0) + (rec.reasons[k] || 0);
             });
           }
         }
       }
+
+      const avgViews = activeDays > 0 ? Math.round(totalViews / activeDays) : 0;
+
       document.getElementById('reportModalContent').innerHTML = `
         <div class="day-stat-grid">
-          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color: #6ee7b7;">🌳 ${totalT}</div></div>
-          <div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${totalV}</div></div>
-          <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${totalM} dk</div></div>
-          <div class="day-stat-box"><div class="day-stat-label">Günlük Ort. Ağaç</div><div class="day-stat-val">${(totalT / daysCount).toFixed(1)}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Toplam Bakış (${daysCount} Gün)</div><div class="day-stat-val">${totalViews}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Günlük Ortalama</div><div class="day-stat-val">${avgViews}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val">🌳 ${totalTrees}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Toplam Aktif Süre</div><div class="day-stat-val">${totalMins} dk</div></div>
         </div>
-        ${buildReasonBreakdownHtml(mergedReasons)}
+        ${buildReasonBreakdownHtml(combinedReasons)}
       `;
     }
 
-    window.addEventListener('online', () => {
+    let currentRankTab = 'daily';
+    let currentRankRoleFilter = 'all';
+
+    function openLeaderboardModal() {
+      document.getElementById('leaderboardModal').classList.add('open');
+      switchRankTab(currentRankTab);
+    }
+    function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
+
+    function switchRankRoleFilter(roleFilter) {
+      currentRankRoleFilter = roleFilter || 'all';
+      ['all', 'adult', 'child'].forEach(f => {
+        const cap = f.charAt(0).toUpperCase() + f.slice(1);
+        const el = document.getElementById('rankFilter' + cap);
+        if (el) el.className = 'report-tab' + (currentRankRoleFilter === f ? ' active' : '');
+      });
+      switchRankTab(currentRankTab);
+    }
+
+    function getTreeBadgeTitle(trees) {
+      if (trees >= 25) return '🌲 Orman Muhafızı';
+      if (trees >= 10) return '🌿 Koru Dostu';
+      if (trees >= 3) return '🌱 Fidan Yetiştiricisi';
+      return '🍃 Yeni Filiz';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    async function switchRankTab(tab) {
+      currentRankTab = tab;
+      document.getElementById('rankDaily').className = 'report-tab' + (tab === 'daily' ? ' active' : '');
+      document.getElementById('rankWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
+      document.getElementById('rankMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
+
+      const contentEl = document.getElementById('leaderboardContent');
+      contentEl.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Sıralama yükleniyor...</div>`;
+
+      let startDateStr = getLocalDateStr(0);
+      if (tab === 'weekly') startDateStr = getCurrentWeekKey();
+      else if (tab === 'monthly') startDateStr = getLocalDateStr(-30);
+
+      let userMap = {};
+
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        let localTrees = 0;
+        let localMins = 0;
+        if (tab === 'daily') {
+          const td = getTodayData();
+          localTrees = td.tree_count || 0;
+          localMins = td.total_minutes || 0;
+        } else if (tab === 'weekly') {
+          localTrees = getWeeklyTotalTreesCount();
+          for (let i = 0; i < 7; i++) {
+            const dStr = getLocalDateStr(-i);
+            if (dStr >= startDateStr) {
+              const rec = getMergedDayRecord(dStr);
+              if (rec) localMins += (rec.total_minutes || 0);
+            }
+          }
+        } else {
+          for (let i = 0; i < 30; i++) {
+            const dStr = getLocalDateStr(-i);
+            const rec = getMergedDayRecord(dStr);
+            if (rec) {
+              localTrees += (rec.tree_count || 0);
+              localMins += (rec.total_minutes || 0);
+            }
+          }
+        }
+
+        userMap[deviceId] = {
+          device_id: deviceId,
+          nickname: getNickname(),
+          role: getProfileRole(),
+          trees: localTrees,
+          minutes: localMins
+        };
+      }
+
+      if (navigator.onLine) {
+        const { data, error } = await sbSelectDailyChecks(
+          `select=device_id,nickname,tree_count,total_minutes&check_date=gte.${startDateStr}`
+        );
+
+        if (!error && data && data.length > 0) {
+          const remoteMap = {};
+          data.forEach(row => {
+            const id = row.device_id;
+            if (!id || id.startsWith('dev_')) return;
+            if (!remoteMap[id]) {
+              remoteMap[id] = {
+                device_id: id,
+                nickname: row.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
+                role: inferRoleFromDeviceId(id),
+                trees: 0,
+                minutes: 0
+              };
+            }
+            if (row.nickname) remoteMap[id].nickname = row.nickname;
+            remoteMap[id].trees += (row.tree_count || 0);
+            remoteMap[id].minutes += (row.total_minutes || 0);
+          });
+          if (hasRegisteredProfile() && sessionAuthenticated && remoteMap[deviceId] && userMap[deviceId]) {
+            remoteMap[deviceId].trees = Math.max(remoteMap[deviceId].trees, userMap[deviceId].trees);
+            remoteMap[deviceId].minutes = Math.max(remoteMap[deviceId].minutes, userMap[deviceId].minutes);
+          }
+          userMap = { ...userMap, ...remoteMap };
+        }
+      }
+
+      const filteredUsers = Object.values(userMap).filter(u => {
+        if (currentRankRoleFilter === 'all') return true;
+        return (u.role || inferRoleFromDeviceId(u.device_id)) === currentRankRoleFilter;
+      });
+
+      const sortedUsers = filteredUsers.sort((a, b) => {
+        if (b.trees !== a.trees) return b.trees - a.trees;
+        return b.minutes - a.minutes;
+      });
+
+      if (sortedUsers.length === 0) {
+        contentEl.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Bu filtre ve dönem için henüz kayıt yok.</div>`;
+        return;
+      }
+
+      let html = '<div class="rank-list">';
+      sortedUsers.forEach((u, index) => {
+        const pos = index + 1;
+        const isMe = hasRegisteredProfile() && sessionAuthenticated && u.device_id === deviceId;
+        const posClass = pos === 1 ? 'top1' : pos === 2 ? 'top2' : pos === 3 ? 'top3' : '';
+        const badgeTitle = getTreeBadgeTitle(u.trees);
+        const roleTag = (u.role || inferRoleFromDeviceId(u.device_id)) === 'child' ? '🧒 Çocuk' : '🧑 Yetişkin';
+
+        html += `
+          <div class="rank-item ${isMe ? 'me' : ''}">
+            <div class="rank-left">
+              <div class="rank-pos ${posClass}">${pos}</div>
+              <div>
+                <div class="rank-name">${escapeHtml(u.nickname)} ${isMe ? '(Sen)' : ''}</div>
+                <div class="rank-sub">${roleTag} • ${u.minutes} dk odak</div>
+                <span class="rank-badge-pill">${badgeTitle}</span>
+              </div>
+            </div>
+            <div class="rank-right">
+              <div class="rank-trees">🌳 ${u.trees}</div>
+              <div class="rank-mins">ağaç</div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      contentEl.innerHTML = html;
+    }
+
+    async function initApp() {
+      setupServiceWorker();
+      updateSoundButton();
+      updateEveningBanner();
+      setGameAudienceMode(gameAudienceMode, true);
+      updateNicknameDisplay();
+      applyEntryLockState();
+      renderWitheredSproutCard();
+      renderParentAndRewardsCard();
+      applyParentalRulesToGames();
+
+      const loggedIn = hasRegisteredProfile() && sessionAuthenticated;
+
+      if (!loggedIn) {
+        renderUI(getTodayData(), null);
+        renderCalendar();
+        renderForestUI();
+        await refreshWeeklyChampion();
+        await refreshFamilySharedForest();
+        openNicknameModal();
+        return;
+      }
+
+      await flushSyncQueue();
+      await fetchHistoryStats();
+
+      const currentCol = getForestCollection();
+      const remoteWeeklyTrees = getWeeklyTotalTreesCount();
+      if (remoteWeeklyTrees > currentCol.length) {
+        const diff = remoteWeeklyTrees - currentCol.length;
+        const todayStr = getLocalDateStr(0);
+        for (let i = 0; i < diff; i++) {
+          currentCol.push({ mins: 15, emoji: '🌲', date: new Date().toISOString(), day: todayStr });
+        }
+        saveForestCollection(currentCol);
+      }
+
+      renderForestUI();
+      renderParentAndRewardsCard();
+      applyParentalRulesToGames();
+
+      const todayData = getTodayData();
+      renderUI(todayData, todayData.last_opened);
+
+      await recordCheck(false);
+      await refreshWeeklyChampion();
+      await refreshFamilySharedForest();
+    }
+
+    window.addEventListener('online', async () => {
       updateSyncStatusUI();
-      flushSyncQueue();
-      fetchHistoryStats();
-      refreshWeeklyChampion();
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      await flushSyncQueue();
+      await fetchHistoryStats();
+      await refreshWeeklyChampion();
+      await refreshFamilySharedForest();
     });
 
     window.addEventListener('offline', () => {
       updateSyncStatusUI();
     });
 
-    window.addEventListener('load', () => {
-      setupServiceWorker();
-      const initialMode = getScopedItem('ekranbagi_audience_mode', true) || (isChildProfile() ? 'kids' : 'normal');
-      setGameAudienceMode(initialMode, true);
-      updateSyncStatusUI();
-      updateSoundButton();
-      updateNicknameDisplay();
-      updateEveningBanner();
-      updateGameQuotaBadge();
-      updateGameBestPills();
-      renderWitheredSproutCard();
-      renderParentAndRewardsCard();
-      applyParentalRulesToGames();
-      const qList = getActiveRealWorldQuests();
-      const qTextEl = document.getElementById('questText');
-      if (qTextEl && qList.length > 0) qTextEl.textContent = qList[0];
-      checkForestStatusOnVisible();
-      const initialData = getTodayData();
-      renderUI(initialData, initialData.last_opened);
-      renderCalendar();
-      renderForestUI();
-      recordCheck(true);
-      flushSyncQueue();
-      fetchHistoryStats();
-      refreshWeeklyChampion();
-      refreshFamilySharedForest();
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        updateActiveTime();
-      } else if (document.visibilityState === 'visible') {
-        sessionStartTime = Date.now();
-        updateSyncStatusUI();
+    document.addEventListener('visibilitychange', async () => {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      if (document.visibilityState === 'visible') {
         updateEveningBanner();
-        updateGameQuotaBadge();
-        renderWitheredSproutCard();
+        renderLiveForestScene();
         applyParentalRulesToGames();
         checkForestStatusOnVisible();
-        renderForestUI();
-        recordCheck(false);
-        flushSyncQueue();
-        refreshWeeklyChampion();
-        refreshFamilySharedForest();
+        await flushSyncQueue();
+        await recordCheck(false);
+        await refreshWeeklyChampion();
+        await refreshFamilySharedForest();
+      } else {
+        const activeForestRaw = localStorage.getItem('ekranbagi_active_forest');
+        if (activeForestRaw) {
+          const ch = JSON.parse(activeForestRaw);
+          if (Date.now() < ch.endTime) {
+            failForest('🥀 Odaklanma bitmeden uygulamadan ayrıldığın için fidan kurudu!');
+            return;
+          }
+        }
+        const d = updateActiveTime();
+        await syncToSupabase(d);
       }
     });
+
+    window.addEventListener('focus', async () => {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      updateEveningBanner();
+      renderLiveForestScene();
+      applyParentalRulesToGames();
+      checkForestStatusOnVisible();
+      await recordCheck(false);
+    });
+
+    initApp();
   </script>
 </body>
 </html>
