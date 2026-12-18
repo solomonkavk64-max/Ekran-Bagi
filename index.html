@@ -1253,18 +1253,12 @@
         <button class="close-btn" id="btnCloseNicknameModal" onclick="closeNicknameModal()">×</button>
       </div>
       <div class="auth-required-note" id="authRequiredNotice">
-        Bu cihazda yalnızca <b>1 bireysel profil</b> oluşturulur. Verileriniz başka cihazlarla karışmaz.
+        Bu cihazda yalnızca <b>1 bireysel profil</b> oluşturulur. Aynı <b>Takma Ad + 4 Haneli PIN</b> başka bir cihazda kayıtlıysa girişe izin verilmez; böylece sıralama ve liderlik verileri asla karışmaz.
       </div>
 
       <div class="known-profiles-box" id="knownProfilesBox" style="display:none;">
         <span class="field-label">Bu Cihazdaki Kayıtlı Profiller (Hızlı Doldur)</span>
         <div class="known-profiles-list" id="knownProfilesList"></div>
-      </div>
-
-      <label class="field-label">Profil Türü (Yetişkin / Çocuk Ayrımı)</label>
-      <div class="role-switch-row">
-        <button type="button" class="role-choice-btn active" id="roleChoiceAdult" onclick="selectModalProfileRole('adult')">🧑 Yetişkin / Ebeveyn</button>
-        <button type="button" class="role-choice-btn" id="roleChoiceChild" onclick="selectModalProfileRole('child')">🧒 Çocuk Profili</button>
       </div>
 
       <label class="field-label" for="inNickname">Takma Ad (En fazla 18 karakter)</label>
@@ -1309,11 +1303,7 @@
         <button class="report-tab" id="rankWeekly" onclick="switchRankTab('weekly')">Haftalık</button>
         <button class="report-tab" id="rankMonthly" onclick="switchRankTab('monthly')">Aylık</button>
       </div>
-      <div class="rank-tabs" style="margin-top:-6px;">
-        <button class="report-tab active" id="rankFilterAll" onclick="switchRankRoleFilter('all')">👨‍👩‍👧‍👦 Tümü</button>
-        <button class="report-tab" id="rankFilterAdult" onclick="switchRankRoleFilter('adult')">🧑 Yetişkinler</button>
-        <button class="report-tab" id="rankFilterChild" onclick="switchRankRoleFilter('child')">🧒 Çocuklar</button>
-      </div>
+
       <div id="leaderboardContent">
         <div style="text-align: center; color: #cbd5e1; padding: 20px;">Yükleniyor...</div>
       </div>
@@ -1644,12 +1634,9 @@
         if (!isAuth) {
           roleEl.className = 'role-badge-pill child';
           roleEl.textContent = '🔐 Giriş';
-        } else if (role === 'child') {
-          roleEl.className = 'role-badge-pill child';
-          roleEl.textContent = '🧒 Çocuk';
         } else {
           roleEl.className = 'role-badge-pill';
-          roleEl.textContent = '🧑 Yetişkin';
+          roleEl.textContent = '✅ Profil';
         }
       }
 
@@ -1729,7 +1716,7 @@
       }
 
       const cleanNick = rawNick.slice(0, 18);
-      const selectedRole = modalSelectedRole;
+      const selectedRole = 'adult';
       const targetProfileId = buildProfileId(cleanNick, rawPin, selectedRole);
       if (!targetProfileId) {
         alert('Takma ad en az bir harf veya rakam içermelidir.');
@@ -1739,7 +1726,7 @@
       const saveBtn = document.getElementById('btnSaveProfile');
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = 'PIN Doğrulanıyor...';
+        saveBtn.textContent = 'Profil Kontrol Ediliyor...';
       }
 
       try {
@@ -1749,6 +1736,27 @@
         if (existingId && existingId !== targetProfileId) {
           alert('Bu cihazda zaten 1 bireysel profil oluşturulmuş. Her cihazda yalnızca 1 profil kullanılabilir.');
           return;
+        }
+
+        // Başka bir cihazda aynı Takma Ad + PIN kombinasyonu kullanılıyor mu kontrol et
+        const slugToCheck = normalizeNicknameSlug(cleanNick);
+        const comboPrefix = `user_${slugToCheck}_${rawPin}_`;
+        const comboAltAdult = `user_adult_${slugToCheck}_${rawPin}_`;
+        const comboAltKid = `user_kid_${slugToCheck}_${rawPin}_`;
+        if (navigator.onLine) {
+          const { data: existingRows } = await sbSelectDailyChecks('select=device_id,nickname');
+          if (Array.isArray(existingRows) && existingRows.length > 0) {
+            const conflictRow = existingRows.find(r => {
+              const id = String(r.device_id || '');
+              if (!id || id === targetProfileId) return false;
+              const matchesCombo = id.startsWith(comboPrefix) || id.startsWith(comboAltAdult) || id.startsWith(comboAltKid) || id === `user_adult_${slugToCheck}_${rawPin}` || id === `user_kid_${slugToCheck}_${rawPin}`;
+              return matchesCombo;
+            });
+            if (conflictRow) {
+              alert(`⚠️ "${cleanNick}" adı ve bu 4 haneli PIN başka bir cihazda zaten kayıtlı!\n\nLütfen farklı bir Takma Ad veya farklı bir 4 haneli PIN seçin.`);
+              return;
+            }
+          }
         }
         const isSwitchingAccount = wasLoggedIn && previousDeviceId !== targetProfileId;
 
