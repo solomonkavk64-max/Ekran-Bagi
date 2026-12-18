@@ -1274,6 +1274,11 @@
       <div class="modal-actions">
         <button class="btn-save" id="btnSaveProfile" onclick="saveNicknameAndPin()">PIN ile Giriş Yap / Kaydet</button>
       </div>
+      <div id="resetProfileArea" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); display: none;">
+        <button type="button" class="reset-mode-btn" style="width: 100%; padding: 9px; font-size: 0.76rem;" onclick="confirmAndResetProfile()">
+          🗑️ Profili ve Tüm Verileri Sıfırla / Sil
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1599,15 +1604,18 @@
       const closeBtn = document.getElementById('btnCloseNicknameModal');
       const requiredNotice = document.getElementById('authRequiredNotice');
       const modalTitle = document.getElementById('nicknameModalTitle');
+      const resetArea = document.getElementById('resetProfileArea');
 
       if (!loggedIn) {
         if (closeBtn) closeBtn.style.display = 'none';
         if (requiredNotice) requiredNotice.style.display = 'block';
         if (modalTitle) modalTitle.textContent = '🔐 Profil & PIN Girişi (Zorunlu)';
+        if (resetArea) resetArea.style.display = 'none';
       } else {
         if (closeBtn) closeBtn.style.display = 'inline-flex';
         if (requiredNotice) requiredNotice.style.display = 'none';
         if (modalTitle) modalTitle.textContent = '👤 Profil, Rol & PIN Değiştir';
+        if (resetArea) resetArea.style.display = 'block';
       }
     }
 
@@ -1700,6 +1708,54 @@
     function closeNicknameModal() {
       if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       document.getElementById('nicknameModal').classList.remove('open');
+    }
+
+    async function confirmAndResetProfile() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      const typed = prompt('⚠️ DİKKAT: Bu işlem mevcut profilinizi ve bu cihazdaki TÜM uygulama verilerinizi kalıcı olarak sıfırlayacaktır.\n\nOnaylamak için büyük harflerle SİL yazın:');
+      if (typed === null) return;
+      if (typed.trim().toLocaleUpperCase('tr-TR') !== 'SİL') {
+        alert('❌ İptal edildi. Silme işlemi için tam olarak SİL yazmalısınız.');
+        return;
+      }
+
+      const oldId = deviceId;
+      // Clear local profile & all app data for this profile
+      clearLocalProfileScopedData();
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (
+          k.startsWith('ekranbagi_') &&
+          k !== 'ekranbagi_device_install_id' &&
+          k !== 'ekranbagi_sound'
+        ) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+      try { sessionStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
+
+      // Reset runtime state
+      deviceId = '';
+      sessionAuthenticated = false;
+      monthlyHistoryCache = {};
+
+      // Optionally attempt to remove user's rows from Supabase if online
+      if (navigator.onLine && oldId && !oldId.startsWith('dev_')) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/daily_checks?device_id=eq.${encodeURIComponent(oldId)}`, {
+            method: 'DELETE',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY
+            }
+          });
+        } catch(e) {}
+      }
+
+      alert('✅ Profiliniz ve tüm verileriniz başarıyla sıfırlandı. Yeniden giriş yapabilirsiniz.');
+      location.reload();
     }
 
     async function saveNicknameAndPin() {
@@ -2017,7 +2073,7 @@
       triggerSceneJump();
 
       const todayData = updateActiveTime();
-      todayData.tree_count = Math.max((todayData.tree_count || 0) + 1, getTodayForestCollectionCount());
+      todayData.tree_count = getTodayForestCollectionCount();
       localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
       renderUI(todayData, null);
       renderWitheredSproutCard();
@@ -2196,14 +2252,25 @@
       return {
         requireQuestBeforeGames: false,
         eveningSleepLockForKids: true,
-        childDailyGameLimitMins: 30,
-        familyWeeklyGoal: 25
+        sleepStartHour: 21,
+        sleepEndHour: 6,
+        childDailyGameLimitMins: 30
       };
     }
 
     function saveParentalRules(rules) {
       localStorage.setItem('ekranbagi_parent_rules', JSON.stringify(rules));
-      localStorage.setItem('ekranbagi_family_goal', String(rules.familyWeeklyGoal || 25));
+    }
+
+    function isWithinSleepHours(rules) {
+      const start = (typeof rules.sleepStartHour === 'number') ? rules.sleepStartHour : 21;
+      const end = (typeof rules.sleepEndHour === 'number') ? rules.sleepEndHour : 6;
+      const hour = new Date().getHours();
+      if (start === end) return false;
+      if (start > end) {
+        return hour >= start || hour < end;
+      }
+      return hour >= start && hour < end;
     }
 
     function getFamilyRewardsList() {
@@ -2265,7 +2332,11 @@
       if (summaryEl) {
         const ruleParts = [];
         if (rules.requireQuestBeforeGames) ruleParts.push('Önce Mola Görevi aktif');
-        if (rules.eveningSleepLockForKids) ruleParts.push('21:00 Çocuk Uyku Kilidi açık');
+        if (rules.eveningSleepLockForKids) {
+          const sH = String(rules.sleepStartHour ?? 21).padStart(2, '0');
+          const eH = String(rules.sleepEndHour ?? 6).padStart(2, '0');
+          ruleParts.push(`Uyku Modu: ${sH}:00-${eH}:00`);
+        }
         ruleParts.push(`Kullanılabilir Ödül Ağacın: ${availTrees} 🌳`);
         summaryEl.textContent = ruleParts.join(' • ');
       }
@@ -2303,21 +2374,65 @@
       return false;
     }
 
+    const PRESET_FAMILY_REWARDS = [
+      { title: '🍦 Hafta Sonu Dondurma / Tatlı Molası', costTrees: 5 },
+      { title: '🎲 Birlikte Kutu Oyunu / Park Saati', costTrees: 8 },
+      { title: '🎬 Aile Sinema Gecesi Seçimi', costTrees: 12 },
+      { title: '🚲 Parkta Bisiklet / Scooter Turu', costTrees: 7 },
+      { title: '📚 Kitapçıdan Yeni Bir Kitap / Boyama', costTrees: 15 },
+      { title: '🍕 Akşam Yemeği Menüsü Seçme Hakkı', costTrees: 10 },
+      { title: '⛺ Evde Çadır / Kamp & Masal Gecesi', costTrees: 14 },
+      { title: '🎨 Birlikte Resim / El İşi Atölyesi', costTrees: 6 },
+      { title: '⚽ Bahçede / Halı Sahada Maç Saati', costTrees: 9 }
+    ];
+
+    function addPresetFamilyReward(title, costTrees) {
+      const list = getFamilyRewardsList();
+      if (list.some(r => r.title === title)) {
+        alert('Bu ödül zaten listenizde ekli.');
+        return;
+      }
+      list.push({ id: 'rw_' + Date.now() + '_' + Math.floor(Math.random()*99), title, costTrees });
+      saveFamilyRewardsList(list);
+      renderParentAndRewardsCard();
+      openParentSettingsModal();
+      playChime([523.25, 659.25]);
+    }
+
     function openParentSettingsModal() {
       if (!verifyParentAccess()) return;
       const rules = getParentalRules();
       const rewards = getFamilyRewardsList();
+      const curStart = (typeof rules.sleepStartHour === 'number') ? rules.sleepStartHour : 21;
+      const curEnd = (typeof rules.sleepEndHour === 'number') ? rules.sleepEndHour : 6;
 
-      const rewardsHtml = rewards.map((rw, idx) => `
-        <div class="reward-list-item">
-          <span>${escapeHtml(rw.title)} (<b>${rw.costTrees} 🌳</b>)</span>
-          <button type="button" class="reset-mode-btn" onclick="deleteFamilyReward(${idx})">Sil</button>
-        </div>
-      `).join('');
+      const buildHourOpts = (selected) => Array.from({ length: 24 }, (_, h) => {
+        const lbl = `${String(h).padStart(2, '0')}:00`;
+        return `<option value="${h}" ${h === selected ? 'selected' : ''}>${lbl}</option>`;
+      }).join('');
+
+      const rewardsHtml = rewards.length > 0
+        ? rewards.map((rw, idx) => `
+          <div class="reward-list-item">
+            <span>${escapeHtml(rw.title)} (<b>${rw.costTrees} 🌳</b>)</span>
+            <button type="button" class="reset-mode-btn" onclick="deleteFamilyReward(${idx})">Sil</button>
+          </div>
+        `).join('')
+        : `<div style="font-size:0.74rem;color:#94a3b8;margin-bottom:8px;">Henüz ödül eklenmemiş. Aşağıdan hazır ödül seçebilir veya kendi ödülünüzü oluşturabilirsiniz.</div>`;
+
+      const presetHtml = PRESET_FAMILY_REWARDS.map(p => {
+        const safeTitle = p.title.replace(/'/g, "\\'");
+        const alreadyAdded = rewards.some(r => r.title === p.title);
+        return `
+          <button type="button" class="known-profile-chip" style="opacity:${alreadyAdded ? '0.45' : '1'};text-align:left;" onclick="addPresetFamilyReward('${safeTitle}', ${p.costTrees})">
+            ${alreadyAdded ? '✅ ' : '+ '}${escapeHtml(p.title)} (${p.costTrees} 🌳)
+          </button>
+        `;
+      }).join('');
 
       document.getElementById('parentSettingsBody').innerHTML = `
         <div style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
-          Çocuk profilleri için ekran dengesi kurallarını ve haftalık ağaçlarla alınabilecek gerçek dünya ödüllerini düzenleyin:
+          Çocuk profilleri için ekran dengesi kurallarını, uyku modu saatlerini ve haftalık ağaçlarla alınabilecek gerçek dünya ödüllerini düzenleyin:
         </div>
 
         <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;margin-bottom:8px;cursor:pointer;">
@@ -2325,24 +2440,43 @@
           <span>🎯 <b>Önce Mola, Sonra Oyun:</b> Çocuklar günlük mola görevini yapmadan zihin oyunlarını açamasın</span>
         </label>
 
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;margin-bottom:10px;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;margin-bottom:8px;cursor:pointer;">
           <input type="checkbox" id="chkEveningLock" ${rules.eveningSleepLockForKids ? 'checked' : ''} />
-          <span>🌙 <b>Akşam 21:00 Uyku Modu:</b> Çocuk profillerinde 21:00 sonrası oyunlar kapansın</span>
+          <span>🌙 <b>Uyku Modu Kilidi:</b> Belirlenen saatler arasında çocuk profillerinde oyunlar kapansın</span>
         </label>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <label class="field-label" style="margin-bottom:4px;">Uyku Başlangıç</label>
+            <select id="inSleepStartHour" class="nick-input" style="margin-bottom:0;background:#1e293b;">
+              ${buildHourOpts(curStart)}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" style="margin-bottom:4px;">Uyku Bitiş (Sabah)</label>
+            <select id="inSleepEndHour" class="nick-input" style="margin-bottom:0;background:#1e293b;">
+              ${buildHourOpts(curEnd)}
+            </select>
+          </div>
+        </div>
 
         <label class="field-label">Çocuk Günlük Oyun Limiti (Dakika)</label>
         <input type="number" id="inChildGameLimit" class="nick-input" min="5" max="60" value="${rules.childDailyGameLimitMins || 30}" />
 
-        <label class="field-label">Haftalık Ortak Aile Korusu Hedefi (Ağaç)</label>
-        <input type="number" id="inFamilyGoal" class="nick-input" min="5" max="200" value="${rules.familyWeeklyGoal || 25}" />
-
         <button type="button" class="btn-save" style="width:100%;margin-bottom:14px;" onclick="saveParentSettingsFromModal()">Kuralları Kaydet</button>
 
-        <div style="font-size:0.82rem;font-weight:800;color:#fde047;margin-bottom:6px;">🎁 Aile Ödül Listesi</div>
+        <div style="font-size:0.82rem;font-weight:800;color:#fde047;margin-bottom:6px;">🎁 Aktif Aile Ödül Listeniz</div>
         ${rewardsHtml}
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="text" id="inNewRewardTitle" class="nick-input" style="margin-bottom:0;" placeholder="Örn: Parkta bisiklet turu" />
-          <input type="number" id="inNewRewardCost" class="nick-input" style="width:78px;margin-bottom:0;" min="1" max="50" value="6" />
+
+        <div style="font-size:0.78rem;font-weight:700;color:#a7f3d0;margin:12px 0 6px;">✨ Hazır Ödüllerden Hızlı Ekle</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+          ${presetHtml}
+        </div>
+
+        <div style="font-size:0.78rem;font-weight:700;color:#7dd3fc;margin:8px 0 6px;">✍️ Kendi Ödülünü Oluştur</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="inNewRewardTitle" class="nick-input" style="margin-bottom:0;" placeholder="Örn: Hafta sonu lunapark" />
+          <input type="number" id="inNewRewardCost" class="nick-input" style="width:74px;margin-bottom:0;" min="1" max="50" value="6" />
           <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 12px;" onclick="addNewFamilyReward()">Ekle</button>
         </div>
       `;
@@ -2354,18 +2488,20 @@
     }
 
     function saveParentSettingsFromModal() {
+      const sStart = parseInt(document.getElementById('inSleepStartHour').value || '21', 10);
+      const sEnd = parseInt(document.getElementById('inSleepEndHour').value || '6', 10);
       const rules = {
         requireQuestBeforeGames: document.getElementById('chkQuestFirst').checked,
         eveningSleepLockForKids: document.getElementById('chkEveningLock').checked,
-        childDailyGameLimitMins: Math.max(5, Math.min(60, parseInt(document.getElementById('inChildGameLimit').value || '30', 10))),
-        familyWeeklyGoal: Math.max(5, Math.min(200, parseInt(document.getElementById('inFamilyGoal').value || '25', 10)))
+        sleepStartHour: isNaN(sStart) ? 21 : sStart,
+        sleepEndHour: isNaN(sEnd) ? 6 : sEnd,
+        childDailyGameLimitMins: Math.max(5, Math.min(60, parseInt(document.getElementById('inChildGameLimit').value || '30', 10)))
       };
       saveParentalRules(rules);
       updateGameQuotaBadge();
       renderParentAndRewardsCard();
       applyParentalRulesToGames();
       updateEveningBanner();
-      refreshFamilySharedForest();
       closeParentSettingsModal();
       playChime([523.25, 659.25]);
     }
@@ -2397,9 +2533,10 @@
       if (isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted()) {
         return '🎯 Önce bugünkü Gerçek Dünya Mola Görevi tamamlamalısın!';
       }
-      const hour = new Date().getHours();
-      if (isChildProfile() && rules.eveningSleepLockForKids && (hour >= 21 || hour < 6)) {
-        return '🌙 Saat 21:00 sonrası uyku modu aktif! Oyunlar yarın sabah açılacak.';
+      if (isChildProfile() && rules.eveningSleepLockForKids && isWithinSleepHours(rules)) {
+        const sH = String(rules.sleepStartHour ?? 21).padStart(2, '0');
+        const eH = String(rules.sleepEndHour ?? 6).padStart(2, '0');
+        return `🌙 Uyku modu aktif (${sH}:00 - ${eH}:00)! Oyunlar sabah açılacak.`;
       }
       return null;
     }
@@ -2894,8 +3031,8 @@
       const sleepCard = document.getElementById('eveningSleepCard');
       const gamesCard = document.getElementById('gamesMainCard');
       const hour = new Date().getHours();
-      const isLate = (hour >= 21 || hour < 6);
       const rules = getParentalRules();
+      const isLate = isWithinSleepHours(rules);
 
       if (banner) {
         banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
