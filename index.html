@@ -1024,19 +1024,6 @@
         </div>
       </div>
 
-      <div class="family-forest-strip" id="familyForestStrip">
-        <div class="family-forest-top">
-          <span>👨‍👩‍👧‍👦 Haftalık Ortak Aile Korusu</span>
-          <span id="familyForestCountLabel">0 / 25 Ağaç</span>
-        </div>
-        <div class="family-progress-track">
-          <div class="family-progress-fill" id="familyForestProgressFill" style="width: 0%;"></div>
-        </div>
-        <div class="family-members-tags" id="familyMembersTags">
-          <span class="family-member-chip">Aile profilleri yükleniyor...</span>
-        </div>
-      </div>
-
       <div class="withered-alert-box" id="witheredSproutBox">
         <div>🥀 <b>Susuz Kalmış Filiz Var!</b> Yarım kalan odak seansındaki fidanın seni bekliyor. Bugünkü Gerçek Dünya Mola Görevi'ni tamamlayarak onu kurtarabilirsin!</div>
         <button type="button" class="withered-rescue-btn" onclick="rescueWitheredSprout()">💧 Mola Göreviyle Filizi Kurtar (+1 🪴)</button>
@@ -1266,7 +1253,7 @@
         <button class="close-btn" id="btnCloseNicknameModal" onclick="closeNicknameModal()">×</button>
       </div>
       <div class="auth-required-note" id="authRequiredNotice">
-        Misafir girişi devre dışıdır. Uygulamaya girmek için <b>Profil Türü</b>, <b>Takma Ad</b> ve <b>4 Haneli PIN</b> ile giriş yapın.
+        Bu cihazda yalnızca <b>1 bireysel profil</b> oluşturulur. Verileriniz başka cihazlarla karışmaz.
       </div>
 
       <div class="known-profiles-box" id="knownProfilesBox" style="display:none;">
@@ -1476,12 +1463,25 @@
         .replace(/[^a-z0-9]/g, '');
     }
 
+    function getOrCreateDeviceInstallId() {
+      let installId = localStorage.getItem('ekranbagi_device_install_id');
+      if (!installId) {
+        const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+          : Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        installId = 'd_' + rand;
+        localStorage.setItem('ekranbagi_device_install_id', installId);
+      }
+      return installId;
+    }
+
     function buildProfileId(nick, pin, role = 'adult') {
       const slug = normalizeNicknameSlug(nick);
       const cleanPin = String(pin || '').replace(/\D/g, '').slice(0, 4);
       const rolePrefix = role === 'child' ? 'kid' : 'adult';
+      const installId = getOrCreateDeviceInstallId();
       if (slug && cleanPin.length === 4) {
-        return `user_${rolePrefix}_${slug}_${cleanPin}`;
+        return `user_${rolePrefix}_${slug}_${cleanPin}_${installId}`;
       }
       return null;
     }
@@ -1591,7 +1591,7 @@
         return;
       }
 
-      box.style.display = 'block';
+      box.style.display = 'none';
       listEl.innerHTML = profiles.slice(0, 6).map(p => {
         const icon = p.role === 'child' ? '🧒' : '🧑';
         const safeNick = escapeHtml(p.nickname);
@@ -1745,6 +1745,11 @@
       try {
         const previousDeviceId = deviceId;
         const wasLoggedIn = hasRegisteredProfile() && sessionAuthenticated;
+        const existingId = localStorage.getItem('ekranbagi_device_id');
+        if (existingId && existingId !== targetProfileId) {
+          alert('Bu cihazda zaten 1 bireysel profil oluşturulmuş. Her cihazda yalnızca 1 profil kullanılabilir.');
+          return;
+        }
         const isSwitchingAccount = wasLoggedIn && previousDeviceId !== targetProfileId;
 
         localStorage.setItem('ekranbagi_nickname', cleanNick);
@@ -2104,7 +2109,7 @@
     }
 
     // --- HAFTALIK ORTAK AİLE KORUSU ---
-    async function refreshFamilySharedForest() {
+    async function refreshFamilySharedForest() { return;
       const weekKey = getCurrentWeekKey();
       const targetGoal = parseInt(localStorage.getItem('ekranbagi_family_goal') || '25', 10);
       const memberMap = {};
