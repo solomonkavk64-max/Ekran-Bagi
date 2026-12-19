@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ekran Bağı v6 • Dijital Denge & Odak</title>
+  <title>Ekran Bağı v8 • Dijital Denge & Odak</title>
   <meta name="theme-color" content="#064e3b" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1443,7 +1443,7 @@
 
     // --- KULLANICI PROFİLİ (TAKMA AD + YETİŞKİN/ÇOCUK ROLÜ + 4 HANELİ PIN) YÖNETİMİ (MİSAFİR GİRİŞİ KAPALI) ---
     let modalSelectedRole = 'adult';
-    let sessionAuthenticated = sessionStorage.getItem('ekranbagi_session_auth') === '1';
+    let sessionAuthenticated = localStorage.getItem('ekranbagi_session_auth') === '1';
 
     function normalizeNicknameSlug(nick) {
       return (nick || '')
@@ -1598,7 +1598,7 @@
     function applyEntryLockState() {
       if (!hasRegisteredProfile()) {
         sessionAuthenticated = false;
-        try { sessionStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
+        try { localStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
       }
       const loggedIn = hasRegisteredProfile() && sessionAuthenticated;
       const closeBtn = document.getElementById('btnCloseNicknameModal');
@@ -1737,7 +1737,7 @@
         }
       }
       keysToRemove.forEach(k => localStorage.removeItem(k));
-      try { sessionStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
+      try { localStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
 
       // Reset runtime state
       deviceId = '';
@@ -1824,7 +1824,7 @@
         localStorage.setItem('ekranbagi_device_id', targetProfileId);
         deviceId = targetProfileId;
         sessionAuthenticated = true;
-        try { sessionStorage.setItem('ekranbagi_session_auth', '1'); } catch(e) {}
+        try { localStorage.setItem('ekranbagi_session_auth', '1'); } catch(e) {}
 
         registerKnownLocalProfile(targetProfileId, cleanNick, selectedRole);
 
@@ -2051,6 +2051,10 @@
         openNicknameModal();
         return;
       }
+      if (isAppNightLocked()) {
+        alert('🌙 Dinlenme modu aktif (22:00 - 09:00). Görev işlemleri sabah 09:00\'da açılacaktır.');
+        return;
+      }
 
       const todayStr = getLocalDateStr(0);
       const questKey = 'ekranbagi_quest_done_' + todayStr;
@@ -2265,8 +2269,8 @@
       return {
         requireQuestBeforeGames: false,
         eveningSleepLockForKids: true,
-        sleepStartHour: 21,
-        sleepEndHour: 6,
+        sleepStartHour: 22,
+        sleepEndHour: 9,
         childDailyGameLimitMins: 30
       };
     }
@@ -2276,14 +2280,19 @@
     }
 
     function isWithinSleepHours(rules) {
-      const start = (typeof rules.sleepStartHour === 'number') ? rules.sleepStartHour : 21;
-      const end = (typeof rules.sleepEndHour === 'number') ? rules.sleepEndHour : 6;
+      const start = (typeof rules.sleepStartHour === 'number') ? rules.sleepStartHour : 22;
+      const end = (typeof rules.sleepEndHour === 'number') ? rules.sleepEndHour : 9;
       const hour = new Date().getHours();
       if (start === end) return false;
       if (start > end) {
         return hour >= start || hour < end;
       }
       return hour >= start && hour < end;
+    }
+
+    function isAppNightLocked() {
+      const rules = getParentalRules();
+      return isWithinSleepHours(rules);
     }
 
     function getFamilyRewardsList() {
@@ -2313,6 +2322,10 @@
     function claimFamilyReward(rewardId) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) {
         openNicknameModal();
+        return;
+      }
+      if (isAppNightLocked()) {
+        alert('🌙 Dinlenme modu aktif (22:00 - 09:00). Ödül işlemleri sabah 09:00\'da açılacaktır.');
         return;
       }
       const rewards = getFamilyRewardsList();
@@ -2541,6 +2554,9 @@
     function isGameBlockedByParentRule() {
       if (!hasRegisteredProfile() || !sessionAuthenticated) {
         return '🔐 Önce PIN ile profil girişi yapmalısın!';
+      }
+      if (isAppNightLocked()) {
+        return '🌙 Uygulama 22:00 - 09:00 arası dinlenme modunda. Tüm oyunlar sabah 09:00\'da açılacaktır.';
       }
       const rules = getParentalRules();
       if (isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted()) {
@@ -3040,26 +3056,27 @@
     }
 
     function updateEveningBanner() {
-      const banner = document.getElementById('eveningBanner');
-      const sleepCard = document.getElementById('eveningSleepCard');
-      if (sleepCard) {
-        const sH = String(rules.sleepStartHour ?? 21).padStart(2, '0');
-        const eH = String(rules.sleepEndHour ?? 6).padStart(2, '0');
-        const descEl = sleepCard.querySelector('div:last-child');
-        if (descEl) {
-          descEl.textContent = `Saat ${sH}:00 ile ${eH}:00 arasında gözlerini ve zihnini dinlendirmek için oyunlar uyku moduna geçer. Gece ormanındaki ateşböceklerini izleyip uykuya hazırlanabilirsin!`;
-        }
-      }
-      const gamesCard = document.getElementById('gamesMainCard');
-      const hour = new Date().getHours();
       const rules = getParentalRules();
       const isLate = isWithinSleepHours(rules);
+      const hour = new Date().getHours();
+      const banner = document.getElementById('eveningBanner');
+      const sleepCard = document.getElementById('eveningSleepCard');
+      const gamesCard = document.getElementById('gamesMainCard');
 
-      if (banner) {
-        banner.style.display = (hour >= 21 || hour < 5) ? 'block' : 'none';
+      if (sleepCard) {
+        const sH = String(rules.sleepStartHour ?? 22).padStart(2, '0');
+        const eH = String(rules.sleepEndHour ?? 9).padStart(2, '0');
+        const descEl = sleepCard.querySelector('div:last-child');
+        if (descEl) {
+          descEl.textContent = `Saat ${sH}:00 ile ${eH}:00 arasında dijital ormana ağaç dikme, oyunlar ve tüm işlemler durdurulur. Sistem sabah ${eH}:00'da otomatik olarak açılır.`;
+        }
       }
 
-      if (hasRegisteredProfile() && sessionAuthenticated && isChildProfile() && rules.eveningSleepLockForKids && isLate) {
+      if (banner) {
+        banner.style.display = isLate ? 'block' : 'none';
+      }
+
+      if (hasRegisteredProfile() && sessionAuthenticated && isLate) {
         if (sleepCard) sleepCard.style.display = 'block';
         if (gamesCard) gamesCard.style.display = 'none';
       } else {
@@ -3070,7 +3087,7 @@
       if (!hasRegisteredProfile() || !sessionAuthenticated) return;
 
       const todayStr = getLocalDateStr(0);
-      if (hour < 21) {
+      if (!isLate) {
         setScopedItem('ekranbagi_last_daytime_check', todayStr);
       }
       const lastDayCheck = getScopedItem('ekranbagi_last_daytime_check', false);
@@ -4162,6 +4179,10 @@
     function startForest(minutes) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) {
         openNicknameModal();
+        return;
+      }
+      if (isAppNightLocked()) {
+        alert('🌙 Uygulama 22:00 - 09:00 saatleri arasında dinlenme modundadır. Dijital ormana ağaç dikme işlemleri ertesi gün sabah 09:00\'da tekrar açılacaktır.');
         return;
       }
       const startTime = Date.now();
