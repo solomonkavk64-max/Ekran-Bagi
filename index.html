@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ekran Bağı • Dijital Denge & Odak</title>
+  <title>Ekran Bağı v6 • Dijital Denge & Odak</title>
   <meta name="theme-color" content="#064e3b" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1274,6 +1274,11 @@
       <div class="modal-actions">
         <button class="btn-save" id="btnSaveProfile" onclick="saveNicknameAndPin()">PIN ile Giriş Yap / Kaydet</button>
       </div>
+      <div id="resetProfileArea" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); display: none;">
+        <button type="button" class="reset-mode-btn" style="width: 100%; padding: 9px; font-size: 0.76rem;" onclick="confirmAndResetProfile()">
+          🗑️ Profili ve Tüm Verileri Sıfırla / Sil
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1599,15 +1604,18 @@
       const closeBtn = document.getElementById('btnCloseNicknameModal');
       const requiredNotice = document.getElementById('authRequiredNotice');
       const modalTitle = document.getElementById('nicknameModalTitle');
+      const resetArea = document.getElementById('resetProfileArea');
 
       if (!loggedIn) {
         if (closeBtn) closeBtn.style.display = 'none';
         if (requiredNotice) requiredNotice.style.display = 'block';
         if (modalTitle) modalTitle.textContent = '🔐 Profil & PIN Girişi (Zorunlu)';
+        if (resetArea) resetArea.style.display = 'none';
       } else {
         if (closeBtn) closeBtn.style.display = 'inline-flex';
         if (requiredNotice) requiredNotice.style.display = 'none';
         if (modalTitle) modalTitle.textContent = '👤 Profil, Rol & PIN Değiştir';
+        if (resetArea) resetArea.style.display = 'block';
       }
     }
 
@@ -1682,6 +1690,8 @@
     }
 
     function openNicknameModal() {
+      const resetArea = document.getElementById('resetProfileArea');
+      if (resetArea) resetArea.style.display = hasRegisteredProfile() ? 'block' : 'none';
       const currentNick = hasRegisteredProfile() ? (localStorage.getItem('ekranbagi_nickname') || '') : '';
       const nickInput = document.getElementById('inNickname');
       const pinInput = document.getElementById('inProfilePin');
@@ -1700,6 +1710,54 @@
     function closeNicknameModal() {
       if (!hasRegisteredProfile() || !sessionAuthenticated) return;
       document.getElementById('nicknameModal').classList.remove('open');
+    }
+
+    async function confirmAndResetProfile() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      const typed = prompt('⚠️ DİKKAT: Bu işlem mevcut profilinizi ve bu cihazdaki TÜM uygulama verilerinizi kalıcı olarak sıfırlayacaktır.\n\nOnaylamak için büyük harflerle SİL yazın:');
+      if (typed === null) return;
+      if (typed.trim().toLocaleUpperCase('tr-TR') !== 'SİL') {
+        alert('❌ İptal edildi. Silme işlemi için tam olarak SİL yazmalısınız.');
+        return;
+      }
+
+      const oldId = deviceId;
+      // Clear local profile & all app data for this profile
+      clearLocalProfileScopedData();
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (
+          k.startsWith('ekranbagi_') &&
+          k !== 'ekranbagi_device_install_id' &&
+          k !== 'ekranbagi_sound'
+        ) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+      try { sessionStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
+
+      // Reset runtime state
+      deviceId = '';
+      sessionAuthenticated = false;
+      monthlyHistoryCache = {};
+
+      // Optionally attempt to remove user's rows from Supabase if online
+      if (navigator.onLine && oldId && !oldId.startsWith('dev_')) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/daily_checks?device_id=eq.${encodeURIComponent(oldId)}`, {
+            method: 'DELETE',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY
+            }
+          });
+        } catch(e) {}
+      }
+
+      alert('✅ Profiliniz ve tüm verileriniz başarıyla sıfırlandı. Yeniden giriş yapabilirsiniz.');
+      location.reload();
     }
 
     async function saveNicknameAndPin() {
@@ -1981,7 +2039,14 @@
       document.getElementById('questFeedback').textContent = '';
     }
 
+    let isCompletingQuest = false;
     async function completeRealWorldQuest() {
+      if (isCompletingQuest) return;
+      isCompletingQuest = true;
+      const doneBtn = document.querySelector('.quest-done-btn');
+      if (doneBtn) doneBtn.disabled = true;
+
+      try {
       if (!hasRegisteredProfile() || !sessionAuthenticated) {
         openNicknameModal();
         return;
@@ -2029,6 +2094,10 @@
       document.getElementById('questFeedback').textContent = hadWithered
         ? '💧 Susuz kalmış filizin canlandı ve +1 🌱 ormanına eklendi!'
         : '🎉 Harika iş! +1 🪴 ağaç kazandın ve bugünkü oyun kilidin açıldı!';
+      } finally {
+        isCompletingQuest = false;
+        if (doneBtn) doneBtn.disabled = false;
+      }
     }
 
     async function rescueWitheredSprout() {
@@ -2973,6 +3042,14 @@
     function updateEveningBanner() {
       const banner = document.getElementById('eveningBanner');
       const sleepCard = document.getElementById('eveningSleepCard');
+      if (sleepCard) {
+        const sH = String(rules.sleepStartHour ?? 21).padStart(2, '0');
+        const eH = String(rules.sleepEndHour ?? 6).padStart(2, '0');
+        const descEl = sleepCard.querySelector('div:last-child');
+        if (descEl) {
+          descEl.textContent = `Saat ${sH}:00 ile ${eH}:00 arasında gözlerini ve zihnini dinlendirmek için oyunlar uyku moduna geçer. Gece ormanındaki ateşböceklerini izleyip uykuya hazırlanabilirsin!`;
+        }
+      }
       const gamesCard = document.getElementById('gamesMainCard');
       const hour = new Date().getHours();
       const rules = getParentalRules();
