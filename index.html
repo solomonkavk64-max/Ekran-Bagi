@@ -1844,16 +1844,7 @@
 
         await fetchHistoryStats();
 
-        const currentCol = getForestCollection();
-        const remoteWeeklyTrees = getWeeklyTotalTreesCount();
-        if (remoteWeeklyTrees > currentCol.length) {
-          const diff = remoteWeeklyTrees - currentCol.length;
-          const todayStr = getLocalDateStr(0);
-          for (let i = 0; i < diff; i++) {
-            currentCol.push({ mins: 15, emoji: '🌲', date: new Date().toISOString(), day: todayStr });
-          }
-          saveForestCollection(currentCol);
-        }
+
 
         const todayData = getTodayData();
         renderUI(todayData, todayData.last_opened);
@@ -4228,7 +4219,7 @@
       playChime([523.25, 659.25, 783.99, 1046.5]);
 
       const todayData = updateActiveTime();
-      todayData.tree_count = Math.max((todayData.tree_count || 0) + earnedTrees, getTodayForestCollectionCount());
+      todayData.tree_count = getTodayForestCollectionCount();
       localStorage.setItem('ekranbagi_data_' + dateStr, JSON.stringify(todayData));
       renderUI(todayData, null);
       await syncToSupabase(todayData);
@@ -5151,16 +5142,7 @@
       await flushSyncQueue();
       await fetchHistoryStats();
 
-      const currentCol = getForestCollection();
-      const remoteWeeklyTrees = getWeeklyTotalTreesCount();
-      if (remoteWeeklyTrees > currentCol.length) {
-        const diff = remoteWeeklyTrees - currentCol.length;
-        const todayStr = getLocalDateStr(0);
-        for (let i = 0; i < diff; i++) {
-          currentCol.push({ mins: 15, emoji: '🌲', date: new Date().toISOString(), day: todayStr });
-        }
-        saveForestCollection(currentCol);
-      }
+
 
       renderForestUI();
       renderParentAndRewardsCard();
