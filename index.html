@@ -1714,7 +1714,7 @@
 
     async function confirmAndResetProfile() {
       if (!hasRegisteredProfile() || !sessionAuthenticated) return;
-      const typed = prompt('⚠️ DİKKAT: Bu işlem mevcut profilinizi ve bu cihazdaki TÜM uygulama verilerinizi kalıcı olarak sıfırlayacaktır.\n\nOnaylamak için büyük harflerle SİL yazın:');
+      const typed = prompt('⚠️ DİKKAT: Bu işlem mevcut profilinizi, cihazdaki TÜM verilerinizi ve Supabase kayıtlarınızı kalıcı olarak silecektir.\n\nOnaylamak için büyük harflerle SİL yazın:');
       if (typed === null) return;
       if (typed.trim().toLocaleUpperCase('tr-TR') !== 'SİL') {
         alert('❌ İptal edildi. Silme işlemi için tam olarak SİL yazmalısınız.');
@@ -1722,8 +1722,68 @@
       }
 
       const oldId = deviceId;
-      // Clear local profile & all app data for this profile
+      if (!oldId || oldId.startsWith('dev_')) {
+        alert('❌ Geçerli bir profil kimliği bulunamadı.');
+        return;
+      }
+
+      if (!navigator.onLine) {
+        alert('❌ Supabase verilerini silmek için internet bağlantısı gerekli. Bağlandıktan sonra tekrar deneyin.');
+        return;
+      }
+
+      let deletedFromCloud = false;
+      let cloudErrorMsg = '';
+
+      try {
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('daily_checks')
+            .delete()
+            .eq('device_id', oldId)
+            .select('device_id');
+
+          if (error) {
+            cloudErrorMsg = error.message || 'Supabase silme hatası';
+          } else {
+            deletedFromCloud = true;
+          }
+        }
+
+        if (!deletedFromCloud && !cloudErrorMsg) {
+          const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/daily_checks?device_id=eq.${encodeURIComponent(oldId)}`,
+            {
+              method: 'DELETE',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Prefer': 'return=representation'
+              }
+            }
+          );
+          if (!res.ok) {
+            const errText = await res.text();
+            cloudErrorMsg = errText || `HTTP ${res.status}`;
+          } else {
+            deletedFromCloud = true;
+          }
+        }
+      } catch (e) {
+        cloudErrorMsg = (e && e.message) ? e.message : 'Ağ hatası';
+      }
+
+      if (!deletedFromCloud) {
+        alert(`❌ Supabase\'den silme başarısız oldu: ${cloudErrorMsg}\n\nTablodaki RLS DELETE politikasını kontrol edin; yerel verileriniz silinmedi.`);
+        return;
+      }
+
       clearLocalProfileScopedData();
+
+      try {
+        const known = getKnownProfilesList().filter(p => p.id !== oldId);
+        localStorage.setItem('ekranbagi_known_profiles', JSON.stringify(known));
+      } catch (e) {}
+
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -1731,32 +1791,20 @@
         if (
           k.startsWith('ekranbagi_') &&
           k !== 'ekranbagi_device_install_id' &&
-          k !== 'ekranbagi_sound'
+          k !== 'ekranbagi_sound' &&
+          k !== 'ekranbagi_known_profiles'
         ) {
           keysToRemove.push(k);
         }
       }
       keysToRemove.forEach(k => localStorage.removeItem(k));
-      try { localStorage.removeItem('ekranbagi_session_auth'); } catch(e) {}
+      try { localStorage.removeItem('ekranbagi_session_auth'); } catch (e) {}
 
-      // Reset runtime state
       deviceId = '';
       sessionAuthenticated = false;
       monthlyHistoryCache = {};
 
-      // Optionally attempt to remove user's rows from Supabase if online
-      if (navigator.onLine && oldId && !oldId.startsWith('dev_')) {
-        try {
-          await fetch(`${SUPABASE_URL}/rest/v1/daily_checks?device_id=eq.${encodeURIComponent(oldId)}`, {
-            method: 'DELETE',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY
-            }
-          });
-        } catch(e) {}
-      }
-
-      alert('✅ Profiliniz ve tüm verileriniz başarıyla sıfırlandı. Yeniden giriş yapabilirsiniz.');
+      alert('✅ Profiliniz ve Supabase üzerindeki tüm kayıtlarınız silindi.');
       location.reload();
     }
 
