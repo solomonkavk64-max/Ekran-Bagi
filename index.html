@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ekran Bağı v8 • Dijital Denge & Odak</title>
+  <title>Ekran Bağı v11 • Dijital Denge & Odak</title>
   <meta name="theme-color" content="#064e3b" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4009,7 +4009,7 @@
 
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">
-          Kelimeye değil, <b>YAZI RENGİNİNE</b> dokun! Doğru: <b>+1s</b> • Yanlış: <b>-1s</b>
+          Kelimeye değil, <b>YAZI RENGİNE</b> dokun! Doğru: <b>+1s</b> • Yanlış: <b>-1s</b>
         </p>
         <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; margin-top:10px; color:#7dd3fc;">
           <span id="stroopTimer">⏱️ ${stroopTimeLeft}s</span>
@@ -4394,7 +4394,7 @@
 
       if (navigator.onLine) {
         const { data } = await sbSelectDailyChecks(
-          `select=device_id,nickname,tree_count,check_date&check_date=gte.${prevWeek}&check_date=lt.${currentWeek}`
+          `select=device_id,nickname,tree_count,total_minutes,check_date&check_date=gte.${prevWeek}&check_date=lt.${currentWeek}`
         );
 
         if (data && data.length > 0) {
@@ -4415,7 +4415,12 @@
         }
       }
 
-      const sorted = Object.values(candidateMap).sort((a, b) => b.trees - a.trees);
+      const sorted = Object.values(candidateMap).sort((a, b) => {
+        if (b.trees !== a.trees) return b.trees - a.trees;
+        const aMin = (typeof a.minutes === 'number') ? a.minutes : 999999;
+        const bMin = (typeof b.minutes === 'number') ? b.minutes : 999999;
+        return aMin - bMin;
+      });
       const topPrev = sorted[0];
 
       if (topPrev && topPrev.trees > 0) {
@@ -4435,18 +4440,24 @@
       renderPreviousWeekChampionBanner(null, 0);
     }
 
-    function setChampionBanner(name, trees, myTrees = 0) {
+    function setChampionBanner(name, trees, myTrees = 0, isMeLeader = false, topMinutes = null, myMinutes = null) {
       const nameEl = document.getElementById('championName');
       const treesEl = document.getElementById('championTrees');
       const gapEl = document.getElementById('championGapText');
 
       if (trees > 0 && name) {
         nameEl.textContent = name;
-        treesEl.textContent = `🏆 ${trees} ağaç`;
+        treesEl.textContent = topMinutes !== null ? `🏆 ${trees} ağaç • ${topMinutes} dk` : `🏆 ${trees} ağaç`;
         if (!hasRegisteredProfile() || !sessionAuthenticated) {
           gapEl.textContent = '🔐 Kendi konumunu görmek için PIN ile giriş yap.';
-        } else if (myTrees >= trees) {
+        } else if (isMeLeader) {
           gapEl.textContent = '✨ Bu haftanın yarışında zirvedesin!';
+        } else if (myTrees === trees) {
+          if (topMinutes !== null && myMinutes !== null && myMinutes > topMinutes) {
+            gapEl.textContent = `⚖️ Ağaç sayısı eşit (${trees}) — Lider ${myMinutes - topMinutes} dk daha az odakla önde.`;
+          } else {
+            gapEl.textContent = `⚖️ Ağaç sayısı eşit (${trees}) — Lider daha az odak süresiyle önde.`;
+          }
         } else {
           const diff = trees - myTrees;
           gapEl.textContent = `🎯 Bu haftanın zirvesine ${diff} ağaç kaldı`;
@@ -4466,17 +4477,20 @@
 
       let candidateMap = {};
       const myWeeklyTrees = (hasRegisteredProfile() && sessionAuthenticated) ? getWeeklyTotalTreesCount() : 0;
+      const myWeeklyMins = (hasRegisteredProfile() && sessionAuthenticated) ? getWeeklyTotalMinutesCount() : 0;
 
       if (hasRegisteredProfile() && sessionAuthenticated) {
         candidateMap[deviceId] = {
+          device_id: deviceId,
           nickname: getNickname(),
-          trees: myWeeklyTrees
+          trees: myWeeklyTrees,
+          minutes: myWeeklyMins
         };
       }
 
       if (navigator.onLine) {
         const { data } = await sbSelectDailyChecks(
-          `select=device_id,nickname,tree_count&check_date=gte.${weekKey}`
+          `select=device_id,nickname,tree_count,total_minutes&check_date=gte.${weekKey}`
         );
 
         if (data && data.length > 0) {
@@ -4486,36 +4500,55 @@
             if (!id || id.startsWith('dev_')) return;
             if (!remoteMap[id]) {
               remoteMap[id] = {
+                device_id: id,
                 nickname: row.nickname || ('Kullanıcı_' + id.slice(-4).toUpperCase()),
-                trees: 0
+                trees: 0,
+                minutes: 0
               };
             }
             if (row.nickname) remoteMap[id].nickname = row.nickname;
             remoteMap[id].trees += (row.tree_count || 0);
+            remoteMap[id].minutes += (row.total_minutes || 0);
           });
           if (remoteMap[deviceId]) {
             remoteMap[deviceId].trees = Math.max(remoteMap[deviceId].trees, myWeeklyTrees);
+            remoteMap[deviceId].minutes = Math.max(remoteMap[deviceId].minutes, myWeeklyMins);
           }
           candidateMap = { ...candidateMap, ...remoteMap };
         }
       }
 
       const myTrees = (candidateMap[deviceId] && candidateMap[deviceId].trees) || myWeeklyTrees;
-      const sorted = Object.values(candidateMap).sort((a, b) => b.trees - a.trees);
+      const myMins = (candidateMap[deviceId] && candidateMap[deviceId].minutes) || myWeeklyMins;
+
+      const sorted = Object.values(candidateMap).sort((a, b) => {
+        if (b.trees !== a.trees) return b.trees - a.trees;
+        const aMin = (typeof a.minutes === 'number') ? a.minutes : 999999;
+        const bMin = (typeof b.minutes === 'number') ? b.minutes : 999999;
+        if (aMin !== bMin) return aMin - bMin; // Ağaç sayısı eşitse odak süresi AZ olan lider
+        return String(a.device_id || '').localeCompare(String(b.device_id || ''));
+      });
       const top = sorted[0];
 
       if (top && top.trees > 0) {
-        localStorage.setItem(cacheKey, JSON.stringify({ name: top.nickname, trees: top.trees }));
-        setChampionBanner(top.nickname, top.trees, myTrees);
+        const isMeLeader = Boolean(hasRegisteredProfile() && sessionAuthenticated && top.device_id === deviceId);
+        localStorage.setItem(cacheKey, JSON.stringify({
+          device_id: top.device_id,
+          name: top.nickname,
+          trees: top.trees,
+          minutes: top.minutes
+        }));
+        setChampionBanner(top.nickname, top.trees, myTrees, isMeLeader, top.minutes, myMins);
       } else {
         try {
           const cached = JSON.parse(localStorage.getItem(cacheKey));
           if (cached && cached.trees > 0) {
-            setChampionBanner(cached.name, cached.trees, myTrees);
+            const isMeCached = Boolean(hasRegisteredProfile() && sessionAuthenticated && cached.device_id === deviceId);
+            setChampionBanner(cached.name, cached.trees, myTrees, isMeCached, cached.minutes ?? null, myMins);
             return;
           }
         } catch(e) {}
-        setChampionBanner(null, 0, myTrees);
+        setChampionBanner(null, 0, myTrees, false, null, myMins);
       }
     }
 
@@ -4631,6 +4664,20 @@
         }
       }
       return Math.max(dailySum, getForestCollection().length);
+    }
+
+    function getWeeklyTotalMinutesCount() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return 0;
+      const weekKey = getCurrentWeekKey();
+      let dailyMins = 0;
+      for (let i = 0; i < 7; i++) {
+        const dStr = getLocalDateStr(-i);
+        if (dStr >= weekKey) {
+          const rec = getMergedDayRecord(dStr);
+          if (rec) dailyMins += (rec.total_minutes || 0);
+        }
+      }
+      return dailyMins;
     }
 
     function buildReasonBreakdownHtml(reasonsObj) {
@@ -5127,7 +5174,8 @@
 
       const sortedUsers = filteredUsers.sort((a, b) => {
         if (b.trees !== a.trees) return b.trees - a.trees;
-        return b.minutes - a.minutes;
+        if (a.minutes !== b.minutes) return a.minutes - b.minutes; // Eşit ağaçta odak süresi az olan üstte
+        return String(a.device_id || '').localeCompare(String(b.device_id || ''));
       });
 
       if (sortedUsers.length === 0) {
