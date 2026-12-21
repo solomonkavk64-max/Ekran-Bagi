@@ -4,8 +4,10 @@
     "target": {
       "namespace": "android_app",
       "package_name": "tr.ekranbagi.app",
-      "sha256_cert_fingerprints":
-        ["E3:A5:02:7B:B3:54:96:AC:CE:F5:D3:19:BF:F1:DA:7F:D7:DA:7A:E1:6D:1D:25:81:24:C1:42:A4:8D:B7:3D:FE"]
+      "sha256_cert_fingerprints": [
+        "E3:A5:02:7B:B3:54:96:AC:CE:F5:D3:19:BF:F1:DA:7F:D7:DA:7A:E1:6D:1D:25:81:24:C1:42:A4:8D:B7:3D:FE",
+        "A4:61:88:1C:3C:91:7C:A4:7A:EF:A6:56:5F:09:AD:DB:C6:EF:22:FA:7F:B3:26:55:C8:FA:D3:7C:FF:B8:C5:6A"
+      ]
     }
   }
 ]
