@@ -19,13 +19,64 @@
       background: linear-gradient(160deg, #064e3b 0%, #065f46 45%, #0f172a 100%);
       color: #f8fafc;
       min-height: 100vh;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(92px, calc(env(safe-area-inset-bottom) + 84px)) max(12px, env(safe-area-inset-left));
       display: flex;
       justify-content: center;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
     }
-    .app-container { width: 100%; max-width: 460px; padding-bottom: 44px; }
+    .app-container { width: 100%; max-width: 460px; }
+
+    /* Sayfa / Sekme Yapısı */
+    .app-page { display: none; animation: pageFadeIn 0.22s ease; }
+    .app-page.active { display: block; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Alt Sabit Dock (Navigation Bar) */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: calc(100% - 20px);
+      max-width: 448px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(110, 231, 183, 0.24);
+      border-radius: 22px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 900;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      border-radius: 16px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn.active {
+      background: rgba(16, 185, 129, 0.24);
+      color: #6ee7b7;
+      box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.35);
+    }
+    .dock-icon { font-size: 1.2rem; line-height: 1; }
+    .dock-label { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.1px; }
 
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
@@ -37,7 +88,7 @@
       color: #fff;
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -61,10 +112,42 @@
     .sync-badge {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255, 255, 255, 0.12); padding: 5px 10px;
-      border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 600;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
     .dot.offline { background: #fbbf24; }
+
+    .page-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 2px 12px;
+    }
+    .page-heading { font-size: 1rem; font-weight: 800; color: #ecfdf5; }
+    .page-sub { font-size: 0.72rem; color: #a7f3d0; }
+
+    .quick-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .quick-nav-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .quick-nav-card:hover { background: rgba(255, 255, 255, 0.14); }
+    .quick-nav-emoji { font-size: 1.4rem; }
+    .quick-nav-title { font-size: 0.8rem; font-weight: 800; }
+    .quick-nav-sub { font-size: 0.68rem; color: #cbd5e1; margin-top: 2px; }
 
     .guest-warn-banner {
       display: none;
@@ -125,7 +208,7 @@
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 16px;
       padding: 10px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -431,13 +514,12 @@
     }
     .btn-manual:hover { background: rgba(255, 255, 255, 0.22); }
 
-    /* Paylaşım / Değerlendirme / Yasal Kartı */
     .support-card {
       background: rgba(15, 23, 42, 0.56);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 20px;
       padding: 14px;
-      margin-top: 14px;
+      margin-bottom: 14px;
     }
     .support-card-title {
       font-size: 0.82rem;
@@ -477,7 +559,7 @@
     }
     .legal-links-bar {
       text-align: center;
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 0.72rem;
       color: #94a3b8;
       display: flex;
@@ -736,6 +818,7 @@
 </head>
 <body>
   <div class="app-container">
+    <!-- Sabit Üst Bar -->
     <div class="top-bar">
       <div class="brand">🌿 Ekran Bağı</div>
       <div class="top-right-actions">
@@ -761,244 +844,337 @@
       🌙 Akşam saati yaklaşıyor — ekranı biraz dinlendirip gözlerine ve zihnine mola verebilirsin.
     </div>
 
-    <div class="prev-champ-banner" id="prevWeekChampionBanner">
-      <div class="prev-champ-left">
-        <span>🏅 Geçen Haftanın Şampiyonu:</span>
-        <span class="champion-name" id="prevChampionName">-</span>
-      </div>
-      <span class="prev-champ-badge" id="prevChampionTrees">🏆 0 ağaç</span>
-    </div>
-
-    <div class="champion-banner" id="championBanner">
-      <div class="champion-top-row">
-        <div class="champion-info">
-          <span>👑</span>
-          <span>Bu Haftanın Lideri:</span>
-          <span class="champion-name" id="championName">Yükleniyor...</span>
+    <!-- =========================================================
+         SAYFA 1: ÖZET (ANA SAYFA)
+         ========================================================= -->
+    <section class="app-page active" id="page-home">
+      <div class="prev-champ-banner" id="prevWeekChampionBanner">
+        <div class="prev-champ-left">
+          <span>🏅 Geçen Haftanın Şampiyonu:</span>
+          <span class="champion-name" id="prevChampionName">-</span>
         </div>
-        <span class="champion-trees" id="championTrees">🏆 0 ağaç</span>
+        <span class="prev-champ-badge" id="prevChampionTrees">🏆 0 ağaç</span>
       </div>
-      <div class="champion-gap" id="championGapText">Haftalık liderlik durumu hesaplanıyor...</div>
-    </div>
 
-    <div class="hero-card">
-      <div class="hero-label">Bugünkü Ekran Bakışı</div>
-      <div class="hero-count" id="todayCount">0</div>
-      <div class="hero-sub" id="lastElapsed">Henüz kayıt yok</div>
-      <div class="hero-meta-row">
-        <div class="compare-badge" id="compareBadge">Dün: --</div>
-        <div class="compare-badge" id="timeSpentBox">⏱️ Süre: 0 dk</div>
-        <div class="compare-badge" id="todayTreesBox">🌳 Bugün: 0 ağaç</div>
+      <div class="champion-banner" id="championBanner">
+        <div class="champion-top-row">
+          <div class="champion-info">
+            <span>👑</span>
+            <span>Bu Haftanın Lideri:</span>
+            <span class="champion-name" id="championName">Yükleniyor...</span>
+          </div>
+          <span class="champion-trees" id="championTrees">🏆 0 ağaç</span>
+        </div>
+        <div class="champion-gap" id="championGapText">Haftalık liderlik durumu hesaplanıyor...</div>
       </div>
-    </div>
 
-    <div class="forest-card">
-      <div class="fo-header">
-        <div class="fo-title">🌱 Dijital Orman (Haftalık)</div>
-        <div class="fo-header-actions">
-          <button class="fo-badge-btn" onclick="openExpandedForestModal()">🔍 Büyüt</button>
-          <button class="fo-badge-btn" id="forestBadgeBtn" onclick="openForestModal()">🌳 0 Ağaç</button>
+      <div class="hero-card">
+        <div class="hero-label">Bugünkü Ekran Bakışı</div>
+        <div class="hero-count" id="todayCount">0</div>
+        <div class="hero-sub" id="lastElapsed">Henüz kayıt yok</div>
+        <div class="hero-meta-row">
+          <div class="compare-badge" id="compareBadge">Dün: --</div>
+          <div class="compare-badge" id="timeSpentBox">⏱️ Süre: 0 dk</div>
+          <div class="compare-badge" id="todayTreesBox">🌳 Bugün: 0 ağaç</div>
         </div>
       </div>
 
-      <div class="withered-alert-box" id="witheredSproutBox">
-        <div>🥀 <b>Susuz Kalmış Filiz Var!</b> Yarım kalan odak seansındaki fidanın seni bekliyor. Bugünkü Gerçek Dünya Mola Görevi'ni tamamlayarak onu kurtarabilirsin!</div>
-        <button type="button" class="withered-rescue-btn" onclick="rescueWitheredSprout()">💧 Mola Göreviyle Filizi Kurtar (+1 🪴)</button>
+      <div class="reason-card">
+        <div class="reason-title" id="reasonPrompt">Şu an telefonu neden eline aldın?</div>
+        <div class="reason-insight" id="reasonInsight">Henüz neden seçimi yapılmadı.</div>
+        <div class="reason-grid" id="reasonGrid"></div>
       </div>
 
-      <div class="scene-controls-bar">
-        <div class="weather-group">
-          <button class="weather-chip active" id="weather-sunny" onclick="setForestWeather('sunny')">☀️ Güneşli</button>
-          <button class="weather-chip" id="weather-spring" onclick="setForestWeather('spring')">🌸 Bahar</button>
-          <button class="weather-chip" id="weather-rainy" onclick="setForestWeather('rainy')">🌧️ Yağmurlu</button>
-          <button class="weather-chip" id="weather-night" onclick="setForestWeather('night')">🌙 Gece</button>
+      <div class="tip-card" id="microTip">
+        💡 Küçük Mola: Gözlerini ekrandan ayırıp 20 saniye uzağa bak.
+      </div>
+
+      <div class="quick-nav-grid">
+        <button class="quick-nav-card" onclick="switchPage('forest')">
+          <span class="quick-nav-emoji">🌱</span>
+          <div>
+            <div class="quick-nav-title">Dijital Orman</div>
+            <div class="quick-nav-sub">Odaklan & ağaç dik</div>
+          </div>
+        </button>
+        <button class="quick-nav-card" onclick="switchPage('games')">
+          <span class="quick-nav-emoji">🧠</span>
+          <div>
+            <div class="quick-nav-title">Zihin Oyunları</div>
+            <div class="quick-nav-sub">30 dk günlük mola</div>
+          </div>
+        </button>
+      </div>
+
+      <button class="btn-manual" onclick="recordCheck(true)">+ Manuel Bakış Ekle</button>
+    </section>
+
+    <!-- =========================================================
+         SAYFA 2: DİJİTAL ORMAN & ODAK
+         ========================================================= -->
+    <section class="app-page" id="page-forest">
+      <div class="page-title-bar">
+        <div>
+          <div class="page-heading">🌱 Dijital Orman & Odak</div>
+          <div class="page-sub">Pazartesi yeni haftayla yenilenen canlı koruluğun</div>
         </div>
-        <span style="font-size:0.68rem;color:#a7f3d0;font-weight:700;">Pazartesi sıfırlanır</span>
       </div>
 
-      <div class="kids-badges-row" id="kidsBadgesBar"></div>
-      <div class="friend-nametag-bar" id="friendNameTagBar"></div>
+      <div class="forest-card">
+        <div class="fo-header">
+          <div class="fo-title">🌱 Haftalık Orman Sahnesi</div>
+          <div class="fo-header-actions">
+            <button class="fo-badge-btn" onclick="openExpandedForestModal()">🔍 Büyüt</button>
+            <button class="fo-badge-btn" id="forestBadgeBtn" onclick="openForestModal()">🌳 0 Ağaç</button>
+          </div>
+        </div>
 
-      <div class="live-scene-box" id="liveForestScene" onclick="triggerSceneJump(false)" title="Orman dostlarını zıplatmak için dokun!">
-        <div id="liveForestCanvas" style="width:100%;height:100%;"></div>
-        <div class="scene-hint-tag">✨ Dokun & Zıplat</div>
-      </div>
+        <div class="withered-alert-box" id="witheredSproutBox">
+          <div>🥀 <b>Susuz Kalmış Filiz Var!</b> Yarım kalan odak seansındaki fidanın seni bekliyor. Bugünkü Gerçek Dünya Mola Görevi'ni tamamlayarak onu kurtarabilirsin!</div>
+          <button type="button" class="withered-rescue-btn" onclick="rescueWitheredSprout()">💧 Mola Göreviyle Filizi Kurtar (+1 🪴)</button>
+        </div>
 
-      <div id="forestIdleArea">
-        <div class="fo-desc">Odaklanma süresi seç; süre bitince ormanın büyür. Pazartesi yeni haftayla sıfırlanır:</div>
-        <div class="fo-btn-grid">
-          <button class="fo-start-btn" onclick="startForest(15)">15 dk<span class="fo-reward-tag">+1 🪴</span></button>
-          <button class="fo-start-btn" onclick="startForest(30)">30 dk<span class="fo-reward-tag">+3 🎄</span></button>
-          <button class="fo-start-btn" onclick="startForest(45)">45 dk<span class="fo-reward-tag">+5 🌸</span></button>
-          <button class="fo-start-btn" onclick="startForest(60)">60 dk<span class="fo-reward-tag">+8 🌳</span></button>
+        <div class="scene-controls-bar">
+          <div class="weather-group">
+            <button class="weather-chip active" id="weather-sunny" onclick="setForestWeather('sunny')">☀️ Güneşli</button>
+            <button class="weather-chip" id="weather-spring" onclick="setForestWeather('spring')">🌸 Bahar</button>
+            <button class="weather-chip" id="weather-rainy" onclick="setForestWeather('rainy')">🌧️ Yağmurlu</button>
+            <button class="weather-chip" id="weather-night" onclick="setForestWeather('night')">🌙 Gece</button>
+          </div>
+          <span style="font-size:0.68rem;color:#a7f3d0;font-weight:700;">Pazartesi sıfırlanır</span>
+        </div>
+
+        <div class="kids-badges-row" id="kidsBadgesBar"></div>
+        <div class="friend-nametag-bar" id="friendNameTagBar"></div>
+
+        <div class="live-scene-box" id="liveForestScene" onclick="triggerSceneJump(false)" title="Orman dostlarını zıplatmak için dokun!">
+          <div id="liveForestCanvas" style="width:100%;height:100%;"></div>
+          <div class="scene-hint-tag">✨ Dokun & Zıplat</div>
+        </div>
+
+        <div id="forestIdleArea">
+          <div class="fo-desc">Odaklanma süresi seç; süre bitince ormanın büyür. Pazartesi yeni haftayla sıfırlanır:</div>
+          <div class="fo-btn-grid">
+            <button class="fo-start-btn" onclick="startForest(15)">15 dk<span class="fo-reward-tag">+1 🪴</span></button>
+            <button class="fo-start-btn" onclick="startForest(30)">30 dk<span class="fo-reward-tag">+3 🎄</span></button>
+            <button class="fo-start-btn" onclick="startForest(45)">45 dk<span class="fo-reward-tag">+5 🌸</span></button>
+            <button class="fo-start-btn" onclick="startForest(60)">60 dk<span class="fo-reward-tag">+8 🌳</span></button>
+          </div>
+        </div>
+
+        <div id="forestActiveArea" class="fo-active-box" style="display: none;">
+          <div class="focus-ring-wrap">
+            <svg class="focus-ring-svg" viewBox="0 0 120 120">
+              <circle class="focus-ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="focus-ring-progress" id="focusProgressCircle" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+            </svg>
+            <div class="fo-tree-anim" id="forestTreeIcon">🌱</div>
+          </div>
+          <div class="fo-timer" id="forestTimer">15:00</div>
+          <div class="fo-hint">Uygulamadan çıkarsan veya kapatırsan fidan kurur!</div>
+          <button class="fo-cancel-btn" onclick="cancelForest()">Vazgeç</button>
+        </div>
+
+        <div id="forestMsg" class="fo-status-msg"></div>
+        <div class="story-card" id="weeklyForestStoryCard" style="margin-top: 10px; margin-bottom: 0;">
+          <div class="story-header">
+            <span id="weeklyStoryTitle">📖 Haftanın Orman Macerası • Bölüm 1</span>
+            <span id="weeklyStoryStageTag" style="font-size:0.68rem;color:#a7f3d0;">Filizlenme</span>
+          </div>
+          <div class="story-text" id="weeklyStoryText">Orman dostları yeni haftada dikilecek ilk fidanları heyecanla bekliyor!</div>
         </div>
       </div>
 
-      <div id="forestActiveArea" class="fo-active-box" style="display: none;">
-        <div class="focus-ring-wrap">
-          <svg class="focus-ring-svg" viewBox="0 0 120 120">
-            <circle class="focus-ring-bg" cx="60" cy="60" r="52"></circle>
-            <circle class="focus-ring-progress" id="focusProgressCircle" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
-          </svg>
-          <div class="fo-tree-anim" id="forestTreeIcon">🌱</div>
+      <div class="quest-card">
+        <div class="quest-top">
+          <div class="quest-title">🎯 Gerçek Dünya Mola Görevi</div>
+          <button class="quest-next-btn" onclick="nextRealWorldQuest()">Yeni Görev</button>
         </div>
-        <div class="fo-timer" id="forestTimer">15:00</div>
-        <div class="fo-hint">Uygulamadan çıkarsan veya kapatırsan fidan kurur!</div>
-        <button class="fo-cancel-btn" onclick="cancelForest()">Vazgeç</button>
+        <div class="quest-text" id="questText">Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳</div>
+        <button class="quest-done-btn" onclick="completeRealWorldQuest()">Görevi Tamamladım (+1 🪴)</button>
+        <div class="quest-feedback" id="questFeedback"></div>
       </div>
+    </section>
 
-      <div id="forestMsg" class="fo-status-msg"></div>
-      <div class="story-card" id="weeklyForestStoryCard" style="margin-top: 10px; margin-bottom: 0;">
-        <div class="story-header">
-          <span id="weeklyStoryTitle">📖 Haftanın Orman Macerası • Bölüm 1</span>
-          <span id="weeklyStoryStageTag" style="font-size:0.68rem;color:#a7f3d0;">Filizlenme</span>
+    <!-- =========================================================
+         SAYFA 3: ZİHİN OYUNLARI
+         ========================================================= -->
+    <section class="app-page" id="page-games">
+      <div class="page-title-bar">
+        <div>
+          <div class="page-heading">🧠 Zihin Oyunları</div>
+          <div class="page-sub">Günlük süre sınırlı dikkat & hafıza molaları</div>
         </div>
-        <div class="story-text" id="weeklyStoryText">Orman dostları yeni haftada dikilecek ilk fidanları heyecanla bekliyor!</div>
-      </div>
-    </div>
-
-    <div class="quest-card">
-      <div class="quest-top">
-        <div class="quest-title">🎯 Gerçek Dünya Mola Görevi</div>
-        <button class="quest-next-btn" onclick="nextRealWorldQuest()">Yeni Görev</button>
-      </div>
-      <div class="quest-text" id="questText">Pencereden dışarı bakıp 3 farklı kuş veya ağaç bul 🌳</div>
-      <button class="quest-done-btn" onclick="completeRealWorldQuest()">Görevi Tamamladım (+1 🪴)</button>
-      <div class="quest-feedback" id="questFeedback"></div>
-    </div>
-
-    <div class="evening-sleep-card" id="eveningSleepCard">
-      <div style="font-size:1.5rem;margin-bottom:4px;">🌙✨</div>
-      <div style="font-size:0.9rem;font-weight:800;color:#e0e7ff;margin-bottom:4px;">Akşam Sakinleşme Zamanı</div>
-      <div style="font-size:0.77rem;color:#cbd5e1;line-height:1.45;">
-        Saat 21:00'den sonra gözlerini ve zihnini dinlendirmek için oyunlar uyku moduna geçer. Gece ormanındaki ateşböceklerini izleyip uykuya hazırlanabilirsin!
-      </div>
-    </div>
-
-    <div class="parent-control-card" id="parentControlCard">
-      <div class="parent-header">
-        <div class="parent-title" id="parentCardTitle">🎁 Aile Ödül Vitrini & Kurallar</div>
-        <button type="button" class="parent-btn-sm" onclick="openParentSettingsModal()">🔐 Ebeveyn Ayarları</button>
-      </div>
-      <div style="font-size:0.74rem;color:#cbd5e1;margin-bottom:8px;line-height:1.4;" id="parentRuleSummaryText">
-        Çocuk profilleri için gerçek dünya ödülleri ve oyun kuralları ebeveyn tarafından yönetilir.
-      </div>
-      <div id="familyRewardsListContainer"></div>
-    </div>
-
-    <div class="games-card" id="gamesMainCard">
-      <div class="games-header">
-        <div class="games-title">🧠 Zihin Oyunları</div>
-        <span class="quota-badge" id="gameQuotaBadge">⏳ Kalan: 30/30 dk</span>
-      </div>
-      <div class="games-sub-row">
-        <div class="games-sub" id="brainModeDesc">Günlük <b>30 dakika</b> oyun hakkın bulunur; süre dolduğunda oyunlar ertesi güne kadar kilitlenir.</div>
-        <button class="bonus-pill-btn" onclick="openFocusBonusInfo()">🌟 Oyun Bilgisi</button>
       </div>
 
-      <div class="audience-switch-row">
-        <button type="button" class="aud-btn active" id="audNormalBtn" onclick="setGameAudienceMode('normal')">🧑 Yetişkin / Standart</button>
-        <button type="button" class="aud-btn" id="audKidsBtn" onclick="setGameAudienceMode('kids')">👨‍👩‍👧 Aile / Çocuk Dostu</button>
-        <button type="button" class="reset-mode-btn" onclick="resetCurrentModeGameStats()" title="Aktif modun rekor ve seviyelerini sıfırla">🔄 Sıfırla</button>
+      <div class="evening-sleep-card" id="eveningSleepCard">
+        <div style="font-size:1.5rem;margin-bottom:4px;">🌙✨</div>
+        <div style="font-size:0.9rem;font-weight:800;color:#e0e7ff;margin-bottom:4px;">Akşam Sakinleşme Zamanı</div>
+        <div style="font-size:0.77rem;color:#cbd5e1;line-height:1.45;">
+          Saat 21:00'den sonra gözlerini ve zihnini dinlendirmek için oyunlar uyku moduna geçer. Gece ormanındaki ateşböceklerini izleyip uykuya hazırlanabilirsin!
+        </div>
       </div>
 
-      <div class="game-lock-overlay-note" id="questFirstLockNote">
-        🎯 <b>Önce Mola, Sonra Oyun:</b> Ebeveyn kuralı aktif! Bugünkü zihin oyunlarını açmak için önce yukarıdaki <b>Gerçek Dünya Mola Görevi</b>'ni tamamlamalısın.
+      <div class="games-card" id="gamesMainCard">
+        <div class="games-header">
+          <div class="games-title">🧠 Zihin Oyunları</div>
+          <span class="quota-badge" id="gameQuotaBadge">⏳ Kalan: 30/30 dk</span>
+        </div>
+        <div class="games-sub-row">
+          <div class="games-sub" id="brainModeDesc">Günlük <b>30 dakika</b> oyun hakkın bulunur; süre dolduğunda oyunlar ertesi güne kadar kilitlenir.</div>
+          <button class="bonus-pill-btn" onclick="openFocusBonusInfo()">🌟 Oyun Bilgisi</button>
+        </div>
+
+        <div class="audience-switch-row">
+          <button type="button" class="aud-btn active" id="audNormalBtn" onclick="setGameAudienceMode('normal')">🧑 Yetişkin / Standart</button>
+          <button type="button" class="aud-btn" id="audKidsBtn" onclick="setGameAudienceMode('kids')">👨‍👩‍👧 Aile / Çocuk Dostu</button>
+          <button type="button" class="reset-mode-btn" onclick="resetCurrentModeGameStats()" title="Aktif modun rekor ve seviyelerini sıfırla">🔄 Sıfırla</button>
+        </div>
+
+        <div class="game-lock-overlay-note" id="questFirstLockNote">
+          🎯 <b>Önce Mola, Sonra Oyun:</b> Ebeveyn kuralı aktif! Bugünkü zihin oyunlarını açmak için önce <b>Orman</b> sekmesindeki <b>Gerçek Dünya Mola Görevi</b>'ni tamamlamalısın.
+        </div>
+
+        <div class="games-stats-strip">
+          <span>🎮 Tur: <b id="gameRoundsCount">0</b></span>
+          <span>🔥 En Uzun Seri: <b id="gameStreakCount">0</b></span>
+          <span>🏅 Unvan: <b id="playerRankTitle">Çırak</b></span>
+          <span id="gameQuotaStatusNote">⏳ Günlük Limit: 30 dk</span>
+        </div>
+
+        <div class="games-grid">
+          <button class="game-btn" id="btnGameSchulte" onclick="openSchulteGame()">🔢 Sayı Sıralama<span class="game-best-pill" id="schulteBestPill">⏱️ Süre: --</span></button>
+          <button class="game-btn" id="btnGameMemory" onclick="openMemoryGame()">🧩 Hafıza Matrisi<span class="game-best-pill" id="memoryBestPill">🏅 Çırak (Sv.1)</span></button>
+          <button class="game-btn" id="btnGameStroop" onclick="openStroopGame()">🎨 Renk Refleksi<span class="game-best-pill" id="stroopBestPill">⚡ Rekor: 0</span></button>
+          <button class="game-btn" id="btnGameWord" onclick="openWordHuntGame()">🔤 Harf Avı<span class="game-best-pill" id="wordBestPill">📝 Rekor: 0</span></button>
+          <button class="game-btn full-span" id="btnGameMotif" onclick="openMotifMatchGame()">🕌 Kilim & Çini Motifi Eşleme<span class="game-best-pill" id="motifBestPill">🕌 Çırak (Sv.1)</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SAYFA 4: ANALİZ & RAPORLAR
+         ========================================================= -->
+    <section class="app-page" id="page-stats">
+      <div class="page-title-bar">
+        <div>
+          <div class="page-heading">📊 Analiz & Sıralama</div>
+          <div class="page-sub">Takvim geçmişin, saatlik yoğunluk ve liderlik</div>
+        </div>
       </div>
 
-      <div class="games-stats-strip">
-        <span>🎮 Tur: <b id="gameRoundsCount">0</b></span>
-        <span>🔥 En Uzun Seri: <b id="gameStreakCount">0</b></span>
-        <span>🏅 Unvan: <b id="playerRankTitle">Çırak</b></span>
-        <span id="gameQuotaStatusNote">⏳ Günlük Limit: 30 dk</span>
+      <div class="actions-row">
+        <button class="action-btn" onclick="openLeaderboardModal()">🏆 Ağaç Sıralaması</button>
+        <button class="action-btn" onclick="openReportModal()">📊 Haftalık / Aylık Rapor</button>
       </div>
 
-      <div class="games-grid">
-        <button class="game-btn" id="btnGameSchulte" onclick="openSchulteGame()">🔢 Sayı Sıralama<span class="game-best-pill" id="schulteBestPill">⏱️ Süre: --</span></button>
-        <button class="game-btn" id="btnGameMemory" onclick="openMemoryGame()">🧩 Hafıza Matrisi<span class="game-best-pill" id="memoryBestPill">🏅 Çırak (Sv.1)</span></button>
-        <button class="game-btn" id="btnGameStroop" onclick="openStroopGame()">🎨 Renk Refleksi<span class="game-best-pill" id="stroopBestPill">⚡ Rekor: 0</span></button>
-        <button class="game-btn" id="btnGameWord" onclick="openWordHuntGame()">🔤 Harf Avı<span class="game-best-pill" id="wordBestPill">📝 Rekor: 0</span></button>
-        <button class="game-btn full-span" id="btnGameMotif" onclick="openMotifMatchGame()">🕌 Kilim & Çini Motifi Eşleme<span class="game-best-pill" id="motifBestPill">🕌 Çırak (Sv.1)</span></button>
+      <div class="grid-2">
+        <div class="stat-card">
+          <div class="stat-title">En Yoğun Saat</div>
+          <div class="stat-val" id="peakHour">--:00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">7 Günlük Ortalama</div>
+          <div class="stat-val" id="weeklyAvg">--</div>
+        </div>
       </div>
-    </div>
 
-    <div class="reason-card">
-      <div class="reason-title" id="reasonPrompt">Şu an telefonu neden eline aldın?</div>
-      <div class="reason-insight" id="reasonInsight">Henüz neden seçimi yapılmadı.</div>
-      <div class="reason-grid" id="reasonGrid"></div>
-    </div>
+      <div class="heatmap-card">
+        <div class="heatmap-title">
+          <span>Saatlik Yoğunluk (00 - 23)</span>
+        </div>
+        <div class="heatmap-bars" id="heatmapBars"></div>
+        <div class="heatmap-labels">
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>23:00</span>
+        </div>
+      </div>
 
-    <div class="actions-row">
-      <button class="action-btn" onclick="openLeaderboardModal()">🏆 Ağaç Sıralaması</button>
-      <button class="action-btn" onclick="openReportModal()">📊 Haftalık / Aylık Rapor</button>
-    </div>
+      <div class="calendar-card">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+          <div class="cal-title" id="calMonthTitle">Aralık 2026</div>
+          <button class="cal-nav" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
 
-    <div class="calendar-card">
-      <div class="cal-header">
-        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
-        <div class="cal-title" id="calMonthTitle">Aralık 2026</div>
-        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+    <!-- =========================================================
+         SAYFA 5: AİLE, DESTEK & DİĞER
+         ========================================================= -->
+    <section class="app-page" id="page-family">
+      <div class="page-title-bar">
+        <div>
+          <div class="page-heading">⚙️ Aile & Destek</div>
+          <div class="page-sub">Ödül vitrini, ebeveyn kuralları ve uygulama bilgileri</div>
+        </div>
       </div>
-      <div class="cal-weekdays">
-        <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
-    </div>
 
-    <div class="grid-2">
-      <div class="stat-card">
-        <div class="stat-title">En Yoğun Saat</div>
-        <div class="stat-val" id="peakHour">--:00</div>
+      <div class="parent-control-card" id="parentControlCard">
+        <div class="parent-header">
+          <div class="parent-title" id="parentCardTitle">🎁 Aile Ödül Vitrini & Kurallar</div>
+          <button type="button" class="parent-btn-sm" onclick="openParentSettingsModal()">🔐 Ebeveyn Ayarları</button>
+        </div>
+        <div style="font-size:0.74rem;color:#cbd5e1;margin-bottom:8px;line-height:1.4;" id="parentRuleSummaryText">
+          Çocuk profilleri için gerçek dünya ödülleri ve oyun kuralları ebeveyn tarafından yönetilir.
+        </div>
+        <div id="familyRewardsListContainer"></div>
       </div>
-      <div class="stat-card">
-        <div class="stat-title">7 Günlük Ortalama</div>
-        <div class="stat-val" id="weeklyAvg">--</div>
-      </div>
-    </div>
 
-    <div class="heatmap-card">
-      <div class="heatmap-title">
-        <span>Saatlik Yoğunluk (00 - 23)</span>
+      <div class="support-card">
+        <div class="support-card-title">🤝 Ekran Bağı Topluluk & Destek</div>
+        <div class="support-btn-grid">
+          <button type="button" class="support-btn accent" onclick="shareApp()">📤 Uygulamayı Paylaş</button>
+          <a class="support-btn accent" href="https://play.google.com/store/apps/details?id=tr.ekranbagi.app" target="_blank" rel="noopener noreferrer">⭐ Değerlendir</a>
+          <button type="button" class="support-btn" onclick="openInfoModal('aboutModal')">ℹ️ Hakkında</button>
+          <a class="support-btn" href="mailto:solomonkavk64@gmail.com?subject=Ekran%20Ba%C4%9F%C4%B1%20Geri%20Bildirim">✉️ Geri Bildirim</a>
+        </div>
+        <div class="legal-links-bar">
+          <button type="button" class="legal-link-btn" onclick="openInfoModal('termsModal')">Kullanım Şartları</button>
+          <span>•</span>
+          <button type="button" class="legal-link-btn" onclick="openInfoModal('privacyPolicyModal')">Gizlilik Politikası</button>
+          <span>•</span>
+          <button type="button" class="legal-link-btn" onclick="openInfoModal('kvkkModal')">KVKK Aydınlatma</button>
+          <span>•</span>
+          <button type="button" class="legal-link-btn danger" onclick="openNicknameModal()">Hesap / Veri Silme</button>
+        </div>
+        <div style="text-align:center;margin-top:8px;font-size:0.68rem;color:#64748b;">
+          Ekran Bağı • v1.0 • İletişim: solomonkavk64@gmail.com
+        </div>
       </div>
-      <div class="heatmap-bars" id="heatmapBars"></div>
-      <div class="heatmap-labels">
-        <span>00:00</span>
-        <span>06:00</span>
-        <span>12:00</span>
-        <span>18:00</span>
-        <span>23:00</span>
-      </div>
-    </div>
-
-    <div class="tip-card" id="microTip">
-      💡 Küçük Mola: Gözlerini ekrandan ayırıp 20 saniye uzağa bak.
-    </div>
-
-    <button class="btn-manual" onclick="recordCheck(true)">+ Manuel Bakış Ekle</button>
-
-    <!-- Uygulamayı Paylaş, Değerlendir, Hakkında & Geri Bildirim Kartı -->
-    <div class="support-card">
-      <div class="support-card-title">🤝 Ekran Bağı Topluluk & Destek</div>
-      <div class="support-btn-grid">
-        <button type="button" class="support-btn accent" onclick="shareApp()">📤 Uygulamayı Paylaş</button>
-        <a class="support-btn accent" href="https://play.google.com/store/apps/details?id=tr.ekranbagi.app" target="_blank" rel="noopener noreferrer">⭐ Değerlendir</a>
-        <button type="button" class="support-btn" onclick="openInfoModal('aboutModal')">ℹ️ Hakkında</button>
-        <a class="support-btn" href="mailto:solomonkavk64@gmail.com?subject=Ekran%20Ba%C4%9F%C4%B1%20Geri%20Bildirim">✉️ Geri Bildirim</a>
-      </div>
-      <div class="legal-links-bar">
-        <button type="button" class="legal-link-btn" onclick="openInfoModal('termsModal')">Kullanım Şartları</button>
-        <span>•</span>
-        <button type="button" class="legal-link-btn" onclick="openPrivacyPolicyModal()">Gizlilik Politikası</button>
-        <span>•</span>
-        <button type="button" class="legal-link-btn" onclick="openInfoModal('kvkkModal')">KVKK Aydınlatma</button>
-        <span>•</span>
-        <button type="button" class="legal-link-btn danger" onclick="openNicknameModal()">Hesap / Veri Silme</button>
-      </div>
-      <div style="text-align:center;margin-top:8px;font-size:0.68rem;color:#64748b;">
-        Ekran Bağı • v1.0 • İletişim: solomonkavk64@gmail.com
-      </div>
-    </div>
+    </section>
   </div>
+
+  <!-- Alt Sabit Dock Menü -->
+  <nav class="bottom-dock" aria-label="Ana navigasyon">
+    <button type="button" class="dock-btn active" id="dock-home" onclick="switchPage('home')">
+      <span class="dock-icon">🏠</span>
+      <span class="dock-label">Özet</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-forest" onclick="switchPage('forest')">
+      <span class="dock-icon">🌱</span>
+      <span class="dock-label">Orman</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-games" onclick="switchPage('games')">
+      <span class="dock-icon">🧠</span>
+      <span class="dock-label">Oyunlar</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-stats" onclick="switchPage('stats')">
+      <span class="dock-icon">📊</span>
+      <span class="dock-label">Analiz</span>
+    </button>
+    <button type="button" class="dock-btn" id="dock-family" onclick="switchPage('family')">
+      <span class="dock-icon">⚙️</span>
+      <span class="dock-label">Aile</span>
+    </button>
+  </nav>
 
   <!-- Hakkında Modalı -->
   <div class="modal-overlay" id="aboutModal" onclick="if(event.target === this) closeInfoModal('aboutModal')">
@@ -1056,11 +1232,11 @@
   </div>
 
   <!-- Gizlilik Politikası Modalı -->
-  <div class="modal-overlay" id="privacyPolicyModal" onclick="if(event.target === this) closePrivacyPolicyModal()">
+  <div class="modal-overlay" id="privacyPolicyModal" onclick="if(event.target === this) closeInfoModal('privacyPolicyModal')">
     <div class="modal-box">
       <div class="modal-header">
         <div class="modal-title">🔒 Gizlilik Politikası & Veri Güvenliği</div>
-        <button class="close-btn" onclick="closePrivacyPolicyModal()">×</button>
+        <button class="close-btn" onclick="closeInfoModal('privacyPolicyModal')">×</button>
       </div>
       <div class="legal-text">
         <p style="font-size:0.72rem;color:#94a3b8;">Son güncelleme: Aralık 2026</p>
@@ -1070,7 +1246,7 @@
         <p><b>4. Hesap ve Veri Silme Hakkı:</b> Profil menüsünden <b>"Profili ve Tüm Verileri Sıfırla / Sil"</b> butonuna dokunarak cihazınızdaki ve bulut veritabanındaki tüm kayıtlarınızı kalıcı olarak silebilirsiniz.</p>
         <p><b>5. İletişim:</b> Gizlilik talepleriniz için <a class="legal-mail-link" href="mailto:solomonkavk64@gmail.com">solomonkavk64@gmail.com</a> adresine yazabilirsiniz.</p>
       </div>
-      <button type="button" class="btn-save" style="width:100%;margin-top:8px;" onclick="closePrivacyPolicyModal()">Anladım</button>
+      <button type="button" class="btn-save" style="width:100%;margin-top:8px;" onclick="closeInfoModal('privacyPolicyModal')">Anladım</button>
     </div>
   </div>
 
@@ -1207,7 +1383,6 @@
         <button class="report-tab" id="rankWeekly" onclick="switchRankTab('weekly')">Haftalık</button>
         <button class="report-tab" id="rankMonthly" onclick="switchRankTab('monthly')">Aylık</button>
       </div>
-
       <div id="leaderboardContent">
         <div style="text-align: center; color: #cbd5e1; padding: 20px;">Yükleniyor...</div>
       </div>
@@ -1241,6 +1416,23 @@
   </div>
 
   <script>
+    const VALID_PAGES = ['home', 'forest', 'games', 'stats', 'family'];
+
+    function switchPage(pageId) {
+      if (!VALID_PAGES.includes(pageId)) pageId = 'home';
+      VALID_PAGES.forEach(p => {
+        const sec = document.getElementById('page-' + p);
+        const btn = document.getElementById('dock-' + p);
+        if (sec) sec.classList.toggle('active', p === pageId);
+        if (btn) btn.classList.toggle('active', p === pageId);
+      });
+      try { localStorage.setItem('ekranbagi_last_page', pageId); } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (pageId === 'forest') renderLiveForestScene();
+      if (pageId === 'stats') renderCalendar();
+      if (pageId === 'family') renderParentAndRewardsCard();
+    }
+
     const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=tr.ekranbagi.app';
     const CONTACT_EMAIL = 'solomonkavk64@gmail.com';
 
@@ -2982,377 +3174,370 @@
         if (data && data.length > 0) {
           const rm = {};
           data.forEach(r => {
-            if (!r.device_id || r.device_id.startsWith('dev_')) return;
-            if (!rm[r.device_id]) rm[r.device_id] = { nickname: r.nickname || ('Kullanıcı_' + r.device_id.slice(-4).toUpperCase()), trees: 0 };
-            if (r.nickname) rm[r.device_id].nickname = r.nickname;
-            rm[r.device_id].trees += (r.tree_count || 0);
+            if (!r.device_id || r.device_id.startsWith('dev_') || (r.nickname || '').startsWith('Misafir_')) return;
+            const k = r.device_id; if (!rm[k]) rm[k] = { nickname: (r.nickname && r.nickname.trim()) ? r.nickname.trim() : 'Anonim', trees: 0 };
+            rm[k].trees += (r.tree_count || 0);
           });
-          candidateMap = { ...candidateMap, ...rm };
+          Object.keys(rm).forEach(k => { if (!candidateMap[k] || rm[k].trees > candidateMap[k].trees) candidateMap[k] = rm[k]; });
         }
       }
-      const top = Object.values(candidateMap).sort((a, b) => b.trees - a.trees)[0];
-      if (top && top.trees > 0) { localStorage.setItem(fixedKey, JSON.stringify({ name: top.nickname, trees: top.trees })); renderPreviousWeekChampionBanner(top.nickname, top.trees); return; }
-      try { const sf = JSON.parse(localStorage.getItem(fixedKey)); if (sf && sf.trees > 0) { renderPreviousWeekChampionBanner(sf.name, sf.trees); return; } } catch(e) {}
-      renderPreviousWeekChampionBanner(null, 0);
+      const winner = Object.values(candidateMap).sort((a, b) => b.trees - a.trees)[0];
+      if (winner && winner.trees > 0) { localStorage.setItem(fixedKey, JSON.stringify({ name: winner.nickname, trees: winner.trees })); renderPreviousWeekChampionBanner(winner.nickname, winner.trees); }
+      else { try { const f = JSON.parse(localStorage.getItem(fixedKey)); if (f && f.trees > 0) renderPreviousWeekChampionBanner(f.name, f.trees); else renderPreviousWeekChampionBanner(null, 0); } catch(e) { renderPreviousWeekChampionBanner(null, 0); } }
     }
 
-    function formatSyncTimeLabel(ts) {
-      if (!ts) return 'Henüz yok';
-      const d = new Date(ts), hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-      if (d.toDateString() === new Date().toDateString()) return `Bugün ${hh}:${mm}`;
-      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} ${hh}:${mm}`;
-    }
-    function saveRankSnapshot(tab, obj) { try { localStorage.setItem('ekranbagi_rank_snapshot_' + tab, JSON.stringify({ savedAt: Date.now(), users: Object.values(obj || {}) })); } catch (e) {} }
-    function loadRankSnapshot(tab) { try { const p = JSON.parse(localStorage.getItem('ekranbagi_rank_snapshot_' + tab) || 'null'); return p && Array.isArray(p.users) ? p : null; } catch (e) { return null; } }
-    function hasPendingSyncForMe() { return hasRegisteredProfile() && sessionAuthenticated && getSyncQueue().some(i => i.device_id === deviceId); }
-
-    function setChampionBanner(name, trees, myTrees = 0, meta = {}) {
-      const nameEl = document.getElementById('championName'), treesEl = document.getElementById('championTrees'), gapEl = document.getElementById('championGapText');
-      const isOffline = Boolean(meta.isOffline), syncLabel = meta.savedAt ? formatSyncTimeLabel(meta.savedAt) : null;
-      if (trees > 0 && name) {
-        nameEl.textContent = isOffline ? `~ ${name}` : name; treesEl.textContent = `🏆 ${trees} ağaç`;
-        if (!hasRegisteredProfile() || !sessionAuthenticated) gapEl.textContent = '🔐 Kendi konumunu görmek için PIN ile giriş yap.';
-        else if (isOffline) gapEl.textContent = `📡 Çevrimdışı (Tahmini) • ${syncLabel ? `Son senkron: ${syncLabel}` : 'Kayıtlı anlık görüntü yok'}${hasPendingSyncForMe() ? ' • Değişikliğin senkron bekliyor' : ''}`;
-        else if (myTrees >= trees) gapEl.textContent = '✨ Bu haftanın yarışında zirvedesin!';
-        else gapEl.textContent = `🎯 Bu haftanın zirvesine ${trees - myTrees} ağaç kaldı`;
-      } else {
-        nameEl.textContent = isOffline ? 'Çevrimdışı (Veri yok)' : 'Henüz belirlenmedi'; treesEl.textContent = '0 ağaç';
-        gapEl.textContent = isOffline ? '📡 İnternet bağlantısı bekleniyor — kendi ilerlemen kaydediliyor.' : 'Haftalık liderlik için ilk ağacını dik.';
-      }
+    let weeklyChampFallbackTimer = null;
+    function scheduleWeeklyChampFallback(ms = 3500) {
+      if (weeklyChampFallbackTimer) clearTimeout(weeklyChampFallbackTimer);
+      weeklyChampFallbackTimer = setTimeout(() => {
+        const nameEl = document.getElementById('championName'), treesEl = document.getElementById('championTrees'), gapEl = document.getElementById('championGapText');
+        if (!nameEl || nameEl.textContent !== 'Yükleniyor...') return;
+        const myTrees = getWeeklyTotalTreesCount(), myName = getNickname();
+        if (hasRegisteredProfile() && sessionAuthenticated && myTrees > 0) { nameEl.textContent = myName; treesEl.textContent = `🏆 ${myTrees} ağaç`; gapEl.textContent = 'Şu an bu haftanın yerel liderisin (bağlantı bekleniyor).'; }
+        else { nameEl.textContent = 'Bağlantı bekleniyor'; treesEl.textContent = `🏆 ${myTrees} ağaç`; gapEl.textContent = 'Ağaç dikerek sıralamaya katılabilirsin.'; }
+      }, ms);
     }
 
     async function refreshWeeklyChampion() {
+      const nameEl = document.getElementById('championName'), treesEl = document.getElementById('championTrees'), gapEl = document.getElementById('championGapText');
+      if (!nameEl || !treesEl || !gapEl) return;
+      scheduleWeeklyChampFallback(3500);
       await refreshPreviousWeekChampion();
-      const weekKey = getCurrentWeekKey(), cacheKey = 'ekranbagi_weekly_champ_' + weekKey;
-      let candidateMap = {};
-      const myWeeklyTrees = (hasRegisteredProfile() && sessionAuthenticated) ? getWeeklyTotalTreesCount() : 0;
-      if (hasRegisteredProfile() && sessionAuthenticated) candidateMap[deviceId] = { device_id: deviceId, nickname: getNickname(), role: getProfileRole(), trees: myWeeklyTrees, minutes: 0 };
-      let fetchedOnline = false, snapshotTime = null;
-      if (navigator.onLine) {
-        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes&check_date=gte.${weekKey}`);
-        if (!error && data && data.length > 0) {
-          fetchedOnline = true; const rm = {};
-          data.forEach(r => {
-            if (!r.device_id || r.device_id.startsWith('dev_')) return;
-            if (!rm[r.device_id]) rm[r.device_id] = { device_id: r.device_id, nickname: r.nickname || ('Kullanıcı_' + r.device_id.slice(-4).toUpperCase()), role: inferRoleFromDeviceId(r.device_id), trees: 0, minutes: 0 };
-            if (r.nickname) rm[r.device_id].nickname = r.nickname;
-            rm[r.device_id].trees += (r.tree_count || 0); rm[r.device_id].minutes += (r.total_minutes || 0);
-          });
-          if (hasRegisteredProfile() && sessionAuthenticated && rm[deviceId]) rm[deviceId].trees = Math.max(rm[deviceId].trees, myWeeklyTrees);
-          candidateMap = { ...candidateMap, ...rm }; saveRankSnapshot('weekly', candidateMap); snapshotTime = Date.now();
+      const myWeeklyTrees = getWeeklyTotalTreesCount(), currentWeek = getCurrentWeekKey();
+      const saveBestWeeklyChamp = (name, trees) => {
+        if (!name || trees <= 0) return;
+        const key = 'ekranbagi_weekly_champ_' + currentWeek; let prev = null; try { prev = JSON.parse(localStorage.getItem(key)); } catch(e) {}
+        if (!prev || trees >= prev.trees) localStorage.setItem(key, JSON.stringify({ name, trees }));
+      };
+      if (!navigator.onLine) {
+        if (hasRegisteredProfile() && sessionAuthenticated && myWeeklyTrees > 0) {
+          saveBestWeeklyChamp(getNickname(), myWeeklyTrees); nameEl.textContent = getNickname(); treesEl.textContent = `🏆 ${myWeeklyTrees} ağaç`; gapEl.textContent = 'Çevrimdışı mod — yerel haftalık ağacın gösteriliyor.';
+        } else { nameEl.textContent = 'Çevrimdışı'; treesEl.textContent = '🏆 0 ağaç'; gapEl.textContent = 'Liderliği görmek için internet bağlantısı bekleniyor.'; }
+        return;
+      }
+      try {
+        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,check_date&check_date=gte.${currentWeek}`);
+        if (error) {
+          if (hasRegisteredProfile() && sessionAuthenticated && myWeeklyTrees > 0) { nameEl.textContent = getNickname(); treesEl.textContent = `🏆 ${myWeeklyTrees} ağaç`; gapEl.textContent = 'Bağlantı yenileniyor — yerel haftalık ağacın gösteriliyor.'; }
+          else { nameEl.textContent = 'Henüz lider yok'; treesEl.textContent = '🏆 0 ağaç'; gapEl.textContent = 'Sunucu bağlantısı kuruluyor...'; }
+          return;
         }
-      }
-      if (!fetchedOnline) {
-        const snap = loadRankSnapshot('weekly');
-        if (snap) { snapshotTime = snap.savedAt; snap.users.forEach(u => { if (!u || !u.device_id) return; if (u.device_id === deviceId && candidateMap[deviceId]) candidateMap[deviceId].trees = Math.max(candidateMap[deviceId].trees, u.trees || 0); else candidateMap[u.device_id] = { ...u }; }); }
-      }
-      const myTrees = (candidateMap[deviceId] && candidateMap[deviceId].trees) || myWeeklyTrees;
-      const top = Object.values(candidateMap).sort((a, b) => b.trees - a.trees)[0];
-      if (top && top.trees > 0) { localStorage.setItem(cacheKey, JSON.stringify({ name: top.nickname, trees: top.trees })); setChampionBanner(top.nickname, top.trees, myTrees, { isOffline: !fetchedOnline, savedAt: snapshotTime }); }
-      else {
-        try { const c = JSON.parse(localStorage.getItem(cacheKey)); if (c && c.trees > 0) { setChampionBanner(c.name, c.trees, myTrees, { isOffline: !fetchedOnline, savedAt: snapshotTime }); return; } } catch(e) {}
-        setChampionBanner(null, 0, myTrees, { isOffline: !fetchedOnline, savedAt: snapshotTime });
+        const map = {};
+        if (data) data.forEach(r => {
+          if (!r.device_id || r.device_id.startsWith('dev_') || (r.nickname || '').startsWith('Misafir_')) return;
+          const k = r.device_id; if (!map[k]) map[k] = { device_id: k, nickname: (r.nickname && r.nickname.trim()) ? r.nickname.trim() : 'Anonim', trees: 0 };
+          map[k].trees += (r.tree_count || 0);
+        });
+        if (hasRegisteredProfile() && sessionAuthenticated && (!map[deviceId] || myWeeklyTrees > map[deviceId].trees)) map[deviceId] = { device_id: deviceId, nickname: getNickname(), trees: myWeeklyTrees };
+        const sorted = Object.values(map).filter(u => u.trees > 0).sort((a, b) => b.trees - a.trees);
+        if (sorted.length > 0) {
+          const top = sorted[0]; saveBestWeeklyChamp(top.nickname, top.trees); nameEl.textContent = top.nickname; treesEl.textContent = `🏆 ${top.trees} ağaç`;
+          gapEl.textContent = (hasRegisteredProfile() && sessionAuthenticated && top.device_id === deviceId)
+            ? 'Bu hafta zirvedesin! Korumaya devam et 🔥'
+            : (top.trees - myWeeklyTrees > 0 ? `Lideri yakalamana ${top.trees - myWeeklyTrees} ağaç kaldı! (${myWeeklyTrees}/${top.trees})` : `Liderle aynı ağaç sayısındasın (${myWeeklyTrees})!`);
+        } else { nameEl.textContent = 'Henüz lider yok'; treesEl.textContent = '🏆 0 ağaç'; gapEl.textContent = 'Bu haftanın ilk ağacını sen dik!'; }
+      } catch (e) {
+        if (hasRegisteredProfile() && sessionAuthenticated && myWeeklyTrees > 0) { nameEl.textContent = getNickname(); treesEl.textContent = `🏆 ${myWeeklyTrees} ağaç`; gapEl.textContent = 'Yerel haftalık ağacın gösteriliyor.'; }
+        else { nameEl.textContent = 'Henüz lider yok'; treesEl.textContent = '🏆 0 ağaç'; gapEl.textContent = 'İlk ağacı sen dikerek zirveye yerleş!'; }
       }
     }
 
-    let currentCalDate = new Date(), monthlyHistoryCache = {};
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m])); }
+    function getBadgeForRank(rank, trees) {
+      if (rank === 1 && trees > 0) return '🥇 Haftanın Şampiyonu'; if (rank === 2 && trees > 0) return '🥈 Orman Gümüşü'; if (rank === 3 && trees > 0) return '🥉 Fidan Bronzu';
+      if (trees >= 25) return '🌲 Kadim Ormancı'; if (trees >= 10) return '🌳 Koru Koruyucusu'; if (trees >= 3) return '🌿 Genç Fidan'; return '🌱 Yeni Tohum';
+    }
+
+    let currentRankTab = 'daily';
+    function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab('daily'); }
+    function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
+    function switchRankTab(tab) {
+      currentRankTab = tab;
+      document.getElementById('rankDaily').className = 'report-tab' + (tab === 'daily' ? ' active' : '');
+      document.getElementById('rankWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
+      document.getElementById('rankMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
+      loadLeaderboard(tab);
+    }
+
+    async function loadLeaderboard(period) {
+      const container = document.getElementById('leaderboardContent');
+      container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Sıralama yükleniyor...</div>`;
+      const myTodayTrees = getTodayForestCollectionCount(), myWeeklyTrees = getWeeklyTotalTreesCount(), myMonthlyTrees = getMonthlyLocalTreesCount();
+      const myLocalTrees = period === 'daily' ? myTodayTrees : (period === 'weekly' ? myWeeklyTrees : myMonthlyTrees);
+      const myTodayMins = getTodayData().minutes_spent || 0;
+      const isOnline = navigator.onLine, hasAuth = hasRegisteredProfile() && sessionAuthenticated;
+      const queueCount = getSyncQueue().filter(item => item.device_id === deviceId).length;
+      const myPendingNote = queueCount > 0 ? `<span class="rank-pending-pill">⏳ Senkron bekliyor</span>` : '';
+
+      if (!isOnline) {
+        container.innerHTML = `<div class="offline-rank-notice">📶 İnternet bağlantısı yok — çevrimdışı özetin gösteriliyor. Bağlantı geldiğinde diğer kullanıcılarla eşitlenir.</div>`
+          + (hasAuth ? `<div class="rank-list"><div class="rank-item me"><div class="rank-left"><div class="rank-pos top1">1</div><div><div class="rank-name">${escapeHtml(getNickname())} (Sen)${myPendingNote}</div><div class="rank-sub">Çevrimdışı yerel skor</div><span class="rank-badge-pill">${getBadgeForRank(1, myLocalTrees)}</span></div></div><div class="rank-right"><div class="rank-trees">🌳 ${myLocalTrees} ağaç</div><div class="rank-mins">${period === 'daily' ? myTodayMins + ' dk ekran' : 'Bağlantı bekleniyor'}</div></div></div></div>`
+          : `<div style="text-align: center; color: #cbd5e1; padding: 20px; font-size: 0.85rem;">Sıralamayı görmek için internet bağlantısı ve PIN girişi gerekli.</div>`);
+        return;
+      }
+
+      const startDate = period === 'daily' ? getLocalDateStr(0) : (period === 'weekly' ? getCurrentWeekKey() : getLocalDateStr(-29));
+      const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,minutes_spent,check_count,check_date&check_date=gte.${startDate}`);
+      if (error || !data) {
+        container.innerHTML = `<div class="offline-rank-notice">⚠️ Sunucuya ulaşılamadı (${escapeHtml((error && error.message) || 'Bağlantı hatası')}). Yerel skorun gösteriliyor.</div>`
+          + (hasAuth ? `<div class="rank-list"><div class="rank-item me"><div class="rank-left"><div class="rank-pos top1">1</div><div><div class="rank-name">${escapeHtml(getNickname())} (Sen)${myPendingNote}</div><div class="rank-sub">Yerel skor</div><span class="rank-badge-pill">${getBadgeForRank(1, myLocalTrees)}</span></div></div><div class="rank-right"><div class="rank-trees">🌳 ${myLocalTrees} ağaç</div><div class="rank-mins">${myTodayMins} dk ekran</div></div></div></div>` : '');
+        return;
+      }
+
+      const map = {};
+      data.forEach(row => {
+        if (!row.device_id || row.device_id.startsWith('dev_') || (row.nickname || '').startsWith('Misafir_')) return;
+        const k = row.device_id;
+        if (!map[k]) map[k] = { device_id: k, nickname: (row.nickname && row.nickname.trim()) ? row.nickname.trim() : 'Anonim', trees: 0, mins: 0, checks: 0 };
+        map[k].trees += (row.tree_count || 0); map[k].mins += (row.minutes_spent || 0); map[k].checks += (row.check_count || 0);
+      });
+      if (hasAuth) {
+        if (!map[deviceId]) map[deviceId] = { device_id: deviceId, nickname: getNickname(), trees: myLocalTrees, mins: myTodayMins, checks: getTodayData().check_count || 0 };
+        else { map[deviceId].nickname = getNickname(); map[deviceId].trees = Math.max(map[deviceId].trees, myLocalTrees); map[deviceId].mins = Math.max(map[deviceId].mins, myTodayMins); }
+      }
+      const sorted = Object.values(map).sort((a, b) => (b.trees !== a.trees ? b.trees - a.trees : a.mins - b.mins));
+      if (sorted.length === 0) { container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px; font-size: 0.85rem;">Bu dönem için henüz kayıt yok. İlk ağacı sen dik!</div>`; return; }
+
+      const syncBanner = queueCount > 0 ? `<div class="offline-rank-notice">⏳ ${queueCount} kaydın henüz Supabase'e gönderilmedi; bağlantı kurulduğunda otomatik eşitlenecek.</div>` : '';
+      container.innerHTML = syncBanner + `<div class="rank-list">${sorted.map((u, idx) => {
+        const rank = idx + 1, isMe = hasAuth && u.device_id === deviceId, posClass = rank === 1 ? 'top1' : (rank === 2 ? 'top2' : (rank === 3 ? 'top3' : ''));
+        return `<div class="rank-item ${isMe ? 'me' : ''}"><div class="rank-left"><div class="rank-pos ${posClass}">${rank}</div><div><div class="rank-name">${escapeHtml(u.nickname)} ${isMe ? '(Sen)' : ''}${isMe ? myPendingNote : ''}</div><div class="rank-sub">${u.checks} bakış</div><span class="rank-badge-pill">${getBadgeForRank(rank, u.trees)}</span></div></div><div class="rank-right"><div class="rank-trees">🌳 ${u.trees} ağaç</div><div class="rank-mins">${u.mins} dk ekran</div></div></div>`;
+      }).join('')}</div>`;
+    }
+
+    let calViewDate = new Date(), monthlyHistoryCache = {}, currentReportTab = 'weekly';
     function getLocalDateStr(offsetDays = 0) {
       const d = new Date(); d.setDate(d.getDate() + offsetDays);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-    let sessionStartTime = Date.now(), lastTriggerTime = 0, reasonLoggedThisSession = false;
-    function resetReasonButtons() {
-      reasonLoggedThisSession = false;
-      const p = document.getElementById('reasonPrompt'); if (p) p.textContent = 'Şu an telefonu neden eline aldın?';
-      document.querySelectorAll('.reason-btn').forEach(btn => { btn.disabled = false; btn.classList.remove('selected'); });
-    }
-    function getTodayData() {
-      const empty = { view_count: 0, tree_count: 0, hourly_counts: new Array(24).fill(0), reasons: { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 }, total_minutes: 0, last_opened: null };
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return empty;
-      const saved = localStorage.getItem('ekranbagi_data_' + getLocalDateStr(0));
-      if (!saved) return empty;
-      const parsed = JSON.parse(saved);
-      if (!parsed.reasons) parsed.reasons = { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 };
-      if (typeof parsed.total_minutes !== 'number') parsed.total_minutes = 0;
-      if (typeof parsed.tree_count !== 'number') parsed.tree_count = 0;
-      return parsed;
-    }
     function getWeeklyTotalTreesCount() {
-      const weekKey = getCurrentWeekKey(), todayStr = getLocalDateStr(0); let sum = 0;
+      const currentWeek = getCurrentWeekKey(), forestTotal = getForestCollection().length; let localSum = 0;
       for (let i = 0; i < 7; i++) {
-        const d = new Date(); d.setDate(d.getDate() - i);
+        const d = new Date(); d.setDate(d.getDate() - i); if (getWeekKeyForDate(d) !== currentWeek) continue;
         const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (ds >= weekKey && ds <= todayStr) {
-          try { const rec = JSON.parse(localStorage.getItem('ekranbagi_data_' + ds)); if (rec && typeof rec.tree_count === 'number') sum += rec.tree_count; } catch(e) {}
-        }
+        const raw = localStorage.getItem('ekranbagi_data_' + ds); if (raw) { try { localSum += (JSON.parse(raw).tree_count || 0); } catch(e) {} }
+      }
+      return Math.max(forestTotal, localSum);
+    }
+    function getMonthlyLocalTreesCount() {
+      let sum = 0;
+      for (let i = 0; i < 30; i++) {
+        const ds = getLocalDateStr(-i); const raw = localStorage.getItem('ekranbagi_data_' + ds);
+        if (raw) { try { sum += (JSON.parse(raw).tree_count || 0); } catch(e) {} }
+        else if (monthlyHistoryCache[ds] && monthlyHistoryCache[ds].tree_count) sum += monthlyHistoryCache[ds].tree_count;
       }
       return Math.max(sum, getForestCollection().length);
     }
+    function getTodayData() {
+      const key = 'ekranbagi_data_' + getLocalDateStr(0); let raw = localStorage.getItem(key);
+      if (!raw) return { check_count: 0, minutes_spent: 0, tree_count: 0, last_opened: null, hourly_counts: new Array(24).fill(0), reasons: { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 } };
+      const parsed = JSON.parse(raw); if (typeof parsed.tree_count !== 'number') parsed.tree_count = 0; return parsed;
+    }
+    function saveTodayData(data) { localStorage.setItem('ekranbagi_data_' + getLocalDateStr(0), JSON.stringify(data)); }
     function updateActiveTime() {
       const data = getTodayData(); if (!hasRegisteredProfile() || !sessionAuthenticated) return data;
-      const now = Date.now(), minsPassed = Math.floor((now - sessionStartTime) / 60000);
-      if (minsPassed >= 1) { data.total_minutes += minsPassed; sessionStartTime += minsPassed * 60000; localStorage.setItem('ekranbagi_data_' + getLocalDateStr(0), JSON.stringify(data)); }
-      return data;
+      const now = Date.now(), lastActive = parseInt(localStorage.getItem('ekranbagi_last_active_ts') || '0', 10);
+      if (lastActive > 0) { const diffMins = Math.floor((now - lastActive) / 60000); if (diffMins > 0 && diffMins <= 10) { data.minutes_spent = (data.minutes_spent || 0) + diffMins; saveTodayData(data); } }
+      localStorage.setItem('ekranbagi_last_active_ts', String(now)); return data;
     }
-    function formatElapsed(prevIso) {
-      if (!prevIso) return "İlk bakış kaydedildi";
-      const diffSec = Math.floor((Date.now() - new Date(prevIso).getTime()) / 1000);
-      if (diffSec < 60) return `Son bakıştan beri: ${Math.max(1, diffSec)} saniye`;
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `Son bakıştan beri: ${diffMin} dakika`;
-      return `Son bakıştan beri: ${Math.floor(diffMin / 60)} saat ${diffMin % 60} dk`;
-    }
-    function getDominantReasonText(reasonsObj) {
-      let bestKey = null, bestVal = 0, total = 0;
-      Object.entries(reasonsObj || {}).forEach(([k, v]) => { total += v; if (v > bestVal) { bestVal = v; bestKey = k; } });
-      if (total === 0 || !bestKey) return 'Henüz neden seçimi yapılmadı.';
-      return `Bugün en çok: ${bestKey} (%${Math.round((bestVal / total) * 100)})`;
-    }
-    function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-
-    function renderUI(data, prevOpenedIso) {
-      document.getElementById('todayCount').textContent = data.view_count;
-      document.getElementById('lastElapsed').textContent = formatElapsed(prevOpenedIso || data.last_opened);
-      document.getElementById('timeSpentBox').textContent = `⏱️ Süre: ${data.total_minutes} dk`;
-      document.getElementById('todayTreesBox').textContent = `🌳 Bugün: ${data.tree_count || 0} ağaç`;
-      renderReasonGrid(data);
-      const insightEl = document.getElementById('reasonInsight'); if (insightEl) insightEl.textContent = getDominantReasonText(data.reasons);
-      const maxVal = Math.max(...data.hourly_counts, 1);
-      let peakIdx = -1, peakMax = 0;
-      document.getElementById('heatmapBars').innerHTML = data.hourly_counts.map((c, idx) => {
-        if (c > peakMax) { peakMax = c; peakIdx = idx; }
-        return `<div class="bar ${c > 0 ? 'active' : ''}" style="height: ${Math.round((c / maxVal) * 100)}%" title="${String(idx).padStart(2,'0')}:00 → ${c} bakış"></div>`;
-      }).join('');
-      document.getElementById('peakHour').textContent = peakIdx >= 0 ? `${String(peakIdx).padStart(2,'0')}:00` : '--:00';
-      document.getElementById('microTip').textContent = "💡 Küçük Mola: " + TIPS[data.view_count % TIPS.length];
-      renderParentAndRewardsCard();
+    function formatMinutes(totalMins) { if (!totalMins || totalMins <= 0) return "0 dk"; if (totalMins < 60) return `${totalMins} dk`; return `${Math.floor(totalMins / 60)} sa ${totalMins % 60} dk`; }
+    function formatElapsed(lastIso) {
+      if (!lastIso) return "İlk bakışın kaydedildi"; const diffMins = Math.floor((Date.now() - new Date(lastIso).getTime()) / 60000);
+      if (diffMins < 1) return "Son bakış: az önce"; if (diffMins < 60) return `Son bakış: ${diffMins} dk önce`;
+      return `Son bakış: ${Math.floor(diffMins / 60)} sa ${diffMins % 60} dk önce`;
     }
 
     async function syncToSupabase(dataObj) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { updateSyncStatusUI(); return; }
-      const dateStr = getLocalDateStr(0);
-      const payload = { device_id: deviceId, nickname: getNickname(), check_date: dateStr, view_count: dataObj.view_count, tree_count: dataObj.tree_count || 0, hourly_counts: dataObj.hourly_counts, reasons: dataObj.reasons, total_minutes: dataObj.total_minutes, last_opened: dataObj.last_opened, updated_at: new Date().toISOString() };
-      monthlyHistoryCache[dateStr] = { ...payload };
-      if (navigator.onLine) {
-        const res = await sbUpsertDailyCheck(payload);
-        if (!res.ok) { console.warn('Supabase kayıt hatası:', res.error && (res.error.message || res.error)); enqueueSyncPayload(payload); updateSyncStatusUI(true); }
-        else { saveSyncQueue(getSyncQueue().filter(i => !(i.device_id === payload.device_id && i.check_date === payload.check_date))); }
-      } else { enqueueSyncPayload(payload); }
-      renderCalendar();
+      const payload = {
+        device_id: deviceId, nickname: getNickname(), check_date: getLocalDateStr(0),
+        check_count: dataObj.check_count, minutes_spent: dataObj.minutes_spent || 0, tree_count: dataObj.tree_count || 0,
+        last_opened: dataObj.last_opened, hourly_counts: dataObj.hourly_counts, reasons: dataObj.reasons
+      };
+      if (!navigator.onLine) { enqueueSyncPayload(payload); return; }
+      const res = await sbUpsertDailyCheck(payload);
+      if (!res.ok) { enqueueSyncPayload(payload); updateSyncStatusUI(true); }
+      else await flushSyncQueue();
     }
 
-    async function fetchHistoryStats() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) { document.getElementById('compareBadge').textContent = 'Dün: --'; document.getElementById('weeklyAvg').textContent = '--'; return; }
-      const todayStr = getLocalDateStr(0), yesterdayStr = getLocalDateStr(-1), thirtyFiveDaysAgo = getLocalDateStr(-35);
-      const { data } = await sbSelectDailyChecks(`select=*&device_id=eq.${encodeURIComponent(deviceId)}&check_date=gte.${thirtyFiveDaysAgo}`);
-      if (data && data.length > 0) {
-        const localToday = getTodayData();
-        data.forEach(row => {
-          monthlyHistoryCache[row.check_date] = row;
-          if (row.check_date === todayStr) {
-            let changed = false;
-            if ((row.view_count || 0) > localToday.view_count) { localToday.view_count = row.view_count; changed = true; }
-            if ((row.tree_count || 0) > localToday.tree_count) { localToday.tree_count = row.tree_count; changed = true; }
-            if ((row.total_minutes || 0) > localToday.total_minutes) { localToday.total_minutes = row.total_minutes; changed = true; }
-            if (changed) localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(localToday));
-          }
-        });
-        const yRow = data.find(r => r.check_date === yesterdayStr);
-        document.getElementById('compareBadge').textContent = yRow ? `Dün: ${yRow.view_count}` : 'Dün: 0';
-        const last7 = data.filter(r => r.check_date >= getLocalDateStr(-6));
-        const avg = Math.round(last7.reduce((s, r) => s + r.view_count, 0) / (last7.length || 1));
-        document.getElementById('weeklyAvg').textContent = avg;
-      } else { document.getElementById('compareBadge').textContent = 'Dün: 0'; document.getElementById('weeklyAvg').textContent = '--'; }
-      renderCalendar();
+    function updateReasonInsight(reasons) {
+      const el = document.getElementById('reasonInsight'); if (!el || !reasons) return;
+      let topReason = null, topCount = 0; Object.entries(reasons).forEach(([k, v]) => { if (v > topCount) { topCount = v; topReason = k; } });
+      el.textContent = !topReason || topCount === 0 ? 'Henüz neden seçimi yapılmadı.' : `En sık neden: ${topReason} (${topCount} kez)`;
     }
 
-    function changeMonth(delta) { currentCalDate.setMonth(currentCalDate.getMonth() + delta); renderCalendar(); }
+    async function recordCheck(isManual = false) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) { if (isManual) openNicknameModal(); return; }
+      if (isAppNightLocked()) { if (isManual) alert("🌙 Uygulama 22:00 - 09:00 saatleri arasında dinlenme modundadır."); return; }
+      const data = updateActiveTime(), prevLastOpened = data.last_opened, now = new Date();
+      data.check_count += 1; data.hourly_counts[now.getHours()] += 1; data.last_opened = now.toISOString(); data.tree_count = getTodayForestCollectionCount();
+      saveTodayData(data); monthlyHistoryCache[getLocalDateStr(0)] = data; renderUI(data, prevLastOpened); renderCalendar();
+      if (isManual) { const btn = document.querySelector('.btn-manual'); btn.textContent = "Kaydedildi ✓"; setTimeout(() => { btn.textContent = "+ Manuel Bakış Ekle"; }, 900); }
+      await syncToSupabase(data);
+    }
+
+    let isLoggingReason = false;
+    async function logReason(reasonName, btnEl) {
+      if (isLoggingReason) return; isLoggingReason = true;
+      if (!hasRegisteredProfile() || !sessionAuthenticated) { isLoggingReason = false; openNicknameModal(); return; }
+      if (isAppNightLocked()) { isLoggingReason = false; alert("🌙 Uygulama 22:00 - 09:00 arası dinlenme modunda."); return; }
+      document.querySelectorAll('.reason-btn').forEach(b => b.disabled = true);
+      try {
+        const data = updateActiveTime(); data.reasons[reasonName] = (data.reasons[reasonName] || 0) + 1;
+        saveTodayData(data); monthlyHistoryCache[getLocalDateStr(0)] = data; renderReasonGrid(data); updateReasonInsight(data.reasons);
+        if (btnEl) { btnEl.classList.add('selected'); setTimeout(() => btnEl.classList.remove('selected'), 550); }
+        await syncToSupabase(data);
+      } finally { isLoggingReason = false; document.querySelectorAll('.reason-btn').forEach(b => b.disabled = false); }
+    }
+
+    function renderUI(data, prevLastOpened) {
+      document.getElementById('todayCount').textContent = data.check_count;
+      document.getElementById('lastElapsed').textContent = formatElapsed(prevLastOpened || data.last_opened);
+      document.getElementById('timeSpentBox').textContent = `⏱️ Süre: ${formatMinutes(data.minutes_spent || 0)}`;
+      document.getElementById('todayTreesBox').textContent = `🌳 Bugün: ${getTodayForestCollectionCount()} ağaç`;
+      renderReasonGrid(data); updateReasonInsight(data.reasons);
+
+      let maxVal = 0, peakH = 0;
+      const barsEl = document.getElementById('heatmapBars'); barsEl.innerHTML = '';
+      (data.hourly_counts || new Array(24).fill(0)).forEach((val, h) => { if (val > maxVal) { maxVal = val; peakH = h; } });
+      document.getElementById('peakHour').textContent = maxVal > 0 ? `${String(peakH).padStart(2, '0')}:00` : '--:00';
+      (data.hourly_counts || new Array(24).fill(0)).forEach(val => {
+        const bar = document.createElement('div'); bar.className = 'bar' + (val > 0 ? ' active' : '');
+        bar.style.height = maxVal > 0 ? Math.max(8, (val / maxVal) * 100) + '%' : '6%'; barsEl.appendChild(bar);
+      });
+      document.getElementById('microTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+    }
+
+    function changeMonth(delta) { calViewDate.setMonth(calViewDate.getMonth() + delta); renderCalendar(); }
     function renderCalendar() {
-      const year = currentCalDate.getFullYear(), month = currentCalDate.getMonth();
+      const year = calViewDate.getFullYear(), month = calViewDate.getMonth();
       document.getElementById('calMonthTitle').textContent = `${MONTHS_TR[month]} ${year}`;
-      const startDay = (new Date(year, month, 1).getDay() + 6) % 7, daysInMonth = new Date(year, month + 1, 0).getDate(), todayStr = getLocalDateStr(0);
-      let html = '';
-      for (let i = 0; i < startDay; i++) html += `<div class="cal-day empty"></div>`;
+      const grid = document.getElementById('calGrid'); grid.innerHTML = '';
+      const firstDay = new Date(year, month, 1).getDay(), offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate(), todayStr = getLocalDateStr(0);
+      for (let i = 0; i < offset; i++) { const empty = document.createElement('div'); empty.className = 'cal-day empty'; grid.appendChild(empty); }
       for (let d = 1; d <= daysInMonth; d++) {
-        const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const row = monthlyHistoryCache[ds] || (ds === todayStr ? getTodayData() : null);
-        const trees = row ? (row.tree_count || 0) : 0;
-        html += `<div class="cal-day ${ds === todayStr ? 'today' : ''} ${trees > 0 ? 'has-trees' : ''}" onclick="openDayDetail('${ds}')"><span>${d}</span>${trees > 0 ? `<span class="cal-tree-pill">🌳${trees}</span>` : ''}</div>`;
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const cell = document.createElement('div');
+        const record = monthlyHistoryCache[dateStr] || (dateStr === todayStr ? getTodayData() : null);
+        const treeCnt = record && record.tree_count ? record.tree_count : 0;
+        cell.className = 'cal-day' + (dateStr === todayStr ? ' today' : '') + (treeCnt > 0 ? ' has-trees' : '');
+        cell.innerHTML = `<span>${d}</span>` + (treeCnt > 0 ? `<span class="cal-tree-pill">🌳${treeCnt}</span>` : '');
+        cell.onclick = () => openDayDetailModal(dateStr, d, month, year); grid.appendChild(cell);
       }
-      document.getElementById('calGrid').innerHTML = html;
     }
 
     function buildReasonBarsHtml(reasonsObj) {
-      const entries = Object.entries(reasonsObj || {}), total = entries.reduce((s, [, v]) => s + v, 0);
-      if (total === 0) return '<div style="font-size: 0.78rem; color: #94a3b8;">Kayıtlı neden verisi yok.</div>';
-      return entries.sort((a, b) => b[1] - a[1]).map(([label, count]) => {
-        const pct = Math.round((count / total) * 100);
-        return `<div class="reason-bar-row"><div class="reason-bar-top"><span>${label}</span><span>${count} (%${pct})</span></div><div class="reason-bar-track"><div class="reason-bar-fill" style="width: ${pct}%"></div></div></div>`;
-      }).join('');
+      const entries = Object.entries(reasonsObj || {}), total = entries.reduce((sum, [, v]) => sum + v, 0);
+      if (total === 0) return `<div style="font-size: 0.75rem; color: #94a3b8;">Bu dönem için kaydedilmiş bakış nedeni yok.</div>`;
+      return entries.sort((a, b) => b[1] - a[1]).map(([name, val]) => `<div class="reason-bar-row"><div class="reason-bar-top"><span>${name}</span><span>${val} kez (%${Math.round((val / total) * 100)})</span></div><div class="reason-bar-track"><div class="reason-bar-fill" style="width: ${Math.round((val / total) * 100)}%"></div></div></div>`).join('');
     }
 
-    function openDayDetail(dateStr) {
-      const row = monthlyHistoryCache[dateStr] || (dateStr === getLocalDateStr(0) ? getTodayData() : null);
-      const [y, m, d] = dateStr.split('-');
-      document.getElementById('dayModalTitle').textContent = `${Number(d)} ${MONTHS_TR[Number(m) - 1]} ${y}`;
-      if (!row || (row.view_count === 0 && (row.tree_count || 0) === 0)) {
-        document.getElementById('dayModalContent').innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 20px;">Bu gün için kayıt bulunamadı.</div>';
+    function openDayDetailModal(dateStr, d, month, year) {
+      const record = monthlyHistoryCache[dateStr] || (dateStr === getLocalDateStr(0) ? getTodayData() : null);
+      document.getElementById('dayModalTitle').textContent = `${d} ${MONTHS_TR[month]} ${year}`;
+      if (!record || (!record.check_count && !record.minutes_spent && !record.tree_count)) {
+        document.getElementById('dayModalContent').innerHTML = `<div style="text-align: center; padding: 20px; color: #cbd5e1; font-size: 0.85rem;">Bu tarihte kayıtlı ekran bakışı veya ağaç bulunmuyor.</div>`;
       } else {
-        let peakIdx = -1, peakMax = 0; (row.hourly_counts || []).forEach((c, i) => { if (c > peakMax) { peakMax = c; peakIdx = i; } });
-        document.getElementById('dayModalContent').innerHTML = `
-          <div class="day-stat-grid">
-            <div class="day-stat-box"><div class="day-stat-label">Ekran Bakışı</div><div class="day-stat-val">${row.view_count}</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val">🌳 ${row.tree_count || 0}</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${row.total_minutes || 0} dk</div></div>
-            <div class="day-stat-box"><div class="day-stat-label">En Yoğun Saat</div><div class="day-stat-val">${peakIdx >= 0 ? String(peakIdx).padStart(2,'0') + ':00' : '--'}</div></div>
-          </div>
-          <div class="reason-summary-box"><div class="reason-summary-title">Bakış Nedeni Dağılımı</div>${buildReasonBarsHtml(row.reasons)}</div>
-        `;
+        let maxVal = 0, peakH = 0; (record.hourly_counts || []).forEach((v, h) => { if (v > maxVal) { maxVal = v; peakH = h; } });
+        document.getElementById('dayModalContent').innerHTML = `<div class="day-stat-grid"><div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${record.check_count}</div></div><div class="day-stat-box"><div class="day-stat-label">Ekran Süresi</div><div class="day-stat-val">${formatMinutes(record.minutes_spent || 0)}</div></div><div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val">🌳 ${record.tree_count || 0}</div></div><div class="day-stat-box"><div class="day-stat-label">En Yoğun Saat</div><div class="day-stat-val">${maxVal > 0 ? String(peakH).padStart(2, '0') + ':00' : '--:--'}</div></div></div><div class="reason-summary-box"><div class="reason-summary-title">Günün Bakış Nedenleri</div>${buildReasonBarsHtml(record.reasons)}</div>`;
       }
       document.getElementById('dayDetailModal').classList.add('open');
     }
     function closeDayDetailModal() { document.getElementById('dayDetailModal').classList.remove('open'); }
     function openReportModal() { document.getElementById('reportModal').classList.add('open'); switchReportTab('weekly'); }
     function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
-
-    function switchReportTab(mode) {
-      document.getElementById('tabWeekly').classList.toggle('active', mode === 'weekly');
-      document.getElementById('tabMonthly').classList.toggle('active', mode === 'monthly');
-      const days = mode === 'weekly' ? 7 : 30, startStr = getLocalDateStr(-(days - 1)), todayStr = getLocalDateStr(0);
-      let rows = [];
-      Object.keys(monthlyHistoryCache).forEach(k => { if (k >= startStr && k <= todayStr) rows.push(monthlyHistoryCache[k]); });
-      if (!rows.some(r => r.check_date === todayStr)) rows.push({ ...getTodayData(), check_date: todayStr });
-      let totalViews = 0, totalTrees = 0, totalMins = 0, mergedReasons = { 'Can Sıkıntısı': 0, 'Alışkanlık': 0, 'İş / Bilgi': 0, 'Sosyal / Mesaj': 0 };
-      rows.forEach(r => { totalViews += (r.view_count || 0); totalTrees += (r.tree_count || 0); totalMins += (r.total_minutes || 0); Object.entries(r.reasons || {}).forEach(([k, v]) => mergedReasons[k] = (mergedReasons[k] || 0) + v); });
-      document.getElementById('reportModalContent').innerHTML = `
-        <div class="day-stat-grid">
-          <div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${totalViews}</div></div>
-          <div class="day-stat-box"><div class="day-stat-label">Toplam Ağaç</div><div class="day-stat-val">🌳 ${totalTrees}</div></div>
-          <div class="day-stat-box"><div class="day-stat-label">Günlük Ort.</div><div class="day-stat-val">${rows.length ? Math.round(totalViews / rows.length) : 0}</div></div>
-          <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${totalMins} dk</div></div>
-        </div>
-        <div class="reason-summary-box"><div class="reason-summary-title">${mode === 'weekly' ? 'Son 7 Gün' : 'Son 30 Gün'} Neden Dağılımı</div>${buildReasonBarsHtml(mergedReasons)}</div>
-      `;
+    function switchReportTab(tab) {
+      currentReportTab = tab;
+      document.getElementById('tabWeekly').className = 'report-tab' + (tab === 'weekly' ? ' active' : '');
+      document.getElementById('tabMonthly').className = 'report-tab' + (tab === 'monthly' ? ' active' : '');
+      renderReportContent(tab === 'weekly' ? 7 : 30);
     }
-
-    function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab('daily'); }
-    function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
-    function getBadgeForTrees(trees, pos) {
-      if (pos === 0 && trees > 0) return '👑 Orman Kralı';
-      if (trees >= 25) return '🌲 Efsane Ormancı';
-      if (trees >= 10) return '🌳 Koru Ustası';
-      if (trees >= 3) return '🌿 Doğa Dostu';
-      if (trees >= 1) return '🌱 Yeni Fidan';
-      return '🌰 Başlangıç';
-    }
-
-    async function switchRankTab(tab) {
-      document.getElementById('rankDaily').classList.toggle('active', tab === 'daily');
-      document.getElementById('rankWeekly').classList.toggle('active', tab === 'weekly');
-      document.getElementById('rankMonthly').classList.toggle('active', tab === 'monthly');
-      const container = document.getElementById('leaderboardContent');
-      container.innerHTML = '<div style="text-align: center; color: #cbd5e1; padding: 20px;">Yükleniyor...</div>';
-      const sinceDate = tab === 'daily' ? getLocalDateStr(0) : (tab === 'weekly' ? getCurrentWeekKey() : getLocalDateStr(-29));
-      const userMap = {};
-      if (hasRegisteredProfile() && sessionAuthenticated) {
-        const myToday = getTodayData();
-        const myBaseTrees = tab === 'daily' ? (myToday.tree_count || 0) : (tab === 'weekly' ? getWeeklyTotalTreesCount() : (myToday.tree_count || 0));
-        userMap[deviceId] = { device_id: deviceId, nickname: getNickname(), trees: myBaseTrees, views: myToday.view_count || 0, minutes: myToday.total_minutes || 0 };
-      }
-      let fetchOk = false, errMsg = '', usedSnapshot = false, snapshotTime = null;
-      if (navigator.onLine) {
-        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,view_count,tree_count,total_minutes,check_date&check_date=gte.${sinceDate}`);
-        if (!error && data) {
-          fetchOk = true; const rm = {};
-          data.forEach(r => {
-            if (!r.device_id || r.device_id.startsWith('dev_')) return;
-            if (!rm[r.device_id]) rm[r.device_id] = { device_id: r.device_id, nickname: r.nickname || ('Kullanıcı_' + r.device_id.slice(-4).toUpperCase()), trees: 0, views: 0, minutes: 0 };
-            if (r.nickname) rm[r.device_id].nickname = r.nickname;
-            rm[r.device_id].trees += (r.tree_count || 0); rm[r.device_id].views += (r.view_count || 0); rm[r.device_id].minutes += (r.total_minutes || 0);
-          });
-          Object.keys(rm).forEach(id => {
-            if (userMap[id]) { userMap[id].trees = Math.max(userMap[id].trees, rm[id].trees); userMap[id].views = Math.max(userMap[id].views, rm[id].views); userMap[id].minutes = Math.max(userMap[id].minutes, rm[id].minutes); }
-            else userMap[id] = rm[id];
-          });
-          saveRankSnapshot(tab, userMap); snapshotTime = Date.now();
-        } else if (error) errMsg = error.message || '';
-      } else errMsg = 'İnternet bağlantısı yok.';
-
-      if (!fetchOk) {
-        const snap = loadRankSnapshot(tab);
-        if (snap) { usedSnapshot = true; snapshotTime = snap.savedAt; snap.users.forEach(u => { if (!u || !u.device_id) return; if (userMap[u.device_id]) { userMap[u.device_id].trees = Math.max(userMap[u.device_id].trees, u.trees || 0); userMap[u.device_id].views = Math.max(userMap[u.device_id].views, u.views || 0); userMap[u.device_id].minutes = Math.max(userMap[u.device_id].minutes, u.minutes || 0); } else userMap[u.device_id] = { ...u }; }); }
-      }
-
-      const sorted = Object.values(userMap).sort((a, b) => b.trees - a.trees || b.minutes - a.minutes || a.views - b.views);
-      const pendingSync = hasPendingSyncForMe();
-      let noticeHtml = '';
-      if (!fetchOk) {
-        noticeHtml = `<div class="offline-rank-notice">📡 <b>Çevrimdışı (Tahmini Sıralama):</b> ${usedSnapshot ? `Son senkron: <b>${formatSyncTimeLabel(snapshotTime)}</b>.` : 'Henüz kayıtlı sıralama anlık görüntüsü yok.'}${pendingSync ? '<br/>⏳ Kendi güncellemelerin internet gelince buluta eşitlenecek.' : ''}${errMsg && navigator.onLine ? `<br/><span style="opacity:0.85;">(${escapeHtml(errMsg)})</span>` : ''}</div>`;
-      }
-      if (sorted.length === 0) { container.innerHTML = noticeHtml + '<div style="text-align: center; color: #94a3b8; padding: 20px;">Henüz veri yok. İlk ağacı sen dik!</div>'; return; }
-      container.innerHTML = noticeHtml + '<div class="rank-list">' + sorted.map((u, i) => {
-        const posClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
-        const isMe = hasRegisteredProfile() && sessionAuthenticated && u.device_id === deviceId;
-        return `<div class="rank-item ${isMe ? 'me' : ''}"><div class="rank-left"><div class="rank-pos ${posClass}">${i + 1}</div><div><div class="rank-name">${escapeHtml(u.nickname)} ${isMe ? '(Sen)' : ''} ${isMe && pendingSync ? '<span class="rank-pending-pill">Senkron bekliyor</span>' : ''}</div><div class="rank-sub">${u.views} bakış</div><div class="rank-badge-pill">${getBadgeForTrees(u.trees, i)}</div></div></div><div class="rank-right"><div class="rank-trees">🌳 ${u.trees} ağaç</div><div class="rank-mins">${u.minutes} dk</div></div></div>`;
-      }).join('') + '</div>';
-    }
-
-    async function recordCheck(isManual = false) {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) { if (isManual) openNicknameModal(); return; }
-      const nowMs = Date.now(); if (!isManual && (nowMs - lastTriggerTime < 2500)) return; lastTriggerTime = nowMs;
-      const data = updateActiveTime(), prevOpenedIso = data.last_opened;
-      data.view_count += 1; data.tree_count = Math.max(data.tree_count || 0, getTodayForestCollectionCount());
-      data.hourly_counts[new Date().getHours()] += 1; data.last_opened = new Date().toISOString();
-      localStorage.setItem('ekranbagi_data_' + getLocalDateStr(0), JSON.stringify(data));
-      resetReasonButtons(); renderUI(data, prevOpenedIso); await syncToSupabase(data);
-    }
-
-    async function logReason(reasonKey, btnEl) {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
-      if (reasonLoggedThisSession) return; reasonLoggedThisSession = true;
-      const data = updateActiveTime(); data.reasons[reasonKey] = (data.reasons[reasonKey] || 0) + 1;
-      localStorage.setItem('ekranbagi_data_' + getLocalDateStr(0), JSON.stringify(data));
-      const cntEl = document.getElementById('cnt-' + reasonKey); if (cntEl) cntEl.textContent = data.reasons[reasonKey];
-      const insightEl = document.getElementById('reasonInsight'); if (insightEl) insightEl.textContent = getDominantReasonText(data.reasons);
-      document.querySelectorAll('.reason-btn').forEach(b => { b.disabled = true; b.classList.remove('selected'); });
-      if (btnEl) btnEl.classList.add('selected');
-      document.getElementById('reasonPrompt').textContent = `✅ Kaydedildi: ${reasonKey}`;
-      await syncToSupabase(data);
-    }
-
-    window.addEventListener('online', async () => { updateSyncStatusUI(); await flushSyncQueue(); await fetchHistoryStats(); await refreshWeeklyChampion(); });
-    window.addEventListener('offline', () => updateSyncStatusUI());
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        sessionStartTime = Date.now(); updateEveningBanner(); checkForestStatusOnVisible();
-        if (hasRegisteredProfile() && sessionAuthenticated) { recordCheck(false); flushSyncQueue(); refreshWeeklyChampion(); }
-      } else {
-        const data = updateActiveTime();
-        if (hasRegisteredProfile() && sessionAuthenticated) {
-          if (localStorage.getItem('ekranbagi_active_forest')) failForest('🥀 Uygulamadan çıktığın için fidan kurudu!');
-          else syncToSupabase(data);
+    function renderReportContent(daysCount) {
+      let totalChecks = 0, totalMins = 0, totalTrees = 0, activeDays = 0; const combinedReasons = {};
+      for (let i = 0; i < daysCount; i++) {
+        const dStr = getLocalDateStr(-i), rec = monthlyHistoryCache[dStr] || (i === 0 ? getTodayData() : null);
+        if (rec && (rec.check_count > 0 || rec.tree_count > 0)) {
+          totalChecks += rec.check_count; totalMins += (rec.minutes_spent || 0); totalTrees += (rec.tree_count || 0); activeDays++;
+          if (rec.reasons) Object.entries(rec.reasons).forEach(([k, v]) => { combinedReasons[k] = (combinedReasons[k] || 0) + v; });
         }
       }
-    });
-    window.addEventListener('pagehide', () => {
-      if (hasRegisteredProfile() && sessionAuthenticated) {
-        if (localStorage.getItem('ekranbagi_active_forest')) localStorage.removeItem('ekranbagi_active_forest');
-        updateActiveTime();
-      }
-    });
+      const avgChecks = activeDays > 0 ? Math.round(totalChecks / activeDays) : 0;
+      document.getElementById('reportModalContent').innerHTML = `<div class="day-stat-grid"><div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${totalChecks}</div></div><div class="day-stat-box"><div class="day-stat-label">Günlük Ort. Bakış</div><div class="day-stat-val">${avgChecks}</div></div><div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${formatMinutes(totalMins)}</div></div><div class="day-stat-box"><div class="day-stat-label">Toplam Ağaç</div><div class="day-stat-val">🌳 ${totalTrees}</div></div></div><div class="reason-summary-box"><div class="reason-summary-title">Son ${daysCount} Günün Neden Dağılımı</div>${buildReasonBarsHtml(combinedReasons)}</div>`;
+    }
 
-    (function init() {
-      setupServiceWorker(); updateSoundButton(); updateNicknameDisplay(); applyEntryLockState();
-      updateEveningBanner(); setGameAudienceMode(gameAudienceMode, true); updateSyncStatusUI();
-      if (hasRegisteredProfile() && sessionAuthenticated) {
-        flushSyncQueue(); fetchHistoryStats(); recordCheck(false); renderForestUI();
-        renderWitheredSproutCard(); renderParentAndRewardsCard(); applyParentalRulesToGames();
-        refreshWeeklyChampion(); refreshFamilySharedForest();
-      } else {
-        renderUI(getTodayData(), null); renderCalendar(); renderForestUI();
-        renderWitheredSproutCard(); renderParentAndRewardsCard(); applyParentalRulesToGames();
-        refreshWeeklyChampion(); refreshFamilySharedForest(); openNicknameModal();
+    async function fetchHistoryStats() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      for (let i = 0; i < 30; i++) {
+        const ds = getLocalDateStr(-i); const raw = localStorage.getItem('ekranbagi_data_' + ds);
+        if (raw) { try { monthlyHistoryCache[ds] = JSON.parse(raw); } catch(e) {} }
       }
+      if (!navigator.onLine) { renderCalendar(); return; }
+      const { data, error } = await sbSelectDailyChecks(`select=check_date,check_count,minutes_spent,tree_count,hourly_counts,reasons&device_id=eq.${encodeURIComponent(deviceId)}&check_date=gte.${getLocalDateStr(-60)}`);
+      if (!error && data) {
+        data.forEach(r => { monthlyHistoryCache[r.check_date] = r; });
+        const todayStr = getLocalDateStr(0), remoteToday = data.find(r => r.check_date === todayStr);
+        if (remoteToday) {
+          const localToday = getTodayData();
+          const merged = { ...localToday, check_count: Math.max(localToday.check_count || 0, remoteToday.check_count || 0), minutes_spent: Math.max(localToday.minutes_spent || 0, remoteToday.minutes_spent || 0), tree_count: Math.max(getTodayForestCollectionCount(), remoteToday.tree_count || 0) };
+          saveTodayData(merged); monthlyHistoryCache[todayStr] = merged; renderUI(merged, merged.last_opened);
+        }
+        const yStr = getLocalDateStr(-1), yData = data.find(r => r.check_date === yStr), todayCount = getTodayData().check_count;
+        const badge = document.getElementById('compareBadge');
+        if (yData) { const diff = todayCount - yData.check_count; badge.textContent = diff <= 0 ? `Dünden ${Math.abs(diff)} az ✅` : `Dünden ${diff} fazla`; }
+        else badge.textContent = "Dün: Kayıt yok";
+        const last7 = data.filter(r => r.check_date >= getLocalDateStr(-6));
+        if (last7.length > 0) document.getElementById('weeklyAvg').textContent = Math.round(last7.reduce((a, b) => a + b.check_count, 0) / last7.length);
+        renderCalendar();
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) localStorage.removeItem('ekranbagi_last_active_ts');
+      else {
+        localStorage.setItem('ekranbagi_last_active_ts', String(Date.now()));
+        checkForestStatusOnVisible();
+        flushSyncQueue();
+        if (hasRegisteredProfile() && sessionAuthenticated) { recordCheck(false); fetchHistoryStats(); refreshWeeklyChampion(); }
+        updateEveningBanner();
+      }
+    });
+    window.addEventListener('online', () => { updateSyncStatusUI(); flushSyncQueue(); if (hasRegisteredProfile() && sessionAuthenticated) { fetchHistoryStats(); refreshWeeklyChampion(); } });
+    window.addEventListener('offline', () => updateSyncStatusUI());
+
+    (async function init() {
+      setupServiceWorker();
+      updateSoundButton();
+      updateEveningBanner();
+      updateNicknameDisplay();
+      applyEntryLockState();
+      setGameAudienceMode(gameAudienceMode, true);
+      updateSyncStatusUI();
+      renderForestUI();
+      renderWitheredSproutCard();
+      renderParentAndRewardsCard();
+      applyParentalRulesToGames();
+      renderCalendar();
+      updateGameQuotaBadge();
+      updateGameBestPills();
+
+      const lastPage = localStorage.getItem('ekranbagi_last_page');
+      switchPage(VALID_PAGES.includes(lastPage) ? lastPage : 'home');
+
+      if (!hasRegisteredProfile() || !sessionAuthenticated) {
+        openNicknameModal();
+        refreshWeeklyChampion();
+        return;
+      }
+
+      const todayData = getTodayData();
+      renderUI(todayData, todayData.last_opened);
+      localStorage.setItem('ekranbagi_last_active_ts', String(Date.now()));
+      await flushSyncQueue();
+      await fetchHistoryStats();
+      await recordCheck(false);
+      await refreshWeeklyChampion();
+      setInterval(() => updateEveningBanner(), 60000);
     })();
   </script>
 </body>
