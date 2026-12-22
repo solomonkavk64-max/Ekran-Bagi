@@ -3433,14 +3433,11 @@
 
     function persistActiveUsageTick() {
       if (!activeUsageRunning || !hasRegisteredProfile() || !sessionAuthenticated) return;
-      if (document.visibilityState !== 'visible') {
-        pauseActiveUsageTimer();
-        return;
-      }
       const now = Date.now();
       if (!lastUsageTickAt) { lastUsageTickAt = now; return; }
       const deltaSec = Math.floor((now - lastUsageTickAt) / 1000);
       if (deltaSec <= 0) return;
+      if (deltaSec > 120) { lastUsageTickAt = now; return; }
       lastUsageTickAt = now;
 
       const todayData = getTodayData();
@@ -3460,7 +3457,6 @@
 
     function startActiveUsageTimer() {
       if (!hasRegisteredProfile() || !sessionAuthenticated) return;
-      if (document.visibilityState !== 'visible') return;
       if (activeUsageRunning) return;
       activeUsageRunning = true;
       lastUsageTickAt = Date.now();
@@ -3759,6 +3755,20 @@
           refreshWeeklyChampion();
           refreshFamilySharedForest();
         }
+      }
+    });
+
+    window.addEventListener('pageshow', () => {
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        startActiveUsageTimer();
+        recordCheck(false);
+        renderTimeSpentBadge(getTodayData());
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        startActiveUsageTimer();
       }
     });
 
