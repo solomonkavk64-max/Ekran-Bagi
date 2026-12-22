@@ -3571,14 +3571,42 @@
       }
     }
 
+    let lastCheckTriggerAt = 0;
+
+    function updateHeatmapOnly(data) {
+      const barsEl = document.getElementById('heatmapBars');
+      if (!barsEl) return;
+      barsEl.innerHTML = '';
+      const hourly = Array.isArray(data.hourly_counts) && data.hourly_counts.length === 24
+        ? data.hourly_counts
+        : Array(24).fill(0);
+      const maxVal = Math.max(...hourly, 1);
+      let peakIdx = -1, peakVal = 0;
+      hourly.forEach((val, h) => {
+        if (val > peakVal) { peakVal = val; peakIdx = h; }
+        const bar = document.createElement('div');
+        bar.className = 'bar' + (val > 0 ? ' active' : '');
+        bar.style.height = `${Math.max(8, Math.round((val / maxVal) * 100))}%`;
+        bar.title = `${String(h).padStart(2, '0')}:00 → ${val} bakış`;
+        barsEl.appendChild(bar);
+      });
+      const peakEl = document.getElementById('peakHour');
+      if (peakEl) peakEl.textContent = peakVal > 0 ? `${String(peakIdx).padStart(2, '0')}:00` : '--:00';
+    }
+
     async function recordCheck(isManual = false) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
+      const nowMs = Date.now();
+      if (!isManual && nowMs - lastCheckTriggerAt < 800) return;
+      lastCheckTriggerAt = nowMs;
+
       const now = new Date();
       const hour = now.getHours();
       const todayData = getTodayData();
       const prevOpened = todayData.last_opened;
-      if (!isManual && prevOpened && (now.getTime() - new Date(prevOpened).getTime()) / 1000 < 5) {
-        renderUI(todayData, prevOpened);
+      if (!isManual && prevOpened && (nowMs - new Date(prevOpened).getTime()) < 5000) {
+        const el = document.getElementById('lastElapsed');
+        if (el) el.textContent = formatElapsed(prevOpened);
         return;
       }
       unlockReasonForNewCheck();
@@ -3590,9 +3618,18 @@
       todayData.hourly_counts[hour] = (todayData.hourly_counts[hour] || 0) + 1;
       localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
       monthlyHistoryCache[todayData.check_date] = todayData;
-      renderUI(todayData, prevOpened);
-      renderCalendar();
-      await syncToSupabase(todayData);
+
+      // Sadece ilgili alanları anında güncelle (ağır SVG orman/takvim yeniden çizilmez)
+      const countEl = document.getElementById('todayCount');
+      if (countEl) countEl.textContent = todayData.check_count;
+      const elapsedEl = document.getElementById('lastElapsed');
+      if (elapsedEl) elapsedEl.textContent = formatElapsed(prevOpened);
+      renderReasonGrid(todayData);
+      updateReasonInsight(todayData.reasons);
+      updateHeatmapOnly(todayData);
+
+      // Bulut senkronunu arayüzü bekletmeden arka planda çalıştır
+      syncToSupabase(todayData);
     }
 
     async function logReason(reasonKey, btnEl) {
@@ -3615,17 +3652,13 @@
       document.getElementById('todayCount').textContent = data.check_count;
       document.getElementById('lastElapsed').textContent = formatElapsed(prevOpened);
       renderTimeSpentBadge(data);
-      updateForestBadge(); updateEveningBanner(); updateGameQuotaBadge(); updateGameBestPills(); renderLiveForestScene(); renderParentAndRewardsCard(); applyParentalRulesToGames();
+      updateForestBadge(); updateEveningBanner(); updateGameQuotaBadge(); updateGameBestPills();
+      if (document.getElementById('page-forest')?.classList.contains('active')) { renderLiveForestScene(); }
+      renderParentAndRewardsCard(); applyParentalRulesToGames();
       const yDataRaw = localStorage.getItem('ekranbagi_data_' + getLocalDateStr(-1));
       document.getElementById('compareBadge').textContent = yDataRaw ? `Dün: ${JSON.parse(yDataRaw).check_count} bakış` : 'Dün: İlk gün';
       renderReasonGrid(data); updateReasonInsight(data.reasons);
-      const barsEl = document.getElementById('heatmapBars'); barsEl.innerHTML = '';
-      const maxVal = Math.max(...data.hourly_counts, 1); let peakIdx = -1, peakVal = 0;
-      data.hourly_counts.forEach((val, h) => {
-        if (val > peakVal) { peakVal = val; peakIdx = h; }
-        const bar = document.createElement('div'); bar.className = 'bar' + (val > 0 ? ' active' : ''); bar.style.height = `${Math.max(8, Math.round((val / maxVal) * 100))}%`; bar.title = `${String(h).padStart(2, '0')}:00 → ${val} bakış`; barsEl.appendChild(bar);
-      });
-      document.getElementById('peakHour').textContent = peakVal > 0 ? `${String(peakIdx).padStart(2, '0')}:00` : '--:00';
+      updateHeatmapOnly(data);
       document.getElementById('microTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
     }
 
@@ -3761,7 +3794,6 @@
     window.addEventListener('pageshow', () => {
       if (hasRegisteredProfile() && sessionAuthenticated) {
         startActiveUsageTimer();
-        recordCheck(false);
         renderTimeSpentBadge(getTodayData());
       }
     });
