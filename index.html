@@ -3550,22 +3550,53 @@
 
     async function syncToSupabase(todayData) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { updateSyncStatusUI(); return; }
-      const payload = { device_id: deviceId, nickname: getNickname(), check_date: todayData.check_date, check_count: todayData.check_count, total_minutes: todayData.total_minutes || 0, tree_count: todayData.tree_count || 0, last_opened: todayData.last_opened, hourly_counts: todayData.hourly_counts, reasons: todayData.reasons };
+      const totalSec = getTodayTotalSeconds(todayData);
+      const payload = {
+        device_id: deviceId,
+        nickname: getNickname(),
+        check_date: todayData.check_date,
+        check_count: todayData.check_count || 0,
+        total_minutes: Math.floor(totalSec / 60),
+        tree_count: todayData.tree_count || 0,
+        last_opened: todayData.last_opened,
+        hourly_counts: todayData.hourly_counts,
+        reasons: todayData.reasons
+      };
       if (!navigator.onLine) { enqueueSyncPayload(payload); return; }
       const res = await sbUpsertDailyCheck(payload);
-      if (!res.ok) { console.warn('Supabase kayıt hatası:', res.error && (res.error.message || res.error)); enqueueSyncPayload(payload); updateSyncStatusUI(true); }
-      else { const queue = getSyncQueue().filter(item => !(item.device_id === payload.device_id && item.check_date === payload.check_date)); saveSyncQueue(queue); updateSyncStatusUI(false); }
+      if (!res.ok) {
+        console.warn('Supabase kayıt hatası:', res.error && (res.error.message || res.error));
+        enqueueSyncPayload(payload);
+        updateSyncStatusUI(true);
+      } else {
+        const queue = getSyncQueue().filter(item => !(item.device_id === payload.device_id && item.check_date === payload.check_date));
+        saveSyncQueue(queue);
+        updateSyncStatusUI(false);
+      }
     }
 
     async function recordCheck(isManual = false) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
-      const now = new Date(), hour = now.getHours(), todayData = getTodayData(), prevOpened = todayData.last_opened;
-      if (!isManual && prevOpened && (now.getTime() - new Date(prevOpened).getTime()) / 1000 < 45) { renderUI(todayData, prevOpened); return; }
+      const now = new Date();
+      const hour = now.getHours();
+      const todayData = getTodayData();
+      const prevOpened = todayData.last_opened;
+      if (!isManual && prevOpened && (now.getTime() - new Date(prevOpened).getTime()) / 1000 < 5) {
+        renderUI(todayData, prevOpened);
+        return;
+      }
       unlockReasonForNewCheck();
-      todayData.check_count += 1; todayData.last_opened = now.toISOString(); todayData.hourly_counts[hour] = (todayData.hourly_counts[hour] || 0) + 1;
+      todayData.check_count = (todayData.check_count || 0) + 1;
+      todayData.last_opened = now.toISOString();
+      if (!Array.isArray(todayData.hourly_counts) || todayData.hourly_counts.length !== 24) {
+        todayData.hourly_counts = Array(24).fill(0);
+      }
+      todayData.hourly_counts[hour] = (todayData.hourly_counts[hour] || 0) + 1;
       localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
       monthlyHistoryCache[todayData.check_date] = todayData;
-      renderUI(todayData, prevOpened); renderCalendar(); await syncToSupabase(todayData);
+      renderUI(todayData, prevOpened);
+      renderCalendar();
+      await syncToSupabase(todayData);
     }
 
     async function logReason(reasonKey, btnEl) {
@@ -3719,6 +3750,7 @@
         if (localStorage.getItem('ekranbagi_active_forest')) failForest('🥀 Uygulamayı arka plana aldığın için fidan kurudu. Mola göreviyle kurtarabilirsin!');
       } else {
         startActiveUsageTimer();
+        recordCheck(false);
         checkAndClearForestAt22();
         updateEveningBanner();
         applyParentalRulesToGames();
