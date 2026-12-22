@@ -1471,7 +1471,7 @@
         <button class="close-btn" id="btnCloseNicknameModal" onclick="closeNicknameModal()">×</button>
       </div>
       <div class="auth-required-note" id="authRequiredNotice">
-        Bu cihazda yalnızca <b>1 bireysel profil</b> oluşturulur. Aynı <b>Takma Ad + 4 Haneli PIN</b> başka bir cihazda kayıtlıysa girişe izin verilmez; böylece sıralama ve liderlik verileri asla karışmaz.
+        Daha önce oluşturduğun bir profilin varsa aynı <b>Takma Ad + 4 Haneli PIN</b> ile önbelleği sıfırlasan bile mevcut profiline ve verilerine tekrar giriş yapabilirsin.
       </div>
 
       <div class="known-profiles-box" id="knownProfilesBox" style="display:none;">
@@ -1754,10 +1754,15 @@
     function hasRegisteredProfile() {
       const pin = (localStorage.getItem('ekranbagi_profile_pin') || '').replace(/\D/g, '');
       const nick = (localStorage.getItem('ekranbagi_nickname') || '').trim();
-      const role = getProfileRole();
-      const expectedId = buildProfileId(nick, pin, role);
+      const slug = normalizeNicknameSlug(nick);
       const activeId = localStorage.getItem('ekranbagi_device_id') || '';
-      return Boolean(expectedId && activeId === expectedId && !nick.startsWith('Misafir_'));
+      if (!slug || pin.length !== 4 || !activeId || nick.startsWith('Misafir_')) return false;
+      const validPrefixes = [
+        `user_adult_${slug}_${pin}`,
+        `user_kid_${slug}_${pin}`,
+        `user_${slug}_${pin}_`
+      ];
+      return validPrefixes.some(p => activeId === p || activeId.startsWith(p + '_'));
     }
 
     function getProfilePin() { return hasRegisteredProfile() ? (localStorage.getItem('ekranbagi_profile_pin') || '') : ''; }
@@ -2001,12 +2006,8 @@
       try {
         const previousDeviceId = deviceId;
         const wasLoggedIn = hasRegisteredProfile() && sessionAuthenticated;
-        const existingId = localStorage.getItem('ekranbagi_device_id');
-        if (existingId && existingId !== targetProfileId) {
-          alert('Bu cihazda zaten 1 bireysel profil oluşturulmuş. Her cihazda yalnızca 1 profil kullanılabilir.');
-          return;
-        }
 
+        let finalProfileId = targetProfileId;
         const slugToCheck = normalizeNicknameSlug(cleanNick);
         const comboPrefix = `user_${slugToCheck}_${rawPin}_`;
         const comboAltAdult = `user_adult_${slugToCheck}_${rawPin}_`;
@@ -2014,28 +2015,32 @@
         if (navigator.onLine) {
           const { data: existingRows } = await sbSelectDailyChecks('select=device_id,nickname');
           if (Array.isArray(existingRows) && existingRows.length > 0) {
-            const conflictRow = existingRows.find(r => {
+            const existingRow = existingRows.find(r => {
               const id = String(r.device_id || '');
-              if (!id || id === targetProfileId) return false;
-              return id.startsWith(comboPrefix) || id.startsWith(comboAltAdult) || id.startsWith(comboAltKid) || id === `user_adult_${slugToCheck}_${rawPin}` || id === `user_kid_${slugToCheck}_${rawPin}`;
+              if (!id) return false;
+              return id === targetProfileId || id.startsWith(comboPrefix) || id.startsWith(comboAltAdult) || id.startsWith(comboAltKid) || id === `user_adult_${slugToCheck}_${rawPin}` || id === `user_kid_${slugToCheck}_${rawPin}`;
             });
-            if (conflictRow) {
-              alert(`⚠️ "${cleanNick}" adı ve bu 4 haneli PIN başka bir cihazda zaten kayıtlı!\n\nLütfen farklı bir Takma Ad veya farklı bir 4 haneli PIN seçin.`);
-              return;
+            if (existingRow && existingRow.device_id) {
+              // Önbellek sıfırlansa bile mevcut bulut profiline kaldığın yerden bağlan
+              finalProfileId = String(existingRow.device_id);
+              if (finalProfileId.includes('_d_')) {
+                const installPart = 'd_' + finalProfileId.split('_d_')[1];
+                localStorage.setItem('ekranbagi_device_install_id', installPart);
+              }
             }
           }
         }
-        const isSwitchingAccount = wasLoggedIn && previousDeviceId !== targetProfileId;
+        const isSwitchingAccount = wasLoggedIn && previousDeviceId !== finalProfileId;
 
         localStorage.setItem('ekranbagi_nickname', cleanNick);
         localStorage.setItem('ekranbagi_profile_pin', rawPin);
         localStorage.setItem('ekranbagi_profile_role', selectedRole);
-        localStorage.setItem('ekranbagi_device_id', targetProfileId);
-        deviceId = targetProfileId;
+        localStorage.setItem('ekranbagi_device_id', finalProfileId);
+        deviceId = finalProfileId;
         sessionAuthenticated = true;
         try { localStorage.setItem('ekranbagi_session_auth', '1'); } catch(e) {}
 
-        registerKnownLocalProfile(targetProfileId, cleanNick, selectedRole);
+        registerKnownLocalProfile(finalProfileId, cleanNick, selectedRole);
         if (selectedRole === 'adult' && !localStorage.getItem('ekranbagi_parent_pin')) {
           localStorage.setItem('ekranbagi_parent_pin', rawPin);
         }
@@ -3518,20 +3523,20 @@
       const prevStartStr = `${prevMonday.getFullYear()}-${String(prevMonday.getMonth() + 1).padStart(2, '0')}-${String(prevMonday.getDate()).padStart(2, '0')}`;
 
       if (navigator.onLine) {
-        const { data: prevData } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count&check_date=gte.${prevStartStr}&check_date=lt.${startStr}`);
+        const { data: prevData } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes,check_count&check_date=gte.${prevStartStr}&check_date=lt.${startStr}`);
         if (prevData) {
           const prevMap = {};
-          prevData.forEach(r => { if (!prevMap[r.device_id]) prevMap[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0 }; if (r.nickname) prevMap[r.device_id].name = r.nickname; prevMap[r.device_id].trees += r.tree_count || 0; });
-          if (hasRegisteredProfile() && myPrevWeekLocal > 0 && (!prevMap[deviceId] || myPrevWeekLocal > prevMap[deviceId].trees)) prevMap[deviceId] = { id: deviceId, name: getNickname(), trees: myPrevWeekLocal };
-          const prevTop = Object.values(prevMap).sort((a, b) => b.trees - a.trees)[0];
+          prevData.forEach(r => { if (!prevMap[r.device_id]) prevMap[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0, mins: 0, checks: 0 }; if (r.nickname) prevMap[r.device_id].name = r.nickname; prevMap[r.device_id].trees += r.tree_count || 0; prevMap[r.device_id].mins += r.total_minutes || 0; prevMap[r.device_id].checks += r.check_count || 0; });
+          if (hasRegisteredProfile() && myPrevWeekLocal > 0 && (!prevMap[deviceId] || myPrevWeekLocal > prevMap[deviceId].trees)) prevMap[deviceId] = { id: deviceId, name: getNickname(), trees: myPrevWeekLocal, mins: 0, checks: 0 };
+          const prevTop = Object.values(prevMap).sort((a, b) => (b.trees !== a.trees) ? (b.trees - a.trees) : (a.mins !== b.mins) ? (a.mins - b.mins) : ((a.checks || 0) - (b.checks || 0)))[0];
           if (prevTop && prevTop.trees > 0 && prevBanner) { localStorage.setItem('ekranbagi_prev_week_champ_' + prevWeekKey, JSON.stringify({ name: prevTop.name, trees: prevTop.trees })); prevBanner.style.display = 'flex'; prevNameEl.textContent = prevTop.name; prevTreesEl.textContent = `🏆 ${prevTop.trees} ağaç`; }
         }
-        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count&check_date=gte.${startStr}`);
+        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes,check_count&check_date=gte.${startStr}`);
         if (!error && data) {
           const map = {};
-          data.forEach(r => { if (!map[r.device_id]) map[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0 }; if (r.nickname) map[r.device_id].name = r.nickname; map[r.device_id].trees += r.tree_count || 0; });
-          if (hasRegisteredProfile() && (!map[deviceId] || myLocalWeekTrees > map[deviceId].trees)) map[deviceId] = { id: deviceId, name: getNickname(), trees: myLocalWeekTrees };
-          const top = Object.values(map).sort((a, b) => b.trees - a.trees)[0];
+          data.forEach(r => { if (!map[r.device_id]) map[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0, mins: 0, checks: 0 }; if (r.nickname) map[r.device_id].name = r.nickname; map[r.device_id].trees += r.tree_count || 0; map[r.device_id].mins += r.total_minutes || 0; map[r.device_id].checks += r.check_count || 0; });
+          if (hasRegisteredProfile() && (!map[deviceId] || myLocalWeekTrees > map[deviceId].trees)) map[deviceId] = { id: deviceId, name: getNickname(), trees: myLocalWeekTrees, mins: getTodayData().total_minutes || 0, checks: getTodayData().check_count || 0 };
+          const top = Object.values(map).sort((a, b) => (b.trees !== a.trees) ? (b.trees - a.trees) : (a.mins !== b.mins) ? (a.mins - b.mins) : ((a.checks || 0) - (b.checks || 0)))[0];
           if (top && top.trees > 0) {
             localStorage.setItem('ekranbagi_weekly_champ_' + curWeekKey, JSON.stringify({ id: top.id, name: top.name, trees: top.trees }));
             champNameEl.textContent = top.name; champTreesEl.textContent = `🏆 ${top.trees} ağaç`;
@@ -3763,7 +3768,11 @@
         if (!userMap[deviceId]) userMap[deviceId] = { id: deviceId, name: getNickname(), trees: 0, mins: 0, checks: 0 };
         userMap[deviceId].name = getNickname(); userMap[deviceId].trees = Math.max(userMap[deviceId].trees, localTodayTrees); userMap[deviceId].mins = Math.max(userMap[deviceId].mins, localTodayMins); userMap[deviceId].checks = Math.max(userMap[deviceId].checks, getTodayData().check_count || 0);
       }
-      const list = Object.values(userMap).sort((a, b) => (b.trees !== a.trees) ? (b.trees - a.trees) : (b.mins - a.mins));
+      const list = Object.values(userMap).sort((a, b) => {
+        if (b.trees !== a.trees) return b.trees - a.trees; // Ağaç sayısı fazla olan üstte
+        if (a.mins !== b.mins) return a.mins - b.mins;     // Eşitse bakış dakikası az olan üstte
+        return (a.checks || 0) - (b.checks || 0);          // O da eşitse bakış sayısı az olan üstte
+      });
       const noticeHtml = isOfflineFallback ? `<div class="offline-rank-notice">📶 <b>Çevrimdışı / Senkron Hatası:</b> ${fetchErrMsg ? escapeHtml(fetchErrMsg) : 'İnternet bağlantısı yok'}. Şu an yalnızca yerel kayıtların gösteriliyor.</div>` : (myQueueCount > 0 ? `<div class="offline-rank-notice">⏳ <b>Bekleyen Senkron:</b> ${myQueueCount} kaydın henüz Supabase'e gönderilmedi; bağlantı düzelince eşitlenecek.</div>` : '');
       if (list.length === 0) { container.innerHTML = `${noticeHtml}<div style="text-align: center; color: #94a3b8; padding: 20px;">Henüz veri yok. İlk ağacı sen dik!</div>`; return; }
       container.innerHTML = `${noticeHtml}<div class="rank-list">${list.map((u, idx) => {
