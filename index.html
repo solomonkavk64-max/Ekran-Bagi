@@ -1110,104 +1110,6 @@
       padding: 9px 11px;
     }
 
-  
-    /* === OYUN İYİLEŞTİRMELERİ EK STİLLER === */
-    .word-daily-card {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
-      border: 1px solid rgba(110, 231, 183, 0.32);
-      border-radius: 16px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-      font-size: 0.75rem;
-    }
-    .word-daily-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      gap: 6px;
-    }
-    .word-daily-title { font-weight: 800; color: #fde047; font-size: 0.78rem; }
-    .word-daily-save {
-      background: rgba(16, 185, 129, 0.28);
-      border: 1px solid rgba(110, 231, 183, 0.45);
-      color: #ecfdf5;
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .word-daily-save:disabled { opacity: 0.55; cursor: default; }
-    .combo-tracker-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      font-size: 0.69rem;
-    }
-    .combo-chip {
-      flex: 1;
-      min-width: 90px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      padding: 5px 6px;
-      text-align: center;
-      color: #cbd5e1;
-      font-weight: 700;
-    }
-    .combo-chip.done {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(110, 231, 183, 0.45);
-      color: #a7f3d0;
-    }
-    .game-over-summary {
-      background: linear-gradient(135deg, rgba(6,78,59,0.85), rgba(15,23,42,0.92));
-      border: 1px solid rgba(110,231,183,0.45);
-      border-radius: 14px;
-      padding: 12px;
-      margin-top: 10px;
-      text-align: center;
-      font-size: 0.8rem;
-    }
-    .game-over-summary .sum-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .shuffle-btn {
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(125, 211, 252, 0.4);
-      color: #e0f2fe;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .shuffle-btn:hover { background: rgba(56, 189, 248, 0.3); }
-    .word-hunt-progress {
-      width: 100%;
-      height: 5px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 6px 0 4px;
-    }
-    .word-hunt-progress-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #38bdf8, #34d399);
-      transition: width 0.5s linear, background 0.3s ease;
-    }
-    .game-cell.schulte-wrong {
-      background: rgba(239, 68, 68, 0.5) !important;
-      border-color: #fca5a5 !important;
-      transform: scale(0.94);
-    }
-
   </style>
 </head>
 <body>
@@ -1468,18 +1370,6 @@
           <span id="gameQuotaStatusNote">⏳ Günlük Limit: 30 dk</span>
         </div>
 
-                <div class="combo-tracker-strip" id="dailyComboStrip">
-          <div class="combo-chip" id="comboQuestChip">🎯 Mola Görevi</div>
-          <div class="combo-chip" id="comboGameChip">🎮 1 Oyun Turu</div>
-          <div class="combo-chip" id="comboFocusChip">🌱 1 Ağaç/Odak</div>
-        </div>
-        <div class="word-daily-card" id="tdkDailyWordCard">
-          <div class="word-daily-top">
-            <span class="word-daily-title" id="tdkDailyWordTitle">📚 Günün TDK Sözcüğü</span>
-            <button type="button" class="word-daily-save" id="tdkDailySaveBtn" onclick="saveDailyTdkWord()">Sözlüğüme Ekle</button>
-          </div>
-          <div id="tdkDailyWordBody" style="color:#e2e8f0;line-height:1.4;">Yükleniyor...</div>
-        </div>
         <div class="games-grid">
           <button class="game-btn" id="btnGameSchulte" onclick="openSchulteGame()">🔢 Sayı Sıralama<span class="game-best-pill" id="schulteBestPill">⏱️ Süre: --</span></button>
           <button class="game-btn" id="btnGameMemory" onclick="openMemoryGame()">🧩 Hafıza Matrisi<span class="game-best-pill" id="memoryBestPill">🏅 Çırak (Sv.1)</span></button>
@@ -2870,14 +2760,12 @@
       const needQuest = hasRegisteredProfile() && sessionAuthenticated && isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted();
       if (lockNote) lockNote.style.display = needQuest ? 'block' : 'none';
       const blockMsg = isGameBlockedByParentRule();
-      const isLocked = Boolean(blockMsg || !checkGameQuota());
       ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif', 'btnGameTdk'].forEach(btnId => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
-        btn.disabled = isLocked;
-        btn.classList.toggle('locked-quota', isLocked);
+        if (blockMsg || !checkGameQuota()) btn.classList.add('locked-quota');
+        else btn.classList.remove('locked-quota');
       });
-      if (typeof renderDailyComboAndWord === 'function') renderDailyComboAndWord();
     }
 
     function isSoundEnabled() { return localStorage.getItem('ekranbagi_sound') !== 'off'; }
@@ -3164,16 +3052,12 @@
     function updateGameQuotaBadge() {
       const maxMins = getMaxGameMinutesToday(), usedMins = getGameUsageToday(), remainingMins = Math.max(0, maxMins - usedMins), isExhausted = remainingMins <= 0;
       const badge = document.getElementById('gameQuotaBadge');
-      if (badge) { badge.classList.toggle('exhausted', isExhausted); badge.textContent = !isExhausted ? `⏳ Kalan: ${remainingMins}/${maxMins} dk` : `🔒 Günlük ${maxMins} Dk Doldu`; }
+      if (badge) { badge.classList.toggle('exhausted', isExhausted); badge.textContent = !isExhausted ? `⏳ Kalan: ${remainingMins}/${maxMins} dk` : `🔒 Günlük 30 Dk Doldu`; }
       const statusNote = document.getElementById('gameQuotaStatusNote');
-      if (statusNote) statusNote.textContent = !isExhausted ? `⏳ Kalan Hak: ${remainingMins} dk` : `🔒 Bugünkü ${maxMins} dk hakkın bitti`;
-      const blocked = Boolean(isExhausted || isGameBlockedByParentRule());
+      if (statusNote) statusNote.textContent = !isExhausted ? `⏳ Kalan Hak: ${remainingMins} dk` : `🔒 Bugünkü 30 dk hakkın bitti`;
       ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif', 'btnGameTdk'].forEach(btnId => {
         const btn = document.getElementById(btnId);
-        if (btn) {
-          btn.disabled = blocked;
-          btn.classList.toggle('locked-quota', blocked);
-        }
+        if (btn) btn.classList.toggle('locked-quota', isExhausted);
       });
     }
 
@@ -3203,70 +3087,24 @@
       return getGameUsageToday() < getMaxGameMinutesToday();
     }
 
-    let gameTimerLastTickMs = 0;
-    let memoryTimeouts = [];
-
-    function clearAllGameTimers() {
-      if (gameActiveInterval) { clearInterval(gameActiveInterval); gameActiveInterval = null; }
-      if (stroopTimerInterval) { clearInterval(stroopTimerInterval); stroopTimerInterval = null; }
-      if (wordHuntTimerInterval) { clearInterval(wordHuntTimerInterval); wordHuntTimerInterval = null; }
-      if (typeof tdkTimerInterval !== 'undefined' && tdkTimerInterval) { clearInterval(tdkTimerInterval); tdkTimerInterval = null; }
-      if (Array.isArray(memoryTimeouts)) {
-        memoryTimeouts.forEach(t => clearTimeout(t));
-        memoryTimeouts = [];
-      }
-    }
-
-    function flushGameTimerElapsed() {
-      if (!gameTimerLastTickMs) return;
-      const now = Date.now();
-      const diffSec = Math.floor((now - gameTimerLastTickMs) / 1000);
-      if (diffSec > 0 && diffSec < 120) {
-        addGameUsageSeconds(diffSec);
-      }
-      gameTimerLastTickMs = 0;
-    }
-
     function startGameTimer() {
-      clearAllGameTimers();
-      gameTimerLastTickMs = Date.now();
+      if (gameActiveInterval) clearInterval(gameActiveInterval);
       gameActiveInterval = setInterval(() => {
-        const now = Date.now();
-        const diffSec = Math.floor((now - (gameTimerLastTickMs || now)) / 1000);
-        if (diffSec > 0) {
-          addGameUsageSeconds(Math.min(diffSec, 10));
-          gameTimerLastTickMs = now;
-        }
+        addGameUsageSeconds(5);
         if (!checkGameQuota()) {
-          const maxM = getMaxGameMinutesToday();
-          clearAllGameTimers();
-          gameTimerLastTickMs = 0;
-          closeGameModal();
-          alert(`🔒 Bugünkü ${maxM} dakikalık zihin oyunu süren doldu! Yarın yeni hakların açılacak.`);
+          clearInterval(gameActiveInterval); closeGameModal();
+          alert('🔒 Bugünkü 30 dakikalık zihin oyunu süren doldu! Yarın yeni hakların açılacak.');
         }
       }, 5000);
     }
 
     function closeGameModal() {
-      flushGameTimerElapsed();
-      clearAllGameTimers();
+      if (gameActiveInterval) clearInterval(gameActiveInterval);
+      if (stroopTimerInterval) clearInterval(stroopTimerInterval);
+      if (wordHuntTimerInterval) clearInterval(wordHuntTimerInterval);
+      if (typeof tdkTimerInterval !== 'undefined' && tdkTimerInterval) clearInterval(tdkTimerInterval);
       document.getElementById('gameModal').classList.remove('open');
       updateGameQuotaBadge(); updateGameBestPills();
-      if (typeof renderDailyComboAndWord === 'function') renderDailyComboAndWord();
-    }
-
-    function buildGameSummaryHtml({ title, scoreLine, bestLine, isNewRecord, replayJs }) {
-      return `
-        <div class="game-over-summary">
-          <div style="font-size:0.9rem;font-weight:900;color:#fde047;margin-bottom:4px;">${title}${isNewRecord ? ' • 🏆 Yeni Rekor!' : ''}</div>
-          <div style="color:#ecfdf5;margin-bottom:3px;">${scoreLine}</div>
-          <div style="color:#cbd5e1;font-size:0.74rem;">${bestLine}</div>
-          <div class="sum-actions">
-            <button type="button" class="btn-save" style="padding:8px;font-size:0.76rem;" onclick="${replayJs}">🔄 Tekrar Oyna</button>
-            <button type="button" class="tdk-ctrl-btn" style="padding:8px;font-size:0.76rem;" onclick="closeGameModal()">🎮 Diğer Oyunlar</button>
-          </div>
-        </div>
-      `;
     }
 
     function openFocusBonusInfo() {
@@ -3291,13 +3129,13 @@
       {
         core: 'İ',
         letters: ['İ', 'N', 'R', 'S', 'T', 'B'],
-        validWords: ['BİN', 'BİR', 'BİS', 'BİT', 'BİRİ', 'BİTİ', 'BİNİ', 'İRS', 'İSİM', 'İST', 'İTİ', 'NİS', 'RİSK', 'SİN', 'SİR', 'SİT', 'TİN', 'TİR', 'TİB', 'SİREN', 'İSTEK', 'BİLET', 'İLERİ', 'BİTİR', 'BİTİM']
+        validWords: ['BİN', 'BİR', 'BİS', 'BİT', 'BİRİ', 'BİTİ', 'BİNİ', 'İRS', 'İSİM', 'İST', 'İTİ', 'NİS', 'RİSK', 'SİN', 'SİR', 'SİT', 'TİN', 'TİR', 'TİB', 'BİNİS', 'SİREN', 'İSTEK', 'BİLET', 'İLERİ', 'BİTİR', 'TİTR']
       }
     ] : [
       {
         core: 'A',
         letters: ['A', 'R', 'K', 'S', 'L', 'E', 'M'],
-        validWords: ['AKS', 'ALA', 'ALEM', 'ALMA', 'ARAK', 'ARAS', 'ARSA', 'ASAL', 'ASMA', 'ASKER', 'ELA', 'ELMA', 'EMEK', 'ERAK', 'ESAS', 'ESRA', 'KAL', 'KALE', 'KALEM', 'KAM', 'KAMA', 'KAR', 'KARA', 'KARMA', 'KAS', 'KASA', 'KASE', 'KEM', 'KEMAL', 'KREM', 'LALE', 'LAM', 'MAL', 'MARA', 'MARK', 'MARS', 'MASA', 'MASKE', 'MEAL', 'MERAK', 'RAM', 'SAK', 'SAL', 'SALA', 'SAM', 'SARA', 'SEL', 'SELAM', 'SEMA', 'SERA', 'ELMAS', 'KAREL', 'KEMER', 'KREMA', 'MARAL', 'REKLAM', 'SARMAL', 'SERMAYE', 'AKAR', 'AKAL', 'ARAL']
+        validWords: ['AKS', 'ALA', 'ALEM', 'ALMA', 'ARAK', 'ARAS', 'ARSA', 'ASAL', 'ASMA', 'ASKER', 'ELA', 'ELMA', 'EMEK', 'ERAK', 'ESAS', 'ESRA', 'KAL', 'KALE', 'KALEM', 'KAM', 'KAMA', 'KAR', 'KARA', 'KARMA', 'KAS', 'KASA', 'KASE', 'KEM', 'KEMAL', 'KREM', 'LALE', 'LAM', 'MAL', 'MARA', 'MARK', 'MARS', 'MASA', 'MASKE', 'MEAL', 'MERAK', 'RAM', 'SAK', 'SAL', 'SALA', 'SAM', 'SARA', 'SARM', 'SEL', 'SELAM', 'SEMA', 'SERA', 'ELMAS', 'KAREL', 'KEMER', 'KREMA', 'MARAL', 'REKLAM', 'SARMAL', 'SERMAYE', 'AKAR', 'AKAL', 'ARAL']
       },
       {
         core: 'E',
@@ -3307,12 +3145,7 @@
     ]);
 
     let wordHuntTimerInterval = null, wordHuntTimeLeft = 60, wordHuntScore = 0, wordHuntFound = [], currentWordPack = null;
-    function normalizeTrWord(str) {
-      return String(str || '').trim()
-        .replace(/i/g, 'İ')
-        .replace(/ı/g, 'I')
-        .toLocaleUpperCase('tr-TR');
-    }
+    function normalizeTrWord(str) { return (str || '').trim().toLocaleUpperCase('tr-TR'); }
 
     function openWordHuntGame() {
       if (!checkGameQuota()) { alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.'); return; }
@@ -3326,55 +3159,28 @@
       const tilesHtml = currentWordPack.letters.map(ch => `<button type="button" class="letter-tile ${ch === currentWordPack.core ? 'core' : ''}" onclick="appendLetterToInput('${ch}')">${ch}</button>`).join('');
       document.getElementById('gameModalBody').innerHTML = `
         <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">Sarı <b>${currentWordPack.core}</b> harfi mutlaka bulunsun! Verilen harflerle anlamlı Türkçe kelimeler türet.</p>
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:800; margin-top:8px; color:#7dd3fc;"><span id="wordTimerLabel">⏱️ ${wordHuntTimeLeft}s</span><button type="button" class="shuffle-btn" onclick="shuffleWordHuntTiles()">🔀 Karıştır</button><span id="wordScoreLabel">Puan: 0</span></div>
-        <div class="word-hunt-progress"><div class="word-hunt-progress-fill" id="wordHuntProgressFill"></div></div>
-        <div class="letter-pool" id="wordHuntLetterPool">${tilesHtml}</div>
-        <div style="display:flex; gap:6px;"><input type="text" id="wordGuessInput" class="nick-input" style="margin-bottom:0;" placeholder="Kelime yaz veya harfe bas..." onkeydown="if(event.key==='Enter') submitWordGuess()" /><button type="button" class="btn-save" style="flex:0 0 auto; padding:0 14px;" onclick="submitWordGuess()">Bul</button></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; margin-top:8px; color:#7dd3fc;"><span id="wordTimerLabel">⏱️ ${wordHuntTimeLeft}s</span><span id="wordScoreLabel">Puan: 0</span></div>
+        <div class="letter-pool">${tilesHtml}</div>
+        <div style="display:flex; gap:6px;"><input type="text" id="wordGuessInput" class="nick-input" placeholder="Kelime yaz veya harfe bas..." onkeydown="if(event.key==='Enter') submitWordGuess()" /><button type="button" class="btn-save" style="flex:0 0 auto; padding:0 14px;" onclick="submitWordGuess()">Bul</button></div>
         <div class="game-status" id="wordHuntStatus" style="margin-top:8px;">En az 3 harfli kelime yaz!</div>
         <div class="word-found-list" id="wordFoundChips"></div>
         <div class="game-score-box" id="wordBestBox">📝 ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} Kelime Rekoru: <b>${best}</b> puan</div>
       `;
       document.getElementById('gameModal').classList.add('open');
-      const wordMaxTime = wordHuntTimeLeft;
       wordHuntTimerInterval = setInterval(() => {
         wordHuntTimeLeft--;
         const tEl = document.getElementById('wordTimerLabel'); if (tEl) tEl.textContent = `⏱️ ${Math.max(0, wordHuntTimeLeft)}s`;
-        const pEl = document.getElementById('wordHuntProgressFill');
-        if (pEl) {
-          const pct = Math.max(0, (wordHuntTimeLeft / wordMaxTime) * 100);
-          pEl.style.width = `${pct}%`;
-          pEl.style.background = wordHuntTimeLeft <= 10 ? '#fb7185' : 'linear-gradient(90deg, #38bdf8, #34d399)';
-        }
         if (wordHuntTimeLeft <= 0) {
-          clearInterval(wordHuntTimerInterval); wordHuntTimerInterval = null;
-          flushGameTimerElapsed();
-          recordGameRound(wordHuntFound.length > 0); playChime([523.25, 659.25, 783.99]);
-          const prevBest = getModeInt('ekranbagi_word_best', 0);
-          const isNewRec = wordHuntScore > prevBest;
-          if (isNewRec) setModeVal('ekranbagi_word_best', wordHuntScore);
+          clearInterval(wordHuntTimerInterval); recordGameRound(wordHuntFound.length > 0); playChime([523.25, 659.25, 783.99]);
+          if (wordHuntScore > getModeInt('ekranbagi_word_best', 0)) setModeVal('ekranbagi_word_best', wordHuntScore);
           updateGameBestPills();
           const stEl = document.getElementById('wordHuntStatus');
-          if (stEl) stEl.innerHTML = buildGameSummaryHtml({
-            title: '🏁 Süre Bitti',
-            scoreLine: `Bulunan: <b>${wordHuntFound.length}</b> kelime • Puan: <b>${wordHuntScore}</b>`,
-            bestLine: `En İyi Rekor: <b>${Math.max(prevBest, wordHuntScore)}</b> puan`,
-            isNewRecord: isNewRec,
-            replayJs: 'openWordHuntGame()'
-          });
+          if (stEl) stEl.innerHTML = `🏁 Süre bitti! <b>${wordHuntFound.length}</b> kelime, <b>${wordHuntScore}</b> puan • <span style="text-decoration:underline;cursor:pointer;" onclick="openWordHuntGame()">Yeni Harf Seti</span>`;
         }
       }, 1000);
     }
 
     function appendLetterToInput(ch) { const inp = document.getElementById('wordGuessInput'); if (inp) { inp.value = normalizeTrWord(inp.value + ch); inp.focus(); } }
-    function shuffleWordHuntTiles() {
-      if (!currentWordPack) return;
-      currentWordPack.letters = [...currentWordPack.letters].sort(() => Math.random() - 0.5);
-      const poolEl = document.getElementById('wordHuntLetterPool');
-      if (poolEl) {
-        poolEl.innerHTML = currentWordPack.letters.map(ch => `<button type="button" class="letter-tile ${ch === currentWordPack.core ? 'core' : ''}" onclick="appendLetterToInput('${ch}')">${ch}</button>`).join('');
-      }
-      playChime([587.33]);
-    }
     function submitWordGuess() {
       const inp = document.getElementById('wordGuessInput'), stEl = document.getElementById('wordHuntStatus');
       if (!inp || !currentWordPack) return;
@@ -3480,16 +3286,7 @@
       document.getElementById('gameModal').classList.add('open');
     }
     function handleSchulteTap(num, totalCount) {
-      if (num !== schulteTarget) {
-        schulteFocusStreak = 0;
-        const wc = document.getElementById('sc-' + num);
-        if (wc) {
-          wc.classList.add('schulte-wrong');
-          setTimeout(() => wc.classList.remove('schulte-wrong'), 220);
-        }
-        try { if (navigator.vibrate) navigator.vibrate(30); } catch(e) {}
-        return;
-      }
+      if (num !== schulteTarget) { schulteFocusStreak = 0; return; }
       if (num === 1) schulteStart = performance.now(); schulteFocusStreak++;
       document.getElementById('sc-' + num)?.classList.add('done');
       if (num === totalCount) {
@@ -3535,10 +3332,8 @@
         <div class="game-score-box">🏅 Unvanın: <b>${getTitleByLevel(bestLvl)}</b> • En Yüksek: <b>Seviye ${bestLvl}</b><div><span class="inline-reset-link" onclick="resetMemoryLevelOnly()">🔄 Seviye 1'e Dön</span></div></div>
       `;
       document.getElementById('gameModal').classList.add('open');
-      memoryTimeouts.forEach(t => clearTimeout(t));
-      memoryTimeouts = [];
-      memoryTimeouts.push(setTimeout(() => memPattern.forEach(idx => document.getElementById('mc-' + idx)?.classList.add('lit')), 300));
-      memoryTimeouts.push(setTimeout(() => { memPattern.forEach(idx => document.getElementById('mc-' + idx)?.classList.remove('lit')); memCanClick = true; const st = document.getElementById('memStatus'); if (st) st.textContent = 'Şimdi yanan kareleri seç!'; }, 300 + showDuration));
+      setTimeout(() => memPattern.forEach(idx => document.getElementById('mc-' + idx)?.classList.add('lit')), 300);
+      setTimeout(() => { memPattern.forEach(idx => document.getElementById('mc-' + idx)?.classList.remove('lit')); memCanClick = true; const st = document.getElementById('memStatus'); if (st) st.textContent = 'Şimdi yanan kareleri seç!'; }, 300 + showDuration);
     }
     function handleMemoryTap(idx, targetCount) {
       if (!memCanClick || memUserSelection.includes(idx)) return;
@@ -3564,7 +3359,7 @@
       { name: 'SARI', hex: '#facc15' }, { name: 'TURUNCU', hex: '#fb923c' }, { name: 'MOR', hex: '#c084fc' }, { name: 'PEMBE', hex: '#f472b6' }
     ];
     let stroopScore = 0, stroopLevel = 1, stroopCorrectStreak = 0, stroopTargetHex = '', stroopTimeLeft = 15, stroopTimerInterval = null, stroopRunning = false;
-    function getStroopActiveColors() { return isKidsMode() ? STROOP_POOL.slice(0, 4) : (stroopLevel >= 5 ? STROOP_POOL.slice(0, 6) : STROOP_POOL.slice(0, 4)); }
+    function getStroopActiveColors() { return isKidsMode() ? STROOP_POOL.slice(0, 4) : (stroopLevel >= 6 ? STROOP_POOL : (stroopLevel >= 3 ? STROOP_POOL.slice(0, 5) : STROOP_POOL.slice(0, 4))); }
     function openStroopGame() { if (!checkGameQuota()) { alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.'); return; } startGameTimer(); startStroopRound(); }
     function updateStroopHud() {
       const tEl = document.getElementById('stroopTimer'), sEl = document.getElementById('stroopScoreLabel'), lEl = document.getElementById('stroopLevelLabel');
@@ -3583,15 +3378,7 @@
       recordGameRound(stroopScore > 0); playChime([523.25, 659.25, 783.99]);
       const prevBest = getModeInt('ekranbagi_stroop_best', 0); if (stroopScore > prevBest) setModeVal('ekranbagi_stroop_best', stroopScore);
       updateGameBestPills();
-      const isNewRec = stroopScore > prevBest;
-      const stEl = document.getElementById('stroopStatus');
-      if (stEl) stEl.innerHTML = buildGameSummaryHtml({
-        title: '🏁 Süre Bitti',
-        scoreLine: `Skorun: <b>${stroopScore}</b> • Seviye: <b>${getTitleByLevel(stroopLevel)} (Sv.${stroopLevel})</b>`,
-        bestLine: `En Yüksek Skor: <b>${Math.max(prevBest, stroopScore)}</b>`,
-        isNewRecord: isNewRec,
-        replayJs: 'startStroopRound()'
-      });
+      const stEl = document.getElementById('stroopStatus'); if (stEl) stEl.innerHTML = `🏁 Süre bitti! Skorun: <b>${stroopScore}</b> (${getTitleByLevel(stroopLevel)}) • <span style="text-decoration:underline;cursor:pointer;" onclick="startStroopRound()">Tekrar Oyna</span>`;
       const bBox = document.getElementById('stroopBestBox'); if (bBox) bBox.innerHTML = `⚡ ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} En Yüksek Skor: <b>${Math.max(prevBest, stroopScore)}</b>`;
     }
     function startStroopRound() {
@@ -3611,7 +3398,7 @@
       stroopTimerInterval = setInterval(() => { if (!stroopRunning) return; stroopTimeLeft--; updateStroopHud(); if (stroopTimeLeft <= 0) finishStroopRound(); }, 1000);
     }
     function nextStroopPrompt() {
-      const prevColorCount = getStroopActiveColors().length; stroopLevel = Math.max(stroopLevel, 1 + Math.floor(stroopScore / 3));
+      const prevColorCount = getStroopActiveColors().length; stroopLevel = 1 + Math.floor(stroopScore / 3);
       const activeColors = getStroopActiveColors(); if (activeColors.length !== prevColorCount) renderStroopButtons();
       const wordObj = activeColors[Math.floor(Math.random() * activeColors.length)];
       let colorObj = activeColors[Math.floor(Math.random() * activeColors.length)];
@@ -4207,10 +3994,6 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         pauseActiveUsageTimer();
-        if (document.getElementById('gameModal')?.classList.contains('open')) {
-          flushGameTimerElapsed();
-          clearAllGameTimers();
-        }
         if (localStorage.getItem('ekranbagi_active_forest')) failForest('🥀 Uygulamayı arka plana aldığın için fidan kurudu. Mola göreviyle kurtarabilirsin!');
       } else {
         startActiveUsageTimer();
@@ -4529,7 +4312,7 @@
           <button type="button" class="btn-save" style="width:100%; margin-top:10px; padding:8px; font-size:0.8rem;" onclick="loadNextTdkWord()">➡️ Sonraki Kelime</button>
         </div>
         <div class="tdk-controls-row">
-          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()">💡 Harf Al (-${isKidsMode() ? 2 : 5} sn)</button>
+          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()">💡 Harf Al (-5 sn)</button>
           <button type="button" class="tdk-ctrl-btn" id="tdkSkipBtn" onclick="skipTdkWord()">⏭️ Pas Geç</button>
           <button type="button" class="tdk-ctrl-btn" id="tdkNotebookBtn" onclick="openTdkNotebook()">📖 Sözlüğüm (${nbCount})</button>
         </div>
@@ -4632,13 +4415,12 @@
       }
       const pick = hidden[Math.floor(Math.random() * hidden.length)];
       tdkRevealedIndices.push(pick);
-      const pen = isKidsMode() ? 2 : 5;
-      tdkTimeLeft = Math.max(0, tdkTimeLeft - pen);
+      tdkTimeLeft = Math.max(0, tdkTimeLeft - 5);
       playChime([523.25]);
       renderTdkSlots(false);
       updateTdkHud();
       const stEl = document.getElementById('tdkStatusMsg');
-      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı (-${pen} sn).`;
+      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı (-5 sn).`;
       if (tdkTimeLeft <= 0) finishTdkGame();
     }
 
@@ -4767,57 +4549,6 @@
       `;
       document.getElementById('gameModal').classList.add('open');
     }
-
-  
-    /* =========================================================
-       GÜNÜN TDK SÖZCÜĞÜ & GÜNLÜK 3'LÜ MOLA KOMBO
-       ========================================================= */
-    function getDailyTdkItem() {
-      const d = new Date();
-      const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-      return TDK_WORD_BANK[seed % TDK_WORD_BANK.length];
-    }
-
-    function saveDailyTdkWord() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
-      const item = getDailyTdkItem();
-      saveTdkWordToNotebook(item);
-      playChime([523.25, 659.25]);
-      renderDailyComboAndWord();
-    }
-
-    function renderDailyComboAndWord() {
-      // Günün TDK sözcüğü
-      const item = getDailyTdkItem();
-      const titleEl = document.getElementById('tdkDailyWordTitle');
-      const bodyEl = document.getElementById('tdkDailyWordBody');
-      const saveBtn = document.getElementById('tdkDailySaveBtn');
-      if (titleEl && bodyEl && item) {
-        titleEl.textContent = `📚 Günün TDK Sözcüğü: ${item.word}`;
-        bodyEl.innerHTML = `<span>${escapeHtml(item.meaning)}</span>`;
-        if (saveBtn) {
-          const already = getTdkNotebook().some(x => x.word === item.word);
-          saveBtn.disabled = already;
-          saveBtn.textContent = already ? 'Sözlükte ✓' : 'Sözlüğüme Ekle';
-        }
-      }
-
-      // 3'lü Mola Kombo
-      const qDone = isTodayQuestCompleted();
-      const gDone = getModeInt('ekranbagi_game_rounds', 0) > 0;
-      const fDone = getTodayForestCollectionCount() > 0;
-      const qEl = document.getElementById('comboQuestChip');
-      const gEl = document.getElementById('comboGameChip');
-      const fEl = document.getElementById('comboFocusChip');
-      if (qEl) qEl.className = 'combo-chip' + (qDone ? ' done' : '');
-      if (gEl) gEl.className = 'combo-chip' + (gDone ? ' done' : '');
-      if (fEl) fEl.className = 'combo-chip' + (fDone ? ' done' : '');
-    }
-
-    // Sayfa açılışında ve Oyunlar sekmesine geçişte güncelle
-    document.addEventListener('DOMContentLoaded', () => {
-      setTimeout(renderDailyComboAndWord, 300);
-    });
 
   </script>
 </body>
