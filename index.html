@@ -3121,11 +3121,27 @@
     }
 
     const WORD_PACKS = kidsFlag => (kidsFlag ? [
-      { core: 'A', letters: ['A', 'L', 'M', 'S', 'E', 'K'], validWords: ['AL', 'EL', 'MAS', 'SEL', 'KEL', 'SALA', 'KALE', 'ELMA', 'MASA', 'ESKİ', 'LALE', 'KASE', 'SEMA', 'EMEK', 'ESEK', 'MELEK'] },
-      { core: 'İ', letters: ['İ', 'N', 'R', 'S', 'T', 'B'], validWords: ['BİR', 'SİR', 'TİR', 'BİN', 'SİN', 'İST', 'BİS', 'RİSK', 'BİRİ', 'SİREN', 'İSTEK', 'BİLET', 'İLERİ'] }
+      {
+        core: 'A',
+        letters: ['A', 'L', 'M', 'S', 'E', 'K'],
+        validWords: ['AKS', 'ALA', 'ALMA', 'AMAL', 'ASMA', 'ELA', 'ELMA', 'EMEK', 'ESAS', 'KALE', 'KAMA', 'KASA', 'KASE', 'KAS', 'KEL', 'KEM', 'KES', 'LAM', 'LALE', 'MAL', 'MASA', 'MASK', 'MEAL', 'SAK', 'SAL', 'SALA', 'SAM', 'SEL', 'SEMA', 'AKEL', 'ALEM', 'ELMAS', 'KALEM', 'KEMAL', 'LAMBA', 'MASKE', 'MELEK', 'SELAM', 'EMLAK', 'KELAM', 'SAKLAM']
+      },
+      {
+        core: 'İ',
+        letters: ['İ', 'N', 'R', 'S', 'T', 'B'],
+        validWords: ['BİN', 'BİR', 'BİS', 'BİT', 'BİRİ', 'BİTİ', 'BİNİ', 'İRS', 'İSİM', 'İST', 'İTİ', 'NİS', 'RİSK', 'SİN', 'SİR', 'SİT', 'TİN', 'TİR', 'TİB', 'BİNİS', 'SİREN', 'İSTEK', 'BİLET', 'İLERİ', 'BİTİR', 'TİTR']
+      }
     ] : [
-      { core: 'A', letters: ['A', 'R', 'K', 'S', 'L', 'E', 'M'], validWords: ['KAR', 'KAS', 'KAL', 'SAL', 'SAH', 'AKL', 'KEL', 'SEL', 'MAS', 'KALE', 'KASA', 'MASA', 'LALE', 'KARA', 'SARI', 'ERKEK', 'ASKER', 'KAREL', 'SERMAYE', 'KALEM', 'SELAM', 'MASKE', 'KARMA'] },
-      { core: 'E', letters: ['E', 'S', 'N', 'R', 'T', 'A', 'L'], validWords: ['SEN', 'SEL', 'SER', 'TEN', 'NET', 'TEL', 'EL', 'AN', 'SES', 'SERT', 'TERS', 'TEST', 'TREN', 'ESER', 'SELEN', 'SANAT', 'DESTAN', 'TERLİK', 'ESNEK', 'ERKEN'] }
+      {
+        core: 'A',
+        letters: ['A', 'R', 'K', 'S', 'L', 'E', 'M'],
+        validWords: ['AKS', 'ALA', 'ALEM', 'ALMA', 'ARAK', 'ARAS', 'ARSA', 'ASAL', 'ASMA', 'ASKER', 'ELA', 'ELMA', 'EMEK', 'ERAK', 'ESAS', 'ESRA', 'KAL', 'KALE', 'KALEM', 'KAM', 'KAMA', 'KAR', 'KARA', 'KARMA', 'KAS', 'KASA', 'KASE', 'KEM', 'KEMAL', 'KREM', 'LALE', 'LAM', 'MAL', 'MARA', 'MARK', 'MARS', 'MASA', 'MASKE', 'MEAL', 'MERAK', 'RAM', 'SAK', 'SAL', 'SALA', 'SAM', 'SARA', 'SARM', 'SEL', 'SELAM', 'SEMA', 'SERA', 'ELMAS', 'KAREL', 'KEMER', 'KREMA', 'MARAL', 'REKLAM', 'SARMAL', 'SERMAYE', 'AKAR', 'AKAL', 'ARAL']
+      },
+      {
+        core: 'E',
+        letters: ['E', 'S', 'N', 'R', 'T', 'A', 'L'],
+        validWords: ['ALET', 'ARET', 'ATEL', 'ELAN', 'ELSA', 'ENSE', 'ERAT', 'EREN', 'ESEN', 'ESER', 'ESNA', 'ETAN', 'ETEN', 'LENT', 'LEST', 'NALE', 'NERE', 'NET', 'RENT', 'REST', 'SELA', 'SELEN', 'SEN', 'SENA', 'SENE', 'SER', 'SERA', 'SERT', 'SET', 'TANE', 'TEL', 'TEN', 'TER', 'TERS', 'TEST', 'TREN', 'ANET', 'AREN', 'ELAST', 'ERKAN', 'ESNEK', 'ERKEN', 'LATER', 'NESTER', 'SANAT', 'SEREN', 'SERTA', 'STARE', 'TANER', 'TERAS', 'TERLEN', 'ARSLAN', 'DESTAN', 'LATERA', 'SENTER', 'TERLİK']
+      }
     ]);
 
     let wordHuntTimerInterval = null, wordHuntTimeLeft = 60, wordHuntScore = 0, wordHuntFound = [], currentWordPack = null;
@@ -3174,7 +3190,11 @@
       if (wordHuntFound.includes(guess)) { if (stEl) stEl.textContent = `"${guess}" kelimesini zaten buldun!`; return; }
       const poolCopy = [...currentWordPack.letters];
       for (const ch of guess) { const idx = poolCopy.indexOf(ch); if (idx === -1) { if (stEl) stEl.textContent = `❌ "${ch}" harfi bu sette yok.`; return; } poolCopy.splice(idx, 1); }
-      const pts = currentWordPack.validWords.includes(guess) ? guess.length * 10 : guess.length * 5;
+      if (!currentWordPack.validWords.includes(guess)) {
+        if (stEl) stEl.textContent = `❌ "${guess}" anlamlı bir kelime değil. Başka bir Türkçe kelime dene!`;
+        return;
+      }
+      const pts = guess.length * 10;
       wordHuntFound.push(guess); wordHuntScore += pts; playChime([659.25, 783.99]);
       const sEl = document.getElementById('wordScoreLabel'); if (sEl) sEl.textContent = `Puan: ${wordHuntScore}`;
       const chipsEl = document.getElementById('wordFoundChips'); if (chipsEl) chipsEl.innerHTML = wordHuntFound.map(w => `<span class="word-chip">${w}</span>`).join('');
@@ -4191,7 +4211,7 @@
           <button type="button" class="btn-save" style="width:100%; margin-top:10px; padding:8px; font-size:0.8rem;" onclick="loadNextTdkWord()">➡️ Sonraki Kelime</button>
         </div>
         <div class="tdk-controls-row">
-          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()">💡 Harf Al (-15)</button>
+          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()">💡 Harf Al (-5 sn)</button>
           <button type="button" class="tdk-ctrl-btn" id="tdkSkipBtn" onclick="skipTdkWord()">⏭️ Pas Geç</button>
           <button type="button" class="tdk-ctrl-btn" onclick="openTdkNotebook()">📖 Sözlüğüm (${nbCount})</button>
         </div>
@@ -4283,12 +4303,13 @@
       }
       const pick = hidden[Math.floor(Math.random() * hidden.length)];
       tdkRevealedIndices.push(pick);
-      tdkScore = Math.max(0, tdkScore - 15);
+      tdkTimeLeft = Math.max(0, tdkTimeLeft - 5);
       playChime([523.25]);
       renderTdkSlots(false);
       updateTdkHud();
       const stEl = document.getElementById('tdkStatusMsg');
-      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı (-15 puan).`;
+      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı (-5 sn).`;
+      if (tdkTimeLeft <= 0) finishTdkGame();
     }
 
     function skipTdkWord() {
@@ -4337,7 +4358,7 @@
         tdkScore += earned;
         tdkStreak++;
         tdkSolvedCount++;
-        tdkTimeLeft = Math.min(tdkMaxTime + 15, tdkTimeLeft + 8);
+        tdkTimeLeft = Math.min(tdkMaxTime + 30, tdkTimeLeft + 15);
         saveTdkWordToNotebook(tdkCurrentItem);
         playChime([523.25, 659.25, 783.99]);
         if (tdkScore > getModeInt('ekranbagi_tdk_best', 0)) {
@@ -4346,7 +4367,7 @@
         }
         const bestBox = document.getElementById('tdkBestBox');
         if (bestBox) bestBox.innerHTML = `🏆 ${isKidsMode() ? 'Aile Modu' : 'Standart'} Rekor: <b>${getModeInt('ekranbagi_tdk_best', 0)}</b> puan • Çözülen: <b id="tdkSolvedVal">${tdkSolvedCount}</b>`;
-        if (stEl) stEl.textContent = `🎉 Doğru! +${earned} puan & +8 sn kazandın!`;
+        if (stEl) stEl.textContent = `🎉 Doğru! +${earned} puan & +15 sn kazandın!`;
         updateTdkHud();
         showTdkMeaningCard(true);
       } else {
