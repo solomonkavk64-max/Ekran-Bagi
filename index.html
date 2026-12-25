@@ -3358,1081 +3358,1211 @@
       { name: 'KIRMIZI', hex: '#ef4444' }, { name: 'MAVİ', hex: '#38bdf8' }, { name: 'YEŞİL', hex: '#22c55e' },
       { name: 'SARI', hex: '#facc15' }, { name: 'TURUNCU', hex: '#fb923c' }, { name: 'MOR', hex: '#c084fc' }, { name: 'PEMBE', hex: '#f472b6' }
     ];
-    let stroopScore = 0, stroopLevel = 1, stroopCorrectStreak = 0, stroopTargetHex = '', stroopTimeLeft = 15, stroopTimerInterval = null, stroopRunning = false;
-    function getStroopActiveColors() { return isKidsMode() ? STROOP_POOL.slice(0, 4) : (stroopLevel >= 6 ? STROOP_POOL : (stroopLevel >= 3 ? STROOP_POOL.slice(0, 5) : STROOP_POOL.slice(0, 4))); }
-    function openStroopGame() { if (!checkGameQuota()) { alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.'); return; } startGameTimer(); startStroopRound(); }
-    function updateStroopHud() {
-      const tEl = document.getElementById('stroopTimer'), sEl = document.getElementById('stroopScoreLabel'), lEl = document.getElementById('stroopLevelLabel');
-      if (tEl) { tEl.textContent = `⏱️ ${Math.max(0, stroopTimeLeft)}s`; tEl.style.color = stroopTimeLeft <= 4 ? '#fda4af' : '#7dd3fc'; }
-      if (sEl) sEl.textContent = `Skor: ${stroopScore}`;
-      if (lEl) lEl.textContent = `📈 ${getTitleByLevel(stroopLevel)} (Sv.${stroopLevel})`;
-    }
-    function renderStroopButtons() {
-      const gridEl = document.getElementById('stroopButtonsGrid'); if (!gridEl) return;
-      const activeColors = getStroopActiveColors();
-      gridEl.style.gridTemplateColumns = activeColors.length > 4 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)';
-      gridEl.innerHTML = activeColors.map(c => `<button class="stroop-btn" onclick="handleStroopChoice('${c.hex}')">${c.name}</button>`).join('');
-    }
-    function finishStroopRound() {
-      if (stroopTimerInterval) clearInterval(stroopTimerInterval); stroopRunning = false;
-      recordGameRound(stroopScore > 0); playChime([523.25, 659.25, 783.99]);
-      const prevBest = getModeInt('ekranbagi_stroop_best', 0); if (stroopScore > prevBest) setModeVal('ekranbagi_stroop_best', stroopScore);
-      updateGameBestPills();
-      const stEl = document.getElementById('stroopStatus'); if (stEl) stEl.innerHTML = `🏁 Süre bitti! Skorun: <b>${stroopScore}</b> (${getTitleByLevel(stroopLevel)}) • <span style="text-decoration:underline;cursor:pointer;" onclick="startStroopRound()">Tekrar Oyna</span>`;
-      const bBox = document.getElementById('stroopBestBox'); if (bBox) bBox.innerHTML = `⚡ ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} En Yüksek Skor: <b>${Math.max(prevBest, stroopScore)}</b>`;
-    }
-    function startStroopRound() {
+    let stroopScore = 0, stroopLevel = 1, stroopStreak = 0, stroopTimeLeft = 30, stroopTimerInterval = null, stroopAnswerHex = '';
+    function openStroopGame() {
+      if (!checkGameQuota()) { alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.'); return; }
       if (stroopTimerInterval) clearInterval(stroopTimerInterval);
-      stroopScore = 0; stroopLevel = 1; stroopCorrectStreak = 0; stroopTimeLeft = isKidsMode() ? 22 : 15; stroopRunning = true;
-      document.getElementById('gameModalTitle').textContent = `🎨 Renk Refleksi (${isKidsMode() ? 'Aile Modu' : '+1s / -1s'})`;
+      stroopScore = 0; stroopLevel = 1; stroopStreak = 0; stroopTimeLeft = isKidsMode() ? 40 : 30;
+      startGameTimer(); renderStroopFrame();
+      stroopTimerInterval = setInterval(() => {
+        stroopTimeLeft--;
+        const tEl = document.getElementById('stroopTimer'); if (tEl) tEl.textContent = `⏱️ ${Math.max(0, stroopTimeLeft)}s`;
+        if (stroopTimeLeft <= 0) {
+          clearInterval(stroopTimerInterval); recordGameRound(stroopScore > 0);
+          if (stroopScore > getModeInt('ekranbagi_stroop_best', 0)) setModeVal('ekranbagi_stroop_best', stroopScore);
+          updateGameBestPills();
+          document.getElementById('stroopStatus').innerHTML = `🏁 Süre bitti! Skor: ${stroopScore} (Sv.${stroopLevel}) • <span style="text-decoration:underline;cursor:pointer;" onclick="openStroopGame()">Tekrar Oyna</span>`;
+          document.querySelectorAll('.stroop-btn').forEach(b => b.disabled = true);
+        }
+      }, 1000);
+    }
+    function renderStroopFrame() {
+      const poolSize = isKidsMode() ? 4 : Math.min(STROOP_POOL.length, 4 + Math.floor((stroopLevel - 1) / 2));
+      const activePool = STROOP_POOL.slice(0, poolSize);
+      const wordObj = activePool[Math.floor(Math.random() * activePool.length)];
+      let colorObj = activePool[Math.floor(Math.random() * activePool.length)];
+      if (!isKidsMode() && Math.random() < 0.85 && activePool.length > 1) { while (colorObj.name === wordObj.name) colorObj = activePool[Math.floor(Math.random() * activePool.length)]; }
+      stroopAnswerHex = colorObj.hex;
+      const askOpposite = !isKidsMode() && stroopLevel >= 3 && Math.random() < 0.28;
+      const best = getModeInt('ekranbagi_stroop_best', 0);
+      document.getElementById('gameModalTitle').textContent = `🎨 Renk Refleksi • Seviye ${stroopLevel}`;
+      const buttons = activePool.map(c => `<button class="stroop-btn" onclick="handleStroopAnswer('${c.hex}', '${c.name}', '${wordObj.name}', ${askOpposite})">${c.name}</button>`).join('');
+      const hintLine = askOpposite ? '⚡ TERS KURAL: Bu kez <b>YAZAN KELİMEYİ</b> seç!' : 'Yazının anlamına değil, <b>YAZI RENGİNE</b> göre butona bas!';
       document.getElementById('gameModalBody').innerHTML = `
-        <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">Kelimeye değil, <b>YAZI RENGİNİNE</b> dokun! Doğru: <b>+1s</b> • Yanlış: <b>-1s</b></p>
-        <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; margin-top:10px; color:#7dd3fc;"><span id="stroopTimer">⏱️ ${stroopTimeLeft}s</span><span id="stroopLevelLabel">📈 Çırak (Sv.1)</span><span id="stroopScoreLabel">Skor: 0</span></div>
-        <div class="stroop-word" id="stroopWord">KIRMIZI</div>
-        <div class="stroop-grid" id="stroopButtonsGrid"></div>
-        <div class="game-status" id="stroopStatus">5 seri doğruda Sürpriz Odak Bonusu!</div>
-        <div class="game-score-box" id="stroopBestBox">⚡ ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} En Yüksek Skor: <b>${getModeInt('ekranbagi_stroop_best', 0)}</b></div>
+        <p style="font-size: 0.78rem; color: #cbd5e1; text-align: center;">${hintLine}</p>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; margin-top:8px; color:#7dd3fc;"><span id="stroopTimer">⏱️ ${stroopTimeLeft}s</span><span>Puan: ${stroopScore} • Seri: ${stroopStreak}</span></div>
+        <div class="stroop-word" style="color: ${colorObj.hex};">${wordObj.name}</div>
+        <div class="stroop-grid">${buttons}</div>
+        <div class="game-status" id="stroopStatus" style="margin-top: 10px;">Doğru seçimi yap!</div>
+        <div class="game-score-box">⚡ ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} Rekoru: <b>${best}</b> puan • Her 5 seri doğruda <b>+2s</b></div>
       `;
       document.getElementById('gameModal').classList.add('open');
-      renderStroopButtons(); nextStroopPrompt();
-      stroopTimerInterval = setInterval(() => { if (!stroopRunning) return; stroopTimeLeft--; updateStroopHud(); if (stroopTimeLeft <= 0) finishStroopRound(); }, 1000);
     }
-    function nextStroopPrompt() {
-      const prevColorCount = getStroopActiveColors().length; stroopLevel = 1 + Math.floor(stroopScore / 3);
-      const activeColors = getStroopActiveColors(); if (activeColors.length !== prevColorCount) renderStroopButtons();
-      const wordObj = activeColors[Math.floor(Math.random() * activeColors.length)];
-      let colorObj = activeColors[Math.floor(Math.random() * activeColors.length)];
-      const mismatchChance = isKidsMode() ? 0.45 : Math.min(0.95, 0.55 + (stroopLevel - 1) * 0.1);
-      if (Math.random() < mismatchChance && activeColors.length > 1) { const others = activeColors.filter(c => c.hex !== wordObj.hex); colorObj = others[Math.floor(Math.random() * others.length)]; }
-      stroopTargetHex = colorObj.hex;
-      const wEl = document.getElementById('stroopWord');
-      if (wEl) {
-        wEl.textContent = wordObj.name; wEl.style.color = colorObj.hex;
-        if (!isKidsMode() && stroopLevel >= 7) { wEl.style.fontSize = ['1.55rem', '1.85rem', '2.1rem'][Math.floor(Math.random() * 3)]; wEl.style.transform = `rotate(${['-4deg', '0deg', '4deg'][Math.floor(Math.random() * 3)]})`; }
-        else if (!isKidsMode() && stroopLevel >= 4) { wEl.style.fontSize = stroopLevel % 2 === 0 ? '1.7rem' : '2.05rem'; wEl.style.transform = 'none'; }
-        else { wEl.style.fontSize = '2rem'; wEl.style.transform = 'none'; }
-      }
-      updateStroopHud();
-    }
-    function handleStroopChoice(chosenHex) {
-      if (!stroopRunning) return; const stEl = document.getElementById('stroopStatus');
-      if (chosenHex === stroopTargetHex) {
-        stroopScore++; stroopCorrectStreak++; stroopTimeLeft += 1;
-        let bonusMsg = '✅ Doğru! +1 sn eklendi';
-        if (stroopCorrectStreak > 0 && stroopCorrectStreak % 5 === 0) { stroopScore += 3; stroopTimeLeft += 2; bonusMsg = '🌟 Sürpriz Odak Bonus Turu! +3 Skor & +2 sn!'; playChime([523.25, 659.25, 783.99, 1046.5]); }
-        else playChime([659.25]);
-        if (stEl) stEl.textContent = bonusMsg; nextStroopPrompt();
-      } else {
-        stroopCorrectStreak = 0; stroopScore = Math.max(0, stroopScore - 1); stroopTimeLeft = Math.max(0, stroopTimeLeft - 1); updateStroopHud();
-        if (stroopTimeLeft <= 0) { finishStroopRound(); return; }
-        if (stEl) stEl.textContent = '❌ Yanlış! -1 sn eksildi'; nextStroopPrompt();
-      }
+    function handleStroopAnswer(hex, btnName, wordName, wasOpposite) {
+      if (stroopTimeLeft <= 0) return;
+      const isCorrect = wasOpposite ? (btnName === wordName) : (hex === stroopAnswerHex);
+      if (isCorrect) {
+        stroopScore++; stroopStreak++; playChime([659.25]);
+        if (stroopStreak % 5 === 0) stroopTimeLeft += 2;
+        if (stroopScore % 3 === 0) stroopLevel++;
+        if (stroopScore > getModeInt('ekranbagi_stroop_best', 0)) { setModeVal('ekranbagi_stroop_best', stroopScore); updateGameBestPills(); }
+        renderStroopFrame();
+      } else { stroopStreak = 0; const st = document.getElementById('stroopStatus'); if (st) st.textContent = '❌ Yanlış! Tekrar dikkat et.'; }
     }
 
-    let forestInterval = null;
-    const FOCUS_CIRCLE_LEN = 2 * Math.PI * 52;
-    function getWeekKeyForDate(d) {
-      const diff = d.getDay() === 0 ? 6 : d.getDay() - 1;
-      const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff);
-      return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-${String(m.getDate()).padStart(2, '0')}`;
-    }
-    function getCurrentWeekKey() { return getWeekKeyForDate(new Date()); }
-    function getPreviousWeekKey() { const n = new Date(); return getWeekKeyForDate(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 7)); }
+    let currentDate = new Date(), viewYear = currentDate.getFullYear(), viewMonth = currentDate.getMonth();
+    let activeReportMode = 'weekly', activeRankMode = 'daily', monthlyHistoryCache = {};
+    let forestTimerInterval = null, forestTotalSecs = 0, forestRemainingSecs = 0, activeForestMinutes = 0;
 
-    function checkAndClearForestAt22() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return false;
-      const now = new Date();
-      const todayStr = getLocalDateStr(0);
-      const savedDay = localStorage.getItem('ekranbagi_forest_day');
-      const clearedKey = 'ekranbagi_forest_cleared_22_' + todayStr;
-
-      if (savedDay && savedDay < todayStr) {
-        localStorage.setItem('ekranbagi_forest', JSON.stringify([]));
-        localStorage.setItem('ekranbagi_forest_day', todayStr);
-        return true;
-      }
-
-      if (now.getHours() >= 22 && localStorage.getItem(clearedKey) !== '1') {
-        localStorage.setItem('ekranbagi_forest', JSON.stringify([]));
-        localStorage.setItem('ekranbagi_forest_day', todayStr);
-        localStorage.setItem(clearedKey, '1');
-        updateForestBadge();
-        renderLiveForestScene();
-        return true;
-      }
-      if (!savedDay) localStorage.setItem('ekranbagi_forest_day', todayStr);
-      return false;
-    }
-
-    function getForestCollection() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return [];
-      const currentWeek = getCurrentWeekKey(), savedWeek = localStorage.getItem('ekranbagi_forest_week');
-      checkAndClearForestAt22();
-      let parsed = [];
-      try { const raw = localStorage.getItem('ekranbagi_forest'); if (raw) parsed = JSON.parse(raw) || []; } catch(e) { parsed = []; }
-      if (savedWeek && savedWeek < currentWeek) {
-        if (parsed.length > 0) {
-          const prevKey = 'ekranbagi_my_week_trees_' + savedWeek;
-          if (parsed.length > parseInt(localStorage.getItem(prevKey) || '0', 10)) localStorage.setItem(prevKey, String(parsed.length));
-        }
-        localStorage.setItem('ekranbagi_forest', JSON.stringify([]));
-        localStorage.setItem('ekranbagi_forest_week', currentWeek);
-        return [];
-      }
-      if (!savedWeek) localStorage.setItem('ekranbagi_forest_week', currentWeek);
-      return parsed;
-    }
-
-    function saveForestCollection(list) {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
-      const curWeek = getCurrentWeekKey();
-      localStorage.setItem('ekranbagi_forest_week', curWeek);
-      localStorage.setItem('ekranbagi_forest_day', getLocalDateStr(0));
-      localStorage.setItem('ekranbagi_forest', JSON.stringify(list));
-      localStorage.setItem('ekranbagi_my_week_trees_' + curWeek, String(list.length));
-      updateForestBadge(); renderLiveForestScene();
-    }
-
-    function getWeeklyTotalTreesCount() {
-      const colLen = getForestCollection().length;
-      const cached = parseInt(localStorage.getItem('ekranbagi_my_week_trees_' + getCurrentWeekKey()) || '0', 10);
-      return Math.max(colLen, cached);
-    }
-    function getTodayForestCollectionCount() {
-      const todayStr = getLocalDateStr(0);
-      return getForestCollection().filter(t => (t.day || (t.date ? t.date.slice(0, 10) : '')) === todayStr).length;
-    }
-    function updateForestBadge() {
-      const totalTrees = getWeeklyTotalTreesCount(), todayTrees = getTodayForestCollectionCount();
-      const btn = document.getElementById('forestBadgeBtn'); if (btn) btn.textContent = `🌳 ${totalTrees} Ağaç`;
-      const todayBox = document.getElementById('todayTreesBox'); if (todayBox) todayBox.textContent = `🌳 Bugün: ${todayTrees} ağaç`;
-    }
-    function getForestBadgeLabel(treeCount) {
-      if (treeCount >= 30) return '👑 Orman Efsanesi'; if (treeCount >= 15) return '🌳 Doğa Koruyucusu';
-      if (treeCount >= 7) return '🌲 Koruluk Sahibi'; if (treeCount >= 3) return '🪴 Fidan Ustası'; return '🌱 Yeni Başlayan';
-    }
-
-    function openForestModal() {
-      const list = getForestCollection(), total = list.length, spGrid = document.getElementById('forestSpeciesGrid');
-      if (spGrid) spGrid.innerHTML = TREE_SPECIES.map(sp => {
-        const unlocked = total >= sp.reqTrees;
-        return `<div class="species-card ${unlocked ? 'unlocked' : 'locked'}"><div class="species-emoji">${sp.emoji}</div><div class="species-name">${sp.name}</div><div class="species-req">${unlocked ? 'Açık ✅' : `${sp.reqTrees} ağaç`}</div></div>`;
-      }).join('');
-      const el = document.getElementById('forestCollectionContent');
-      el.innerHTML = list.length === 0
-        ? `<div style="grid-column: span 4; text-align:center; color:#cbd5e1; padding:18px; font-size:0.84rem;">Bu hafta henüz ağaç dikmedin. Yukarıdan bir odak süresi seçerek ilk fidanını dik!</div>`
-        : list.slice().reverse().map(item => `<div class="forest-tree-item"><div class="forest-tree-emoji">${item.emoji || '🌳'}</div><div class="forest-tree-label">${item.mins} dk</div></div>`).join('');
-      document.getElementById('forestModal').classList.add('open');
-    }
-    function closeForestModal() { document.getElementById('forestModal').classList.remove('open'); }
-
-    function showForestMsg(text, type) {
-      const el = document.getElementById('forestMsg'); if (!el) return;
-      el.textContent = text; el.className = 'fo-status-msg ' + (type || '');
-      if (type === 'win') setTimeout(() => { el.className = 'fo-status-msg'; }, 6000);
-    }
-
-    function startForest(minutes) {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
-      if (isAppNightLocked()) { alert("🌙 Dinlenme modu aktif (22:00 - 09:00). Odaklanma ve ağaç dikme işlemleri sabah 09:00'da açılacaktır."); return; }
-      const reward = getForestReward(minutes), now = Date.now(), endAt = now + minutes * 60 * 1000;
-      localStorage.setItem('ekranbagi_active_forest', JSON.stringify({ minutes, rewardTrees: reward.trees, emoji: reward.emoji, startAt: now, endAt }));
-      showForestMsg('', ''); renderForestUI();
-    }
-
-    async function completeForest(session) {
-      if (forestInterval) clearInterval(forestInterval);
-      localStorage.removeItem('ekranbagi_active_forest');
-      const list = getForestCollection(), todayStr = getLocalDateStr(0), nowIso = new Date().toISOString();
-      const countToAdd = session.rewardTrees || 1, rewardEmoji = session.emoji || '🌳';
-      for (let i = 0; i < countToAdd; i++) list.push({ mins: session.minutes, emoji: rewardEmoji, date: nowIso, day: todayStr });
-      saveForestCollection(list); playChime([523.25, 659.25, 783.99, 1046.5]); triggerSceneJump();
-      const todayData = getTodayData();
-      todayData.tree_count = Math.max((todayData.tree_count || 0) + countToAdd, getTodayForestCollectionCount());
-      localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
-      renderUI(todayData, null); renderForestUI();
-      showForestMsg(`🎉 Tebrikler! ${session.minutes} dk odaklandın ve +${countToAdd} ${rewardEmoji} ormanına eklendi!`, 'win');
-      await syncToSupabase(todayData); await refreshWeeklyChampion(); await refreshFamilySharedForest();
-    }
-
-    function failForest(reasonMsg) {
-      if (forestInterval) clearInterval(forestInterval);
-      const hadActive = localStorage.getItem('ekranbagi_active_forest');
-      localStorage.removeItem('ekranbagi_active_forest');
-      if (hadActive) setScopedItem('ekranbagi_withered_sprout', '1');
-      renderForestUI(); renderWitheredSproutCard();
-      showForestMsg(reasonMsg || '🥀 Uygulamadan çıktığın için fidan kurudu. Bugünkü Mola Görevi ile onu kurtarabilirsin!', 'fail');
-    }
-
-    function cancelForest() { if (confirm('Odaklanmayı bırakırsan bu fidan kuruyacak. Emin misin?')) failForest('🥀 Seans iptal edildi ve fidan kurudu. Mola göreviyle kurtarabilirsin!'); }
-
-    function renderForestUI() {
-      const idleEl = document.getElementById('forestIdleArea'), activeEl = document.getElementById('forestActiveArea');
-      const circleEl = document.getElementById('focusProgressCircle'), raw = localStorage.getItem('ekranbagi_active_forest');
-      if (!raw) { idleEl.style.display = 'block'; activeEl.style.display = 'none'; if (forestInterval) clearInterval(forestInterval); renderWitheredSproutCard(); return; }
-      let session; try { session = JSON.parse(raw); } catch(e) { localStorage.removeItem('ekranbagi_active_forest'); return; }
-      idleEl.style.display = 'none'; activeEl.style.display = 'block';
-      const totalMs = Math.max(1000, session.endAt - (session.startAt || (session.endAt - session.minutes * 60000)));
-      function tick() {
-        const remainingMs = session.endAt - Date.now();
-        if (remainingMs <= 0) { if (circleEl) circleEl.style.strokeDashoffset = '0'; completeForest(session); return; }
-        const totalSecs = Math.ceil(remainingMs / 1000), mm = String(Math.floor(totalSecs / 60)).padStart(2, '0'), ss = String(totalSecs % 60).padStart(2, '0');
-        document.getElementById('forestTimer').textContent = `${mm}:${ss}`;
-        const progress = Math.min(1, Math.max(0, 1 - (remainingMs / totalMs)));
-        if (circleEl) circleEl.style.strokeDashoffset = String(FOCUS_CIRCLE_LEN * (1 - progress));
-        document.getElementById('forestTreeIcon').textContent = progress > 0.72 ? (session.emoji || '🌳') : progress > 0.36 ? '🌿' : '🌱';
-      }
-      tick(); if (forestInterval) clearInterval(forestInterval); forestInterval = setInterval(tick, 500);
-    }
-
-    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function getLocalDateStr(offsetDays = 0) {
       const d = new Date(); d.setDate(d.getDate() + offsetDays);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    let calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), monthlyHistoryCache = {}, currentRankTab = 'daily';
+    function getIsoWeekKey(dateInput = new Date()) {
+      const d = new Date(Date.UTC(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate()));
+      const dayNum = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function getDateRangeStrings(daysCount) {
+      const list = []; for (let i = 0; i < daysCount; i++) list.push(getLocalDateStr(-i)); return list;
+    }
+
+    function getCurrentWeekDates() {
+      const now = new Date(), day = now.getDay(), diffToMonday = (day === 0 ? -6 : 1 - day);
+      const monday = new Date(now); monday.setDate(now.getDate() + diffToMonday);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday); d.setDate(monday.getDate() + i);
+        list.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+      }
+      return list;
+    }
+
+    function getPreviousWeekDates() {
+      const now = new Date(), day = now.getDay(), diffToMonday = (day === 0 ? -6 : 1 - day);
+      const prevMonday = new Date(now); prevMonday.setDate(now.getDate() + diffToMonday - 7);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(prevMonday); d.setDate(prevMonday.getDate() + i);
+        list.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+      }
+      return list;
+    }
+
+    function getWeeklyTotalTreesCount() {
+      const weekDates = getCurrentWeekDates(); let total = 0;
+      weekDates.forEach(ds => {
+        const raw = localStorage.getItem('ekranbagi_data_' + ds);
+        if (raw) { try { total += JSON.parse(raw).tree_count || 0; } catch(e) {} }
+        else if (monthlyHistoryCache[ds]) total += monthlyHistoryCache[ds].tree_count || 0;
+      });
+      return Math.max(total, getForestCollection().length);
+    }
+
+    function formatMins(totalMins) {
+      if (totalMins < 60) return `${totalMins} dk`;
+      const h = Math.floor(totalMins / 60), m = totalMins % 60;
+      return m === 0 ? `${h} sa` : `${h} sa ${m} dk`;
+    }
+
+    function formatSecondsMMSS(totalSecs) {
+      const h = Math.floor(totalSecs / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+      if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
 
     function getTodayData() {
       const todayStr = getLocalDateStr(0), raw = localStorage.getItem('ekranbagi_data_' + todayStr);
-      if (raw) { try { return JSON.parse(raw); } catch(e) {} }
-      return { check_date: todayStr, check_count: 0, total_minutes: 0, total_seconds: 0, tree_count: 0, last_opened: null, hourly_counts: Array(24).fill(0), reasons: {} };
-    }
-
-    function formatMinutes(mins) {
-      if (!mins || mins <= 0) return '0 dk'; if (mins < 60) return `${mins} dk`;
-      const h = Math.floor(mins / 60), m = mins % 60; return m > 0 ? `${h} sa ${m} dk` : `${h} sa`;
-    }
-
-    function formatSecondsMMSS(totalSec) {
-      const s = Math.max(0, Math.floor(totalSec || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const sec = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-    }
-
-    function formatElapsed(prevIso) {
-      if (!prevIso) return 'Bugünkü ilk bakışın!';
-      const diffSec = Math.floor((Date.now() - new Date(prevIso).getTime()) / 1000);
-      if (diffSec < 60) return `Son bakıştan beri: ${diffSec} sn`;
-      const diffMin = Math.floor(diffSec / 60); if (diffMin < 60) return `Son bakıştan beri: ${diffMin} dk`;
-      return `Son bakıştan beri: ${Math.floor(diffMin / 60)} sa ${diffMin % 60} dk`;
-    }
-
-    /* =========================================================
-       AKTİF KULLANIM SÜRESİ SAYACI
-       Uygulama açıkken çalışır; alta alınca / kapatınca durur;
-       tekrar açınca kaldığı yerden devam eder.
-       ========================================================= */
-    let activeUsageInterval = null;
-    let activeUsageRunning = false;
-    let activeUsageSecondsAccum = 0;
-    let lastUsageTickAt = null;
-    let lastUsageSyncAt = Date.now();
-
-    function getTodayTotalSeconds(dataObj) {
-      if (!dataObj) return 0;
-      if (typeof dataObj.total_seconds === 'number' && !isNaN(dataObj.total_seconds)) return dataObj.total_seconds;
-      return (dataObj.total_minutes || 0) * 60;
-    }
-
-    function renderTimeSpentBadge(dataObj) {
-      const el = document.getElementById('timeSpentBox');
-      if (!el) return;
-      const secs = getTodayTotalSeconds(dataObj);
-      el.textContent = `⏱️ Süre: ${formatSecondsMMSS(secs)}`;
-    }
-
-    function persistActiveUsageTick() {
-      if (!activeUsageRunning || !hasRegisteredProfile() || !sessionAuthenticated) return;
-      const now = Date.now();
-      if (!lastUsageTickAt) { lastUsageTickAt = now; return; }
-      const deltaSec = Math.floor((now - lastUsageTickAt) / 1000);
-      if (deltaSec <= 0) return;
-      if (deltaSec > 120) { lastUsageTickAt = now; return; }
-      lastUsageTickAt = now;
-
-      const todayData = getTodayData();
-      const totalSec = getTodayTotalSeconds(todayData) + deltaSec;
-      todayData.total_seconds = totalSec;
-      todayData.total_minutes = Math.floor(totalSec / 60);
-      localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
-      monthlyHistoryCache[todayData.check_date] = todayData;
-      renderTimeSpentBadge(todayData);
-
-      // Her 60 saniyede bir buluta sessizce senkronize et
-      if (now - lastUsageSyncAt >= 60000) {
-        lastUsageSyncAt = now;
-        syncToSupabase(todayData);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.reasons) parsed.reasons = {};
+        if (!parsed.hourly) parsed.hourly = Array(24).fill(0);
+        if (typeof parsed.time_spent_mins !== 'number') parsed.time_spent_mins = 0;
+        if (typeof parsed.time_spent_secs !== 'number') parsed.time_spent_secs = (parsed.time_spent_mins || 0) * 60;
+        if (typeof parsed.tree_count !== 'number') parsed.tree_count = 0;
+        return parsed;
       }
+      return { check_date: todayStr, total_checks: 0, last_opened: null, hourly: Array(24).fill(0), reasons: {}, time_spent_mins: 0, time_spent_secs: 0, tree_count: 0 };
     }
 
-    function startActiveUsageTimer() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
-      if (activeUsageRunning) return;
-      activeUsageRunning = true;
-      lastUsageTickAt = Date.now();
-      renderTimeSpentBadge(getTodayData());
-      if (activeUsageInterval) clearInterval(activeUsageInterval);
-      activeUsageInterval = setInterval(persistActiveUsageTick, 1000);
+    function getYesterdayCount() {
+      const raw = localStorage.getItem('ekranbagi_data_' + getLocalDateStr(-1));
+      return raw ? (JSON.parse(raw).total_checks || 0) : null;
     }
 
-    function pauseActiveUsageTimer() {
-      if (!activeUsageRunning) return;
-      // Durdurmadan önce geçen son saniyeleri kaydet
-      const now = Date.now();
-      if (lastUsageTickAt && hasRegisteredProfile() && sessionAuthenticated) {
-        const deltaSec = Math.floor((now - lastUsageTickAt) / 1000);
-        if (deltaSec > 0 && deltaSec < 120) {
-          const todayData = getTodayData();
-          const totalSec = getTodayTotalSeconds(todayData) + deltaSec;
-          todayData.total_seconds = totalSec;
-          todayData.total_minutes = Math.floor(totalSec / 60);
-          localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
-          monthlyHistoryCache[todayData.check_date] = todayData;
-          renderTimeSpentBadge(todayData);
-          syncToSupabase(todayData);
+    function getForestCollection() {
+      const todayStr = getLocalDateStr(0);
+      const isResetTimePassed = new Date().getHours() >= 22;
+      if (isResetTimePassed) {
+        const clearedFor = getScopedItem('ekranbagi_forest_cleared_date', false);
+        if (clearedFor !== todayStr) {
+          setScopedItem('ekranbagi_forest_cleared_date', todayStr);
+          setScopedItem('ekranbagi_forest_day', todayStr);
+          setScopedItem('ekranbagi_forest', JSON.stringify([]));
+          return [];
         }
       }
-      activeUsageRunning = false;
-      lastUsageTickAt = null;
-      if (activeUsageInterval) { clearInterval(activeUsageInterval); activeUsageInterval = null; }
+      const savedDay = getScopedItem('ekranbagi_forest_day', false);
+      if (savedDay !== todayStr) {
+        setScopedItem('ekranbagi_forest_day', todayStr);
+        setScopedItem('ekranbagi_forest', JSON.stringify([]));
+        return [];
+      }
+      try {
+        const raw = getScopedItem('ekranbagi_forest', false);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
     }
 
-    function updateReasonInsight(reasonsObj) {
-      const el = document.getElementById('reasonInsight'); if (!el) return;
-      const entries = Object.entries(reasonsObj || {}).filter(([, v]) => v > 0);
-      if (entries.length === 0) { el.textContent = 'Henüz neden seçimi yapılmadı.'; return; }
-      const total = entries.reduce((sum, [, v]) => sum + v, 0); entries.sort((a, b) => b[1] - a[1]);
-      el.textContent = `Bugün en çok: ${entries[0][0]} (%${Math.round((entries[0][1] / total) * 100)})`;
+    function saveForestCollection(list) {
+      setScopedItem('ekranbagi_forest_day', getLocalDateStr(0));
+      setScopedItem('ekranbagi_forest', JSON.stringify(list));
+    }
+
+    function getTodayForestCollectionCount() { return getForestCollection().length; }
+
+    function renderForestUI() {
+      const totalTrees = getForestCollection().length;
+      const badgeBtn = document.getElementById('forestBadgeBtn');
+      if (badgeBtn) badgeBtn.textContent = `🌳 ${totalTrees} Ağaç (Bugün)`;
+      renderLiveForestScene(); renderWitheredSproutCard();
+    }
+
+    function updateFocusRingProgress() {
+      const circle = document.getElementById('focusProgressCircle');
+      if (!circle || forestTotalSecs <= 0) return;
+      const circumference = 2 * Math.PI * 52;
+      const ratio = Math.min(1, Math.max(0, (forestTotalSecs - forestRemainingSecs) / forestTotalSecs));
+      circle.style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(2);
+      circle.style.stroke = ratio > 0.7 ? '#fde047' : '#6ee7b7';
+    }
+
+    function openForestModal() {
+      const list = getForestCollection(), totalTrees = list.length;
+      const speciesGrid = document.getElementById('forestSpeciesGrid');
+      if (speciesGrid) speciesGrid.innerHTML = TREE_SPECIES.map(sp => {
+        const unlocked = totalTrees >= sp.reqTrees;
+        return `<div class="species-card ${unlocked ? 'unlocked' : 'locked'}"><div class="species-emoji">${sp.emoji}</div><div class="species-name">${sp.name}</div><div class="species-req">${unlocked ? '✅ Açık' : `${sp.reqTrees} ağaç`}</div></div>`;
+      }).join('');
+      const container = document.getElementById('forestCollectionContent');
+      container.innerHTML = list.length === 0 ? `<div style="grid-column: span 4; text-align:center; color:#cbd5e1; padding:20px;">Bu hafta henüz ağaç dikmedin.</div>` : [...list].reverse().map(item => `<div class="forest-tree-item"><div class="forest-tree-emoji">${item.emoji}</div><div class="forest-tree-label">${item.mins} dk</div></div>`).join('');
+      document.getElementById('forestModal').classList.add('open');
+    }
+    function closeForestModal() { document.getElementById('forestModal').classList.remove('open'); }
+
+    function startForest(minutes) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
+      if (isAppNightLocked()) { alert("🌙 Dinlenme modu aktif (22:00 - 09:00). Ağaç dikme sabah 09:00'da açılacaktır."); return; }
+      if (forestTimerInterval) return;
+      activeForestMinutes = minutes; forestTotalSecs = minutes * 60; forestRemainingSecs = forestTotalSecs;
+      const endTime = Date.now() + forestTotalSecs * 1000;
+      setScopedItem('ekranbagi_active_forest', JSON.stringify({ mins: minutes, endTime, totalSecs: forestTotalSecs }));
+      document.getElementById('forestIdleArea').style.display = 'none';
+      document.getElementById('forestActiveArea').style.display = 'block';
+      document.getElementById('forestMsg').className = 'fo-status-msg';
+      document.getElementById('forestTreeIcon').textContent = '🌱';
+      updateForestTimerDisplay(); updateFocusRingProgress();
+      forestTimerInterval = setInterval(() => {
+        const saved = getScopedItem('ekranbagi_active_forest', false); if (!saved) return;
+        const state = JSON.parse(saved);
+        forestRemainingSecs = Math.max(0, Math.round((state.endTime - Date.now()) / 1000));
+        updateForestTimerDisplay(); updateFocusRingProgress();
+        if (forestRemainingSecs <= 0) completeForest(state.mins);
+      }, 1000);
+    }
+
+    function updateForestTimerDisplay() {
+      const m = Math.floor(forestRemainingSecs / 60), s = forestRemainingSecs % 60;
+      document.getElementById('forestTimer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const progress = forestTotalSecs > 0 ? 1 - (forestRemainingSecs / forestTotalSecs) : 0;
+      const iconEl = document.getElementById('forestTreeIcon');
+      if (progress > 0.75) iconEl.textContent = getForestReward(activeForestMinutes).emoji;
+      else if (progress > 0.4) iconEl.textContent = '🌿';
+      else iconEl.textContent = '🌱';
+    }
+
+    async function completeForest(minutes) {
+      if (forestTimerInterval) { clearInterval(forestTimerInterval); forestTimerInterval = null; }
+      removeScopedItem('ekranbagi_active_forest'); removeScopedItem('ekranbagi_withered_sprout');
+      document.getElementById('forestActiveArea').style.display = 'none';
+      document.getElementById('forestIdleArea').style.display = 'block';
+      const reward = getForestReward(minutes), list = getForestCollection(), todayStr = getLocalDateStr(0);
+      for (let i = 0; i < reward.trees; i++) list.push({ mins: minutes, emoji: reward.emoji, date: new Date().toISOString(), day: todayStr });
+      saveForestCollection(list); playChime([523.25, 659.25, 783.99]); triggerSceneJump();
+      const todayData = getTodayData(); todayData.tree_count = getTodayForestCollectionCount();
+      localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
+      renderUI(todayData, null); renderWitheredSproutCard();
+      await syncToSupabase(todayData); await refreshWeeklyChampion(); await refreshFamilySharedForest();
+      const msgEl = document.getElementById('forestMsg');
+      msgEl.className = 'fo-status-msg win';
+      msgEl.textContent = `🎉 Harika! ${minutes} dk odaklandın ve +${reward.trees} ${reward.emoji} ağaç diktin!`;
+    }
+
+    function failForest(reasonText) {
+      if (forestTimerInterval) { clearInterval(forestTimerInterval); forestTimerInterval = null; }
+      removeScopedItem('ekranbagi_active_forest'); setScopedItem('ekranbagi_withered_sprout', '1');
+      document.getElementById('forestActiveArea').style.display = 'none';
+      document.getElementById('forestIdleArea').style.display = 'block';
+      renderWitheredSproutCard();
+      const msgEl = document.getElementById('forestMsg');
+      msgEl.className = 'fo-status-msg fail';
+      msgEl.textContent = reasonText || '🥀 Uygulamadan çıktığın için fidan kurudu! Mola göreviyle onu kurtarabilirsin.';
+    }
+
+    function cancelForest() { failForest('🥀 Odaklanmayı yarıda bıraktın. Bugünkü Mola Göreviyle filizi kurtarabilirsin!'); }
+
+    function resumeForestIfActive() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      const saved = getScopedItem('ekranbagi_active_forest', false); if (!saved) return;
+      const state = JSON.parse(saved);
+      if (Date.now() >= state.endTime) completeForest(state.mins);
+      else failForest('🥀 Uygulama kapandığı için fidan kurudu!');
     }
 
     async function refreshWeeklyChampion() {
-      const champNameEl = document.getElementById('championName'), champTreesEl = document.getElementById('championTrees'), champGapEl = document.getElementById('championGapText');
+      const nameEl = document.getElementById('championName'), treesEl = document.getElementById('championTrees'), gapEl = document.getElementById('championGapText');
       const prevBanner = document.getElementById('prevWeekChampionBanner'), prevNameEl = document.getElementById('prevChampionName'), prevTreesEl = document.getElementById('prevChampionTrees');
-      if (!champNameEl || !champTreesEl) return;
+      if (!nameEl || !treesEl) return;
 
-      const curWeekKey = getCurrentWeekKey(), prevWeekKey = getPreviousWeekKey();
-      const myCachedWeekTrees = parseInt(localStorage.getItem('ekranbagi_my_week_trees_' + curWeekKey) || '0', 10);
-      const myLocalWeekTrees = Math.max(getForestCollection().length, myCachedWeekTrees);
-      const myPrevWeekLocal = parseInt(localStorage.getItem('ekranbagi_my_week_trees_' + prevWeekKey) || '0', 10);
+      const weekDates = getCurrentWeekDates(), prevWeekDates = getPreviousWeekDates();
+      const localMyWeekTrees = getWeeklyTotalTreesCount(), cachedChamp = localStorage.getItem('ekranbagi_weekly_champ_cache'), cachedPrev = localStorage.getItem('ekranbagi_prev_week_champ_cache');
 
-      let prevChampObj = null; try { prevChampObj = JSON.parse(localStorage.getItem('ekranbagi_prev_week_champ_' + prevWeekKey)); } catch(e) {}
-      if (prevChampObj && prevChampObj.trees > 0 && prevBanner) { prevBanner.style.display = 'flex'; prevNameEl.textContent = prevChampObj.name; prevTreesEl.textContent = `🏆 ${prevChampObj.trees} ağaç`; }
-
-      let cachedChamp = null; try { cachedChamp = JSON.parse(localStorage.getItem('ekranbagi_weekly_champ_' + curWeekKey)); } catch(e) {}
-      if (cachedChamp && cachedChamp.trees > 0) { champNameEl.textContent = cachedChamp.name; champTreesEl.textContent = `🏆 ${cachedChamp.trees} ağaç`; }
-
-      const now = new Date(), day = now.getDay() === 0 ? 7 : now.getDay();
-      const monday = new Date(now); monday.setDate(now.getDate() - (day - 1));
-      const startStr = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-      const prevMonday = new Date(monday); prevMonday.setDate(monday.getDate() - 7);
-      const prevStartStr = `${prevMonday.getFullYear()}-${String(prevMonday.getMonth() + 1).padStart(2, '0')}-${String(prevMonday.getDate()).padStart(2, '0')}`;
-
-      if (navigator.onLine) {
-        const { data: prevData } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes,check_count&check_date=gte.${prevStartStr}&check_date=lt.${startStr}`);
-        if (prevData) {
-          const prevMap = {};
-          prevData.forEach(r => { if (!prevMap[r.device_id]) prevMap[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0, mins: 0, checks: 0 }; if (r.nickname) prevMap[r.device_id].name = r.nickname; prevMap[r.device_id].trees += r.tree_count || 0; prevMap[r.device_id].mins += r.total_minutes || 0; prevMap[r.device_id].checks += r.check_count || 0; });
-          if (hasRegisteredProfile() && myPrevWeekLocal > 0 && (!prevMap[deviceId] || myPrevWeekLocal > prevMap[deviceId].trees)) prevMap[deviceId] = { id: deviceId, name: getNickname(), trees: myPrevWeekLocal, mins: 0, checks: 0 };
-          const prevTop = Object.values(prevMap).sort((a, b) => (b.trees !== a.trees) ? (b.trees - a.trees) : (a.mins !== b.mins) ? (a.mins - b.mins) : ((a.checks || 0) - (b.checks || 0)))[0];
-          if (prevTop && prevTop.trees > 0 && prevBanner) { localStorage.setItem('ekranbagi_prev_week_champ_' + prevWeekKey, JSON.stringify({ name: prevTop.name, trees: prevTop.trees })); prevBanner.style.display = 'flex'; prevNameEl.textContent = prevTop.name; prevTreesEl.textContent = `🏆 ${prevTop.trees} ağaç`; }
-        }
-        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes,check_count&check_date=gte.${startStr}`);
-        if (!error && data) {
-          const map = {};
-          data.forEach(r => { if (!map[r.device_id]) map[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0, mins: 0, checks: 0 }; if (r.nickname) map[r.device_id].name = r.nickname; map[r.device_id].trees += r.tree_count || 0; map[r.device_id].mins += r.total_minutes || 0; map[r.device_id].checks += r.check_count || 0; });
-          if (hasRegisteredProfile() && (!map[deviceId] || myLocalWeekTrees > map[deviceId].trees)) map[deviceId] = { id: deviceId, name: getNickname(), trees: myLocalWeekTrees, mins: getTodayData().total_minutes || 0, checks: getTodayData().check_count || 0 };
-          const top = Object.values(map).sort((a, b) => (b.trees !== a.trees) ? (b.trees - a.trees) : (a.mins !== b.mins) ? (a.mins - b.mins) : ((a.checks || 0) - (b.checks || 0)))[0];
-          if (top && top.trees > 0) {
-            localStorage.setItem('ekranbagi_weekly_champ_' + curWeekKey, JSON.stringify({ id: top.id, name: top.name, trees: top.trees }));
-            champNameEl.textContent = top.name; champTreesEl.textContent = `🏆 ${top.trees} ağaç`;
-            if (champGapEl) champGapEl.textContent = top.id === deviceId ? '🎉 Bu hafta zirvedesin! Yerini koru.' : `Zirveyi yakalamaya sadece ${Math.max(1, top.trees - myLocalWeekTrees)} ağaç kaldı!`;
-            return;
-          }
-        }
+      function applyPrevBanner(prevObj) {
+        if (!prevBanner) return;
+        if (prevObj && prevObj.trees > 0) { prevBanner.style.display = 'flex'; prevNameEl.textContent = prevObj.nickname; prevTreesEl.textContent = `🏆 ${prevObj.trees} ağaç`; }
+        else prevBanner.style.display = 'none';
       }
-      if (myLocalWeekTrees > 0) { champNameEl.textContent = getNickname(); champTreesEl.textContent = `🏆 ${myLocalWeekTrees} ağaç`; if (champGapEl) champGapEl.textContent = '🎉 Şu an yerel lider sensin! Yeni fidanlarla arayı aç.'; }
-      else if (!cachedChamp) { champNameEl.textContent = 'Henüz yok'; champTreesEl.textContent = '🌱 0 ağaç'; if (champGapEl) champGapEl.textContent = 'Bu hafta ilk ağacı diken sen ol ve liderliği al!'; }
+
+      if (cachedPrev) { try { applyPrevBanner(JSON.parse(cachedPrev)); } catch(e) {} }
+      if (cachedChamp) {
+        try {
+          const c = JSON.parse(cachedChamp);
+          nameEl.textContent = c.nickname; treesEl.textContent = `🏆 ${c.trees} ağaç`;
+          if (gapEl) {
+            if (!hasRegisteredProfile() || !sessionAuthenticated) gapEl.textContent = 'Sıralamaya girmek için İsim + PIN ile giriş yap!';
+            else if (c.device_id === deviceId || localMyWeekTrees > c.trees) gapEl.textContent = '🎉 Harika gidiyorsun! Bu haftanın zirvesindesin!';
+            else { const diff = Math.max(1, c.trees - localMyWeekTrees); gapEl.textContent = `Senin bu hafta: ${localMyWeekTrees} ağaç • Liderliğe ${diff} ağaç kaldı!`; }
+          }
+        } catch(e) {}
+      }
+
+      if (!navigator.onLine) {
+        if (!cachedChamp) { nameEl.textContent = hasRegisteredProfile() && sessionAuthenticated ? `${getNickname()} (Sen)` : 'Çevrimdışı'; treesEl.textContent = `🏆 ${localMyWeekTrees} ağaç`; }
+        return;
+      }
+
+      try {
+        const { data: rows, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,check_date&check_date=gte.${prevWeekDates[0]}`);
+        if (error || !rows) return;
+        const currSet = new Set(weekDates), prevSet = new Set(prevWeekDates), currMap = new Map(), prevMap = new Map();
+        rows.forEach(r => {
+          const trees = r.tree_count || 0, targetMap = currSet.has(r.check_date) ? currMap : prevSet.has(r.check_date) ? prevMap : null;
+          if (!targetMap) return;
+          const prev = targetMap.get(r.device_id) || { device_id: r.device_id, nickname: r.nickname || 'İsimsiz', trees: 0 };
+          if (r.nickname) prev.nickname = r.nickname; prev.trees += trees; targetMap.set(r.device_id, prev);
+        });
+        const sortedPrev = Array.from(prevMap.values()).sort((a, b) => b.trees - a.trees);
+        if (sortedPrev.length > 0 && sortedPrev[0].trees > 0) { localStorage.setItem('ekranbagi_prev_week_champ_cache', JSON.stringify(sortedPrev[0])); applyPrevBanner(sortedPrev[0]); }
+        else applyPrevBanner(null);
+
+        const sortedCurr = Array.from(currMap.values()).sort((a, b) => b.trees - a.trees);
+        if (sortedCurr.length === 0 || sortedCurr[0].trees === 0) {
+          nameEl.textContent = localMyWeekTrees > 0 ? getNickname() : 'Henüz yok'; treesEl.textContent = `🏆 ${localMyWeekTrees} ağaç`;
+          if (gapEl) gapEl.textContent = 'Bu haftanın ilk ağacını dikip lider ol!'; return;
+        }
+        const champ = sortedCurr[0]; localStorage.setItem('ekranbagi_weekly_champ_cache', JSON.stringify(champ));
+        const myRow = sortedCurr.find(u => u.device_id === deviceId), myTrees = Math.max(myRow ? myRow.trees : 0, localMyWeekTrees);
+        nameEl.textContent = champ.nickname; treesEl.textContent = `🏆 ${champ.trees} ağaç`;
+        if (gapEl) {
+          if (!hasRegisteredProfile() || !sessionAuthenticated) gapEl.textContent = 'Sıralamaya katılmak için İsim + PIN ile giriş yap!';
+          else if (champ.device_id === deviceId || myTrees >= champ.trees) gapEl.textContent = '🎉 Tebrikler! Bu haftanın lideri sensin!';
+          else gapEl.textContent = `Senin bu hafta: ${myTrees} ağaç • Liderliğe ${champ.trees - myTrees} ağaç kaldı!`;
+        }
+      } catch(e) {}
     }
 
-    async function syncToSupabase(todayData) {
+    async function fetchHistoryStats() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated || !navigator.onLine) return;
+      try {
+        const thirtyDaysAgo = getLocalDateStr(-30);
+        const { data: rows, error } = await sbSelectDailyChecks(`select=check_date,total_checks,hourly,reasons,time_spent_mins,tree_count&device_id=eq.${encodeURIComponent(deviceId)}&check_date=gte.${thirtyDaysAgo}`);
+        if (!error && rows) {
+          rows.forEach(r => {
+            monthlyHistoryCache[r.check_date] = r;
+            const localRaw = localStorage.getItem('ekranbagi_data_' + r.check_date);
+            if (localRaw) {
+              try {
+                const parsed = JSON.parse(localRaw);
+                if (typeof r.tree_count === 'number' && r.tree_count > (parsed.tree_count || 0)) parsed.tree_count = r.tree_count;
+                if (typeof r.total_checks === 'number' && r.total_checks > (parsed.total_checks || 0)) parsed.total_checks = r.total_checks;
+                if (typeof r.time_spent_mins === 'number' && r.time_spent_mins > (parsed.time_spent_mins || 0)) parsed.time_spent_mins = r.time_spent_mins;
+                if (r.reasons && typeof r.reasons === 'object') parsed.reasons = { ...(parsed.reasons || {}), ...r.reasons };
+                if (Array.isArray(r.hourly) && r.hourly.length === 24) parsed.hourly = r.hourly.map((v, i) => Math.max(v || 0, (parsed.hourly && parsed.hourly[i]) || 0));
+                localStorage.setItem('ekranbagi_data_' + r.check_date, JSON.stringify(parsed));
+              } catch (e) {}
+            } else {
+              localStorage.setItem('ekranbagi_data_' + r.check_date, JSON.stringify({
+                check_date: r.check_date, total_checks: r.total_checks || 0, last_opened: null,
+                hourly: Array.isArray(r.hourly) && r.hourly.length === 24 ? r.hourly : Array(24).fill(0),
+                reasons: r.reasons || {}, time_spent_mins: r.time_spent_mins || 0, tree_count: r.tree_count || 0
+              }));
+            }
+          });
+        }
+      } catch(e) {}
+    }
+
+    async function syncToSupabase(dataObj) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { updateSyncStatusUI(); return; }
-      const totalSec = getTodayTotalSeconds(todayData);
       const payload = {
-        device_id: deviceId,
-        nickname: getNickname(),
-        check_date: todayData.check_date,
-        check_count: todayData.check_count || 0,
-        total_minutes: Math.floor(totalSec / 60),
-        tree_count: todayData.tree_count || 0,
-        last_opened: todayData.last_opened,
-        hourly_counts: todayData.hourly_counts,
-        reasons: todayData.reasons
+        device_id: deviceId, nickname: getNickname(), check_date: dataObj.check_date, total_checks: dataObj.total_checks,
+        hourly: dataObj.hourly, reasons: dataObj.reasons, time_spent_mins: dataObj.time_spent_mins || 0,
+        tree_count: dataObj.tree_count || 0, updated_at: new Date().toISOString()
       };
       if (!navigator.onLine) { enqueueSyncPayload(payload); return; }
       const res = await sbUpsertDailyCheck(payload);
       if (!res.ok) {
         console.warn('Supabase kayıt hatası:', res.error && (res.error.message || res.error));
-        enqueueSyncPayload(payload);
-        updateSyncStatusUI(true);
+        enqueueSyncPayload(payload); updateSyncStatusUI(true);
       } else {
-        const queue = getSyncQueue().filter(item => !(item.device_id === payload.device_id && item.check_date === payload.check_date));
-        saveSyncQueue(queue);
-        updateSyncStatusUI(false);
+        const remaining = getSyncQueue().filter(item => !(item.device_id === payload.device_id && item.check_date === payload.check_date));
+        saveSyncQueue(remaining); updateSyncStatusUI(false);
       }
     }
 
-    let lastCheckTriggerAt = 0;
+    function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab(activeRankMode); }
+    function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
+    function switchRankTab(mode) {
+      activeRankMode = mode;
+      document.getElementById('rankDaily').className = 'report-tab' + (mode === 'daily' ? ' active' : '');
+      document.getElementById('rankWeekly').className = 'report-tab' + (mode === 'weekly' ? ' active' : '');
+      document.getElementById('rankMonthly').className = 'report-tab' + (mode === 'monthly' ? ' active' : '');
+      loadLeaderboardData(mode);
+    }
 
-    function updateHeatmapOnly(data) {
-      const barsEl = document.getElementById('heatmapBars');
-      if (!barsEl) return;
-      barsEl.innerHTML = '';
-      const hourly = Array.isArray(data.hourly_counts) && data.hourly_counts.length === 24
-        ? data.hourly_counts
-        : Array(24).fill(0);
-      const maxVal = Math.max(...hourly, 1);
-      let peakIdx = -1, peakVal = 0;
-      hourly.forEach((val, h) => {
-        if (val > peakVal) { peakVal = val; peakIdx = h; }
-        const bar = document.createElement('div');
-        bar.className = 'bar' + (val > 0 ? ' active' : '');
-        bar.style.height = `${Math.max(8, Math.round((val / maxVal) * 100))}%`;
-        bar.title = `${String(h).padStart(2, '0')}:00 → ${val} bakış`;
-        barsEl.appendChild(bar);
+    async function loadLeaderboardData(mode) {
+      const container = document.getElementById('leaderboardContent');
+      container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Yükleniyor...</div>`;
+      if (!navigator.onLine) { container.innerHTML = `<div style="text-align: center; color: #fbbf24; padding: 20px;">Sıralama tablosu için internet bağlantısı gerekli.</div>`; return; }
+
+      try {
+        const dateFilter = mode === 'daily' ? getLocalDateStr(0) : mode === 'weekly' ? getCurrentWeekDates()[0] : getLocalDateStr(-30);
+        const query = mode === 'daily'
+          ? `select=device_id,nickname,tree_count,time_spent_mins,total_checks,check_date&check_date=eq.${dateFilter}`
+          : `select=device_id,nickname,tree_count,time_spent_mins,total_checks,check_date&check_date=gte.${dateFilter}`;
+
+        const { data: rows, error } = await sbSelectDailyChecks(query);
+        if (error) {
+          container.innerHTML = `<div style="text-align: center; color: #fca5a5; padding: 16px; font-size:0.8rem;">Sıralama yüklenemedi: ${escapeHtml(error.message || 'Sunucu hatası')}</div>`;
+          return;
+        }
+        const safeRows = Array.isArray(rows) ? rows : [];
+        const aggMap = new Map();
+        safeRows.forEach(r => {
+          const prev = aggMap.get(r.device_id) || { device_id: r.device_id, nickname: r.nickname || 'İsimsiz', tree_count: 0, time_spent_mins: 0, total_checks: 0 };
+          if (r.nickname) prev.nickname = r.nickname;
+          prev.tree_count += (r.tree_count || 0); prev.time_spent_mins += (r.time_spent_mins || 0); prev.total_checks += (r.total_checks || 0);
+          aggMap.set(r.device_id, prev);
+        });
+
+        let hasPendingLocalData = false;
+        if (hasRegisteredProfile() && sessionAuthenticated) {
+          const todayData = getTodayData();
+          const localTodayTrees = Math.max(todayData.tree_count || 0, getTodayForestCollectionCount());
+          const localWeekTrees = getWeeklyTotalTreesCount();
+          const localTargetTrees = mode === 'daily' ? localTodayTrees : (mode === 'weekly' ? localWeekTrees : Math.max(localTodayTrees, localWeekTrees));
+          const existingMe = aggMap.get(deviceId);
+
+          if (!existingMe) {
+            hasPendingLocalData = true;
+            aggMap.set(deviceId, { device_id: deviceId, nickname: getNickname(), tree_count: localTargetTrees, time_spent_mins: todayData.time_spent_mins || 0, total_checks: todayData.total_checks || 0, isPendingLocal: true });
+          } else if (localTargetTrees > existingMe.tree_count) {
+            hasPendingLocalData = true; existingMe.tree_count = localTargetTrees; existingMe.isPendingLocal = true;
+          }
+          const hasQueuedForMe = getSyncQueue().some(item => item.device_id === deviceId);
+          if (hasQueuedForMe) { hasPendingLocalData = true; const meObj = aggMap.get(deviceId); if (meObj) meObj.isPendingLocal = true; }
+        }
+
+        const list = Array.from(aggMap.values()).sort((a, b) => {
+          if (b.tree_count !== a.tree_count) return b.tree_count - a.tree_count;
+          if (a.total_checks !== b.total_checks) return a.total_checks - b.total_checks;
+          return a.time_spent_mins - b.time_spent_mins;
+        });
+
+        if (list.length === 0) { container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Bu dönem için henüz kayıt yok.</div>`; return; }
+
+        const noticeHtml = hasPendingLocalData ? `<div class="offline-rank-notice">⏳ Bulutta bekleyen yerel verilerin var; bu tablo cihazındaki güncel sayı ile birleştirildi ve internet bağlantısı sağlandığında eşitlenecektir.</div>` : '';
+        const itemsHtml = list.map((user, index) => {
+          const pos = index + 1, isMe = hasRegisteredProfile() && sessionAuthenticated && user.device_id === deviceId;
+          const posClass = pos === 1 ? 'top1' : pos === 2 ? 'top2' : pos === 3 ? 'top3' : '';
+          const medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : pos;
+          const roleTag = inferRoleFromDeviceId(user.device_id) === 'child' ? '🧒 Çocuk' : '🧑 Yetişkin';
+          const badge = user.tree_count >= 15 ? '🌲 Orman Muhafızı' : user.tree_count >= 7 ? '🌿 Denge Ustası' : user.tree_count >= 3 ? '🪴 Yeşil Yolcu' : '';
+          const pendingTag = user.isPendingLocal ? '<span class="rank-pending-pill">⏳ Senkron bekliyor</span>' : '';
+          return `
+            <div class="rank-item ${isMe ? 'me' : ''}">
+              <div class="rank-left">
+                <div class="rank-pos ${posClass}">${medal}</div>
+                <div>
+                  <div class="rank-name">${escapeHtml(user.nickname)}${isMe ? ' (Sen)' : ''}${pendingTag}</div>
+                  <div class="rank-sub">${roleTag} • ${user.total_checks} bakış</div>
+                  ${badge ? `<div class="rank-badge-pill">${badge}</div>` : ''}
+                </div>
+              </div>
+              <div class="rank-right">
+                <div class="rank-trees">🌳 ${user.tree_count} ağaç</div>
+                <div class="rank-mins">${formatMins(user.time_spent_mins)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        container.innerHTML = `${noticeHtml}<div class="rank-list">${itemsHtml}</div>`;
+      } catch(e) { container.innerHTML = `<div style="text-align: center; color: #fca5a5; padding: 20px;">Sıralama alınırken bağlantı hatası oluştu.</div>`; }
+    }
+
+    function computeTopReason(reasonsObj) {
+      let bestKey = null, bestVal = 0;
+      for (const [k, v] of Object.entries(reasonsObj || {})) { if (v > bestVal) { bestVal = v; bestKey = k; } }
+      return bestKey ? { key: bestKey, count: bestVal } : null;
+    }
+
+    function renderUI(data, prevOpened) {
+      document.getElementById('todayCount').textContent = data.total_checks;
+      document.getElementById('timeSpentBox').textContent = `⏱️ Süre: ${formatSecondsMMSS(data.time_spent_secs || (data.time_spent_mins || 0) * 60)}`;
+      const todayTreeCount = Math.max(data.tree_count || 0, getTodayForestCollectionCount());
+      document.getElementById('todayTreesBox').textContent = `🌳 Bugün: ${todayTreeCount} ağaç`;
+
+      const lastEl = document.getElementById('lastElapsed');
+      if (prevOpened) {
+        const diffMins = Math.floor((Date.now() - prevOpened) / 60000);
+        lastEl.textContent = diffMins < 1 ? "Az önce tekrar açtın" : diffMins < 60 ? `Son bakıştan bu yana: ${diffMins} dk` : `Son bakıştan bu yana: ${Math.floor(diffMins / 60)} sa ${diffMins % 60} dk`;
+      } else lastEl.textContent = "Bugünkü ilk ekran bakışın";
+
+      const yest = getYesterdayCount(), compareEl = document.getElementById('compareBadge');
+      if (yest === null) compareEl.textContent = "Dün: Kayıt yok";
+      else if (data.total_checks < yest) compareEl.textContent = `Düne göre ${yest - data.total_checks} daha az 👏`;
+      else if (data.total_checks > yest) compareEl.textContent = `Düne göre +${data.total_checks - yest} fazla`;
+      else compareEl.textContent = `Dünle aynı (${yest})`;
+
+      renderReasonGrid(data);
+      const topReason = computeTopReason(data.reasons), insightEl = document.getElementById('reasonInsight');
+      if (insightEl) insightEl.textContent = topReason ? `Bugünkü en sık neden: ${topReason.key} (${topReason.count} kez)` : 'Henüz neden seçimi yapılmadı.';
+
+      let maxVal = 0, maxHour = -1;
+      for (let h = 0; h < 24; h++) { if (data.hourly[h] > maxVal) { maxVal = data.hourly[h]; maxHour = h; } }
+      document.getElementById('peakHour').textContent = maxHour >= 0 ? `${String(maxHour).padStart(2, '0')}:00` : '--:00';
+      document.getElementById('heatmapBars').innerHTML = data.hourly.map(val => {
+        const pct = maxVal > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 6;
+        return `<div class="bar ${val > 0 ? 'active' : ''}" style="height: ${pct}%;" title="${val} bakış"></div>`;
+      }).join('');
+
+      let sum = 0, daysFound = 0;
+      for (let i = 0; i < 7; i++) {
+        const raw = localStorage.getItem('ekranbagi_data_' + getLocalDateStr(-i));
+        if (raw) { sum += JSON.parse(raw).total_checks || 0; daysFound++; }
+      }
+      document.getElementById('weeklyAvg').textContent = daysFound > 0 ? `${Math.round(sum / daysFound)} / gün` : `${data.total_checks} / gün`;
+      document.getElementById('microTip').textContent = TIPS[data.total_checks % TIPS.length];
+      renderForestUI();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${MONTHS_TR[viewMonth]} ${viewYear}`;
+      const grid = document.getElementById('calGrid'); grid.innerHTML = '';
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay(), offset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate(), todayStr = getLocalDateStr(0);
+
+      for (let i = 0; i < offset; i++) grid.innerHTML += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const localRaw = localStorage.getItem('ekranbagi_data_' + dateStr);
+        let dayTrees = 0;
+        if (localRaw) { try { dayTrees = JSON.parse(localRaw).tree_count || 0; } catch(e) {} }
+        else if (monthlyHistoryCache[dateStr]) dayTrees = monthlyHistoryCache[dateStr].tree_count || 0;
+        if (dateStr === todayStr) dayTrees = Math.max(dayTrees, getTodayForestCollectionCount());
+
+        const cls = ['cal-day'];
+        if (dateStr === todayStr) cls.push('today');
+        if (dayTrees > 0) cls.push('has-trees');
+        grid.innerHTML += `<div class="${cls.join(' ')}" onclick="openDayDetail('${dateStr}')"><span>${d}</span>${dayTrees > 0 ? `<span class="cal-tree-pill">🌳${dayTrees}</span>` : ''}</div>`;
+      }
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function renderReasonBarsHtml(reasonsObj) {
+      const entries = Object.entries(reasonsObj || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) return `<div style="font-size:0.75rem; color:#94a3b8;">Bu dönem için neden verisi yok.</div>`;
+      const maxVal = entries[0][1];
+      return entries.map(([label, count]) => `<div class="reason-bar-row"><div class="reason-bar-top"><span>${label}</span><span>${count} kez</span></div><div class="reason-bar-track"><div class="reason-bar-fill" style="width:${Math.round((count / maxVal) * 100)}%;"></div></div></div>`).join('');
+    }
+
+    function openDayDetail(dateStr) {
+      const localRaw = localStorage.getItem('ekranbagi_data_' + dateStr);
+      const data = localRaw ? JSON.parse(localRaw) : (monthlyHistoryCache[dateStr] || null);
+      const [y, m, d] = dateStr.split('-');
+      document.getElementById('dayModalTitle').textContent = `${parseInt(d, 10)} ${MONTHS_TR[parseInt(m, 10) - 1]} ${y}`;
+      const content = document.getElementById('dayModalContent');
+      if (!data) { content.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:20px;">Bu güne ait kayıt bulunamadı.</div>`; document.getElementById('dayDetailModal').classList.add('open'); return; }
+      const hourly = data.hourly || Array(24).fill(0); let maxVal = 0, maxHour = -1;
+      for (let h = 0; h < 24; h++) { if (hourly[h] > maxVal) { maxVal = hourly[h]; maxHour = h; } }
+      content.innerHTML = `
+        <div class="day-stat-grid">
+          <div class="day-stat-box"><div class="day-stat-label">Ekran Bakışı</div><div class="day-stat-val">${data.total_checks || 0}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val">🌳 ${data.tree_count || 0}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Geçirilen Süre</div><div class="day-stat-val">${formatMins(data.time_spent_mins || 0)}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">En Yoğun Saat</div><div class="day-stat-val">${maxHour >= 0 ? String(maxHour).padStart(2, '0') + ':00' : '--'}</div></div>
+        </div>
+        <div class="reason-summary-box"><div class="reason-summary-title">Bakış Nedenleri</div>${renderReasonBarsHtml(data.reasons)}</div>
+      `;
+      document.getElementById('dayDetailModal').classList.add('open');
+    }
+    function closeDayDetailModal() { document.getElementById('dayDetailModal').classList.remove('open'); }
+
+    function openReportModal() { document.getElementById('reportModal').classList.add('open'); switchReportTab(activeReportMode); }
+    function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
+    function switchReportTab(mode) {
+      activeReportMode = mode;
+      document.getElementById('tabWeekly').className = 'report-tab' + (mode === 'weekly' ? ' active' : '');
+      document.getElementById('tabMonthly').className = 'report-tab' + (mode === 'monthly' ? ' active' : '');
+      const dates = getDateRangeStrings(mode === 'weekly' ? 7 : 30);
+      let totalChecks = 0, totalMins = 0, totalTrees = 0, activeDays = 0;
+      const reasonTotals = {}, hourlyTotals = Array(24).fill(0);
+      dates.forEach(dateStr => {
+        const localRaw = localStorage.getItem('ekranbagi_data_' + dateStr);
+        const dayObj = localRaw ? JSON.parse(localRaw) : (monthlyHistoryCache[dateStr] || null);
+        if (!dayObj) return;
+        activeDays++; totalChecks += dayObj.total_checks || 0; totalMins += dayObj.time_spent_mins || 0; totalTrees += dayObj.tree_count || 0;
+        if (dayObj.reasons) for (const [k, v] of Object.entries(dayObj.reasons)) reasonTotals[k] = (reasonTotals[k] || 0) + v;
+        if (Array.isArray(dayObj.hourly)) dayObj.hourly.forEach((v, i) => hourlyTotals[i] += v);
       });
-      const peakEl = document.getElementById('peakHour');
-      if (peakEl) peakEl.textContent = peakVal > 0 ? `${String(peakIdx).padStart(2, '0')}:00` : '--:00';
+      let maxHVal = 0, maxH = -1;
+      for (let h = 0; h < 24; h++) { if (hourlyTotals[h] > maxHVal) { maxHVal = hourlyTotals[h]; maxH = h; } }
+      document.getElementById('reportModalContent').innerHTML = `
+        <div class="day-stat-grid">
+          <div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${totalChecks}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val">🌳 ${totalTrees}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${formatMins(totalMins)}</div></div>
+          <div class="day-stat-box"><div class="day-stat-label">En Yoğun Saat</div><div class="day-stat-val">${maxH >= 0 ? String(maxH).padStart(2, '0') + ':00' : '--'}</div></div>
+        </div>
+        <div style="font-size:0.75rem; color:#a7f3d0; text-align:center; margin-bottom:8px;">Günlük ortalama: <b>${activeDays > 0 ? Math.round(totalChecks / activeDays) : 0} bakış</b> (${activeDays} aktif gün)</div>
+        <div class="reason-summary-box"><div class="reason-summary-title">En Sık Telefonu Alma Nedenleri</div>${renderReasonBarsHtml(reasonTotals)}</div>
+      `;
     }
 
     async function recordCheck(isManual = false) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
-      const nowMs = Date.now();
-      if (!isManual && nowMs - lastCheckTriggerAt < 800) return;
-      lastCheckTriggerAt = nowMs;
-
-      const now = new Date();
-      const hour = now.getHours();
-      const todayData = getTodayData();
-      const prevOpened = todayData.last_opened;
-      if (!isManual && prevOpened && (nowMs - new Date(prevOpened).getTime()) < 5000) {
-        const el = document.getElementById('lastElapsed');
-        if (el) el.textContent = formatElapsed(prevOpened);
-        return;
-      }
+      const data = getTodayData(), now = Date.now(), prevOpened = data.last_opened;
+      if (!isManual && prevOpened && (now - prevOpened) < 10000) { renderUI(data, prevOpened); return; }
       unlockReasonForNewCheck();
-      todayData.check_count = (todayData.check_count || 0) + 1;
-      todayData.last_opened = now.toISOString();
-      if (!Array.isArray(todayData.hourly_counts) || todayData.hourly_counts.length !== 24) {
-        todayData.hourly_counts = Array(24).fill(0);
-      }
-      todayData.hourly_counts[hour] = (todayData.hourly_counts[hour] || 0) + 1;
-      localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
-      monthlyHistoryCache[todayData.check_date] = todayData;
-
-      // Sadece ilgili alanları anında güncelle (ağır SVG orman/takvim yeniden çizilmez)
-      const countEl = document.getElementById('todayCount');
-      if (countEl) countEl.textContent = todayData.check_count;
-      const elapsedEl = document.getElementById('lastElapsed');
-      if (elapsedEl) elapsedEl.textContent = formatElapsed(prevOpened);
-      renderReasonGrid(todayData);
-      updateReasonInsight(todayData.reasons);
-      updateHeatmapOnly(todayData);
-
-      // Bulut senkronunu arayüzü bekletmeden arka planda çalıştır
-      syncToSupabase(todayData);
+      data.total_checks += 1; data.last_opened = now; data.hourly[new Date().getHours()] += 1;
+      data.tree_count = Math.max(data.tree_count || 0, getTodayForestCollectionCount());
+      localStorage.setItem('ekranbagi_data_' + data.check_date, JSON.stringify(data));
+      renderUI(data, prevOpened); renderCalendar(); await syncToSupabase(data);
     }
 
     async function logReason(reasonKey, btnEl) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
       if (reasonLoggedForCurrentCheck) return;
-      const todayData = getTodayData(); if (!todayData.reasons) todayData.reasons = {};
-      todayData.reasons[reasonKey] = (todayData.reasons[reasonKey] || 0) + 1;
-      localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
-      monthlyHistoryCache[todayData.check_date] = todayData;
       lockReasonForCurrentCheck();
-      document.querySelectorAll('.reason-btn').forEach(b => { b.classList.remove('selected'); b.disabled = true; });
-      if (btnEl) btnEl.classList.add('selected');
-      const promptEl = document.getElementById('reasonPrompt');
-      if (promptEl) promptEl.textContent = 'Bu bakış için nedenin kaydedildi ✓';
-      const badgeEl = document.getElementById('cnt-' + reasonKey); if (badgeEl) badgeEl.textContent = todayData.reasons[reasonKey];
-      updateReasonInsight(todayData.reasons); await syncToSupabase(todayData);
+      const data = getTodayData();
+      data.reasons[reasonKey] = (data.reasons[reasonKey] || 0) + 1;
+      localStorage.setItem('ekranbagi_data_' + data.check_date, JSON.stringify(data));
+      renderReasonGrid(data);
+      const insightEl = document.getElementById('reasonInsight');
+      const topReason = computeTopReason(data.reasons);
+      if (insightEl && topReason) insightEl.textContent = `Bugünkü en sık neden: ${topReason.key} (${topReason.count} kez)`;
+      await syncToSupabase(data);
     }
 
-    function renderUI(data, prevOpened) {
-      document.getElementById('todayCount').textContent = data.check_count;
-      document.getElementById('lastElapsed').textContent = formatElapsed(prevOpened);
-      renderTimeSpentBadge(data);
-      updateForestBadge(); updateEveningBanner(); updateGameQuotaBadge(); updateGameBestPills();
-      if (document.getElementById('page-forest')?.classList.contains('active')) { renderLiveForestScene(); }
-      renderParentAndRewardsCard(); applyParentalRulesToGames();
-      const yDataRaw = localStorage.getItem('ekranbagi_data_' + getLocalDateStr(-1));
-      document.getElementById('compareBadge').textContent = yDataRaw ? `Dün: ${JSON.parse(yDataRaw).check_count} bakış` : 'Dün: İlk gün';
-      renderReasonGrid(data); updateReasonInsight(data.reasons);
-      updateHeatmapOnly(data);
-      document.getElementById('microTip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+    let activeUsageInterval = null;
+    function startActiveUsageTimer() {
+      if (activeUsageInterval) return;
+      activeUsageInterval = setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+        const data = getTodayData();
+        data.time_spent_secs = (data.time_spent_secs || (data.time_spent_mins || 0) * 60) + 1;
+        const newMins = Math.floor(data.time_spent_secs / 60);
+        const minChanged = newMins !== data.time_spent_mins;
+        data.time_spent_mins = newMins;
+        localStorage.setItem('ekranbagi_data_' + data.check_date, JSON.stringify(data));
+        const timeBox = document.getElementById('timeSpentBox');
+        if (timeBox) timeBox.textContent = `⏱️ Süre: ${formatSecondsMMSS(data.time_spent_secs)}`;
+        if (minChanged) syncToSupabase(data);
+      }, 1000);
     }
 
-    async function fetchHistoryStats() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
-      const startStr = getLocalDateStr(-30), { data, error } = await sbSelectDailyChecks(`select=*&device_id=eq.${encodeURIComponent(deviceId)}&check_date=gte.${startStr}`);
-      if (!error && data) {
-        data.forEach(row => { monthlyHistoryCache[row.check_date] = row; });
-        const todayStr = getLocalDateStr(0), remoteToday = monthlyHistoryCache[todayStr];
-        if (remoteToday) {
-          const localToday = getTodayData();
-          const localSecs = getTodayTotalSeconds(localToday);
-          const remoteSecs = (remoteToday.total_minutes || 0) * 60;
-          const mergedSecs = Math.max(localSecs, remoteSecs);
-          const merged = {
-            ...localToday,
-            check_count: Math.max(localToday.check_count || 0, remoteToday.check_count || 0),
-            total_seconds: mergedSecs,
-            total_minutes: Math.floor(mergedSecs / 60),
-            tree_count: Math.max(localToday.tree_count || 0, remoteToday.tree_count || 0, getTodayForestCollectionCount()),
-            hourly_counts: (localToday.check_count >= (remoteToday.check_count || 0)) ? localToday.hourly_counts : (remoteToday.hourly_counts || Array(24).fill(0)),
-            reasons: (localToday.check_count >= (remoteToday.check_count || 0)) ? (localToday.reasons || {}) : (remoteToday.reasons || {})
-          };
-          localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(merged)); monthlyHistoryCache[todayStr] = merged;
-        }
-        const weekData = data.filter(r => r.check_date >= getLocalDateStr(-6));
-        if (weekData.length > 0) document.getElementById('weeklyAvg').textContent = (weekData.reduce((acc, r) => acc + r.check_count, 0) / weekData.length).toFixed(1);
-        renderCalendar();
-      }
-    }
-
-    function changeMonth(delta) { calViewMonth += delta; if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; } else if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; } renderCalendar(); }
-    function renderCalendar() {
-      document.getElementById('calMonthTitle').textContent = `${MONTHS_TR[calViewMonth]} ${calViewYear}`;
-      const grid = document.getElementById('calGrid'); grid.innerHTML = '';
-      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay(), offset = firstDay === 0 ? 6 : firstDay - 1;
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate(), todayStr = getLocalDateStr(0);
-      for (let i = 0; i < offset; i++) { const empty = document.createElement('div'); empty.className = 'cal-day empty'; grid.appendChild(empty); }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const localRaw = localStorage.getItem('ekranbagi_data_' + dateStr);
-        const dayObj = monthlyHistoryCache[dateStr] || (localRaw ? JSON.parse(localRaw) : null);
-        const trees = dateStr === todayStr ? Math.max((dayObj && dayObj.tree_count) || 0, getTodayForestCollectionCount()) : ((dayObj && dayObj.tree_count) || 0);
-        const cell = document.createElement('div'); cell.className = 'cal-day' + (dateStr === todayStr ? ' today' : '') + (trees > 0 ? ' has-trees' : '');
-        cell.innerHTML = `<span>${d}</span>` + (trees > 0 ? `<span class="cal-tree-pill">🌳${trees}</span>` : '');
-        cell.onclick = () => openDayDetailModal(dateStr, d); grid.appendChild(cell);
-      }
-    }
-
-    function openDayDetailModal(dateStr, dayNum) {
-      const localRaw = localStorage.getItem('ekranbagi_data_' + dateStr), obj = monthlyHistoryCache[dateStr] || (localRaw ? JSON.parse(localRaw) : null);
-      document.getElementById('dayModalTitle').textContent = `${dayNum} ${MONTHS_TR[calViewMonth]} ${calViewYear}`;
-      if (!obj) { document.getElementById('dayModalContent').innerHTML = `<div style="text-align:center;color:#94a3b8;padding:18px;">Bu güne ait kayıt bulunamadı.</div>`; document.getElementById('dayDetailModal').classList.add('open'); return; }
-      const reasons = obj.reasons || {}, totalR = Object.values(reasons).reduce((a, b) => a + b, 0);
-      let reasonsHtml = totalR === 0 ? `<div style="font-size:0.76rem;color:#94a3b8;">Neden kaydı yok.</div>` : Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const pct = Math.round((v / totalR) * 100); return `<div class="reason-bar-row"><div class="reason-bar-top"><span>${k}</span><span>${v} (%${pct})</span></div><div class="reason-bar-track"><div class="reason-bar-fill" style="width:${pct}%"></div></div></div>`; }).join('');
-      const treesShown = dateStr === getLocalDateStr(0) ? Math.max(obj.tree_count || 0, getTodayForestCollectionCount()) : (obj.tree_count || 0);
-      const secShown = dateStr === getLocalDateStr(0) ? getTodayTotalSeconds(obj) : ((obj.total_minutes || 0) * 60);
-      document.getElementById('dayModalContent').innerHTML = `<div class="day-stat-grid"><div class="day-stat-box"><div class="day-stat-label">Ekran Bakışı</div><div class="day-stat-val">${obj.check_count || 0}</div></div><div class="day-stat-box"><div class="day-stat-label">Açık Kalma Süresi</div><div class="day-stat-val">${formatSecondsMMSS(secShown)}</div></div><div class="day-stat-box" style="grid-column: span 2;"><div class="day-stat-label">Dikilen Ağaç</div><div class="day-stat-val" style="color:#6ee7b7;">🌳 ${treesShown}</div></div></div><div class="reason-summary-box"><div class="reason-summary-title">Neden Dağılımı</div>${reasonsHtml}</div>`;
-      document.getElementById('dayDetailModal').classList.add('open');
-    }
-    function closeDayDetailModal() { document.getElementById('dayDetailModal').classList.remove('open'); }
-
-    function openReportModal() { document.getElementById('reportModal').classList.add('open'); switchReportTab('weekly'); }
-    function closeReportModal() { document.getElementById('reportModal').classList.remove('open'); }
-    function switchReportTab(period) {
-      document.getElementById('tabWeekly').classList.toggle('active', period === 'weekly');
-      document.getElementById('tabMonthly').classList.toggle('active', period === 'monthly');
-      const days = period === 'weekly' ? 7 : 30, startStr = getLocalDateStr(-(days - 1)), merged = { ...monthlyHistoryCache };
-      merged[getLocalDateStr(0)] = getTodayData();
-      const rows = Object.values(merged).filter(r => r && r.check_date >= startStr);
-      const totalChecks = rows.reduce((s, r) => s + (r.check_count || 0), 0), totalMins = rows.reduce((s, r) => s + (r.total_minutes || 0), 0);
-      const totalTrees = rows.reduce((s, r) => s + (r.check_date === getLocalDateStr(0) ? Math.max(r.tree_count || 0, getTodayForestCollectionCount()) : (r.tree_count || 0)), 0);
-      const reasonTotals = {}; rows.forEach(r => { if (r.reasons) Object.entries(r.reasons).forEach(([k, v]) => reasonTotals[k] = (reasonTotals[k] || 0) + v); });
-      const totalR = Object.values(reasonTotals).reduce((a, b) => a + b, 0);
-      const rHtml = totalR === 0 ? `<div style="font-size:0.76rem;color:#94a3b8;">Henüz neden seçimi yok.</div>` : Object.entries(reasonTotals).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const pct = Math.round((v / totalR) * 100); return `<div class="reason-bar-row"><div class="reason-bar-top"><span>${k}</span><span>${v} (%${pct})</span></div><div class="reason-bar-track"><div class="reason-bar-fill" style="width:${pct}%"></div></div></div>`; }).join('');
-      document.getElementById('reportModalContent').innerHTML = `<div class="day-stat-grid"><div class="day-stat-box"><div class="day-stat-label">Toplam Bakış</div><div class="day-stat-val">${totalChecks}</div></div><div class="day-stat-box"><div class="day-stat-label">Toplam Süre</div><div class="day-stat-val">${formatMinutes(totalMins)}</div></div><div class="day-stat-box" style="grid-column: span 2;"><div class="day-stat-label">Dikilen Toplam Ağaç</div><div class="day-stat-val" style="color:#6ee7b7;">🌳 ${totalTrees}</div></div></div><div class="reason-summary-box"><div class="reason-summary-title">Dönem Neden Özeti</div>${rHtml}</div>`;
-    }
-
-    function openLeaderboardModal() { document.getElementById('leaderboardModal').classList.add('open'); switchRankTab(currentRankTab); }
-    function closeLeaderboardModal() { document.getElementById('leaderboardModal').classList.remove('open'); }
-    function switchRankTab(period) {
-      currentRankTab = period;
-      document.getElementById('rankDaily').classList.toggle('active', period === 'daily');
-      document.getElementById('rankWeekly').classList.toggle('active', period === 'weekly');
-      document.getElementById('rankMonthly').classList.toggle('active', period === 'monthly');
-      loadLeaderboard(period);
-    }
-
-    async function loadLeaderboard(period) {
-      const container = document.getElementById('leaderboardContent'); container.innerHTML = `<div style="text-align: center; color: #cbd5e1; padding: 20px;">Sıralama yükleniyor...</div>`;
-      const startStr = period === 'daily' ? getLocalDateStr(0) : (period === 'weekly' ? getLocalDateStr(-6) : getLocalDateStr(-29));
-      const todayStr = getLocalDateStr(0), localTodayTrees = getTodayForestCollectionCount(), localTodayMins = getTodayData().total_minutes || 0;
-      const myQueueCount = getSyncQueue().filter(item => item.device_id === deviceId).length;
-      const userMap = {}; let isOfflineFallback = false, fetchErrMsg = '';
-      if (!navigator.onLine) isOfflineFallback = true;
-      else {
-        const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes,check_count&check_date=gte.${startStr}`);
-        if (error) { console.warn('Sıralama yükleme hatası:', error.message || error); isOfflineFallback = true; fetchErrMsg = error.message || 'Sunucuya ulaşılamadı'; }
-        else if (data) { data.forEach(r => { if (!userMap[r.device_id]) userMap[r.device_id] = { id: r.device_id, name: r.nickname || 'İsimsiz', trees: 0, mins: 0, checks: 0 }; if (r.nickname) userMap[r.device_id].name = r.nickname; userMap[r.device_id].trees += r.tree_count || 0; userMap[r.device_id].mins += r.total_minutes || 0; userMap[r.device_id].checks += r.check_count || 0; }); }
-      }
-      if (hasRegisteredProfile() && sessionAuthenticated) {
-        if (!userMap[deviceId]) userMap[deviceId] = { id: deviceId, name: getNickname(), trees: 0, mins: 0, checks: 0 };
-        userMap[deviceId].name = getNickname(); userMap[deviceId].trees = Math.max(userMap[deviceId].trees, localTodayTrees); userMap[deviceId].mins = Math.max(userMap[deviceId].mins, localTodayMins); userMap[deviceId].checks = Math.max(userMap[deviceId].checks, getTodayData().check_count || 0);
-      }
-      const list = Object.values(userMap).sort((a, b) => {
-        if (b.trees !== a.trees) return b.trees - a.trees; // Ağaç sayısı fazla olan üstte
-        if (a.mins !== b.mins) return a.mins - b.mins;     // Eşitse bakış dakikası az olan üstte
-        return (a.checks || 0) - (b.checks || 0);          // O da eşitse bakış sayısı az olan üstte
-      });
-      const noticeHtml = isOfflineFallback ? `<div class="offline-rank-notice">📶 <b>Çevrimdışı / Senkron Hatası:</b> ${fetchErrMsg ? escapeHtml(fetchErrMsg) : 'İnternet bağlantısı yok'}. Şu an yalnızca yerel kayıtların gösteriliyor.</div>` : (myQueueCount > 0 ? `<div class="offline-rank-notice">⏳ <b>Bekleyen Senkron:</b> ${myQueueCount} kaydın henüz Supabase'e gönderilmedi; bağlantı düzelince eşitlenecek.</div>` : '');
-      if (list.length === 0) { container.innerHTML = `${noticeHtml}<div style="text-align: center; color: #94a3b8; padding: 20px;">Henüz veri yok. İlk ağacı sen dik!</div>`; return; }
-      container.innerHTML = `${noticeHtml}<div class="rank-list">${list.map((u, idx) => {
-        const posClass = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '', isMe = u.id === deviceId;
-        const badgeLabel = getForestBadgeLabel(u.trees), pendingTag = (isMe && myQueueCount > 0) ? `<span class="rank-pending-pill">⏳ Senkron</span>` : '';
-        return `<div class="rank-item ${isMe ? 'me' : ''}"><div class="rank-left"><div class="rank-pos ${posClass}">${idx + 1}</div><div><div class="rank-name">${escapeHtml(u.name)} ${isMe ? '(Sen)' : ''}${pendingTag}</div><div class="rank-sub">${u.checks} bakış • ${formatMinutes(u.mins)}</div><div class="rank-badge-pill">${badgeLabel}</div></div></div><div class="rank-right"><div class="rank-trees">🌳 ${u.trees} ağaç</div></div></div>`;
-      }).join('')}</div>`;
-    }
-
+    let lastVisibilityTime = Date.now();
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        pauseActiveUsageTimer();
-        if (localStorage.getItem('ekranbagi_active_forest')) failForest('🥀 Uygulamayı arka plana aldığın için fidan kurudu. Mola göreviyle kurtarabilirsin!');
-      } else {
-        startActiveUsageTimer();
-        recordCheck(false);
-        checkAndClearForestAt22();
-        updateEveningBanner();
-        applyParentalRulesToGames();
+      if (document.visibilityState === 'hidden') {
+        lastVisibilityTime = Date.now();
+        if (forestTimerInterval && !isAppNightLocked()) failForest('🥀 Başka uygulamaya geçtiğin için fidan kurudu!');
+      } else if (document.visibilityState === 'visible') {
+        updateEveningBanner(); renderForestUI();
         if (hasRegisteredProfile() && sessionAuthenticated) {
-          flushSyncQueue();
-          refreshWeeklyChampion();
-          refreshFamilySharedForest();
+          flushSyncQueue(); refreshWeeklyChampion();
+          if (Date.now() - lastVisibilityTime > 15000) recordCheck(false);
         }
       }
     });
 
-    window.addEventListener('pageshow', () => {
-      if (hasRegisteredProfile() && sessionAuthenticated) {
-        startActiveUsageTimer();
-        renderTimeSpentBadge(getTodayData());
-      }
+    window.addEventListener('online', () => {
+      updateSyncStatusUI();
+      if (hasRegisteredProfile() && sessionAuthenticated) { flushSyncQueue(); refreshWeeklyChampion(); }
     });
-
-    window.addEventListener('focus', () => {
-      if (hasRegisteredProfile() && sessionAuthenticated) {
-        startActiveUsageTimer();
-      }
-    });
-
-    window.addEventListener('pagehide', () => {
-      pauseActiveUsageTimer();
-    });
-
-    window.addEventListener('beforeunload', () => {
-      pauseActiveUsageTimer();
-    });
-
-    window.addEventListener('online', () => { updateSyncStatusUI(); flushSyncQueue(); refreshWeeklyChampion(); refreshFamilySharedForest(); });
-    window.addEventListener('offline', () => { updateSyncStatusUI(); });
+    window.addEventListener('offline', () => updateSyncStatusUI());
 
     (function init() {
-      // Açılış animasyonunu 1.85 sn sonra yumuşakça kapat
-      setTimeout(hideSplashScreen, 1850);
-
-      try {
-        const lastPage = localStorage.getItem('ekranbagi_last_page');
-        if (lastPage && VALID_PAGES.includes(lastPage)) switchPage(lastPage);
-      } catch (e) {}
-
       setupServiceWorker();
       updateSoundButton();
-      updateNicknameDisplay();
-      applyEntryLockState();
-      updateSyncStatusUI();
-      checkAndClearForestAt22();
       updateEveningBanner();
-      setInterval(() => { checkAndClearForestAt22(); updateEveningBanner(); }, 60000);
 
-      if (!hasRegisteredProfile() || !sessionAuthenticated) {
-        const todayEmpty = { check_date: getLocalDateStr(0), check_count: 0, total_minutes: 0, total_seconds: 0, tree_count: 0, last_opened: null, hourly_counts: Array(24).fill(0), reasons: {} };
-        renderUI(todayEmpty, null);
+      // Açılış animasyonunu 1.9 sn sonra yumuşakça kapat
+      setTimeout(() => { hideSplashScreen(); }, 1900);
+
+      // Uygulama her yeniden açıldığında son sekmeyi koru
+      try {
+        const savedPage = localStorage.getItem('ekranbagi_last_page');
+        if (savedPage && VALID_PAGES.includes(savedPage)) switchPage(savedPage);
+      } catch (e) {}
+
+      // Yeni gün / oturum kontrolü: Kullanıcı profili kayıtlı ve oturum açık ise devam et
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        updateNicknameDisplay();
+        applyEntryLockState();
+        updateSyncStatusUI();
+        setGameAudienceMode(gameAudienceMode, true);
+
+        const todayData = getTodayData();
+        renderUI(todayData, todayData.last_opened);
         renderCalendar();
         renderForestUI();
-        setTimeout(() => { openNicknameModal(); }, 1200);
-        return;
-      }
+        renderParentAndRewardsCard();
+        applyParentalRulesToGames();
+        resumeForestIfActive();
+        startActiveUsageTimer();
 
-      const startMode = getScopedItem('ekranbagi_audience_mode', false) || (isChildProfile() ? 'kids' : 'normal');
-      setGameAudienceMode(startMode, true);
-      if (localStorage.getItem('ekranbagi_active_forest')) failForest('🥀 Uygulama kapandığı için yarım kalan fidan kurudu. Mola göreviyle kurtarabilirsin!');
-      const todayData = getTodayData();
-      renderUI(todayData, todayData.last_opened);
-      renderCalendar();
-      renderForestUI();
-      renderParentAndRewardsCard();
-      applyParentalRulesToGames();
-      startActiveUsageTimer();
-      recordCheck(false);
-      flushSyncQueue();
-      fetchHistoryStats();
-      refreshWeeklyChampion();
-      refreshFamilySharedForest();
+        if (navigator.onLine) {
+          fetchHistoryStats().then(() => {
+            const refreshed = getTodayData();
+            renderUI(refreshed, refreshed.last_opened);
+            renderCalendar();
+            refreshWeeklyChampion();
+            flushSyncQueue();
+          });
+        }
+      } else {
+        updateNicknameDisplay();
+        applyEntryLockState();
+        updateSyncStatusUI();
+        renderForestUI();
+        renderCalendar();
+        renderParentAndRewardsCard();
+        setTimeout(() => { openNicknameModal(); }, 2000);
+      }
     })();
-  
-    /* =========================================================
-       TDK KELİME BULMACA (SÜRELİ, PUANLAMALI & ANLAM GÖSTERİMLİ)
-       ========================================================= */
+
+    // =========================================================
+    // TDK KELİME BULMACA (ÇEŞİTLİ, TEKRARSIZ, OTOMATİK GEÇİŞLİ, 1 PUAN)
+    // =========================================================
     const TDK_WORD_BANK = [
-      { word: "VİCDAN", type: "isim", category: "Değerler", hint: "Kişiyi kendi davranışları hakkında bir yargıda bulunmaya iten içsel güç.", meaning: "Kişiyi kendi davranışları hakkında bir yargıda bulunmaya iten, kişinin kendi ahlak değerleri üzerine dolaysız ve kendiliğinden yargılama yapmasını sağlayan güç.", example: "Doğru olanı yaptığında vicdanın rahat olur.", level: "kids" },
-      { word: "MERHAMET", type: "isim", category: "Duygu", hint: "Bir kimsenin karşılaştığı kötü durumdan dolayı duyulan üzüntü ve acıma.", meaning: "Bir kimsenin veya bir başka canlının karşılaştığı kötü durumdan dolayı duyulan üzüntü, acıma.", example: "Yardımlaşma ve merhamet toplumu güçlendirir.", level: "kids" },
-      { word: "SABIR", type: "isim", category: "Değerler", hint: "Acı, yoksulluk, haksızlık gibi üzücü durumlar karşısında ses çıkarmadan bekleme erdemi.", meaning: "Acı, yoksulluk, haksızlık gibi üzücü durumlar karşısında ses çıkarmadan onların geçmesini bekleme erdemi; olacak veya gelecek bir şeyi telaş göstermeden bekleme.", example: "Başarıya giden yol sabır ve azimden geçer.", level: "kids" },
-      { word: "TEBESSÜM", type: "isim", category: "Duygu", hint: "Sessiz ve hafifçe gülme, gülümseme.", meaning: "Sessiz ve hafifçe gülme, gülümseme.", example: "Küçük bir tebessüm bütün günü güzelleştirebilir.", level: "kids" },
-      { word: "UMUT", type: "isim", category: "Duygu", hint: "Ummaktan doğan güven duygusu, ümit.", meaning: "Ummaktan doğan güven duygusu; bu duyguyu veren kimse veya şey.", example: "Her yeni sabah taze bir umut getirir.", level: "kids" },
-      { word: "HÜZÜN", type: "isim", category: "Duygu", hint: "İç kapanıklığı, gönül üzgünlüğü.", meaning: "İç kapanıklığı, gönül üzgünlüğü, keder.", example: "Sonbahar yaprakları dökülürken hafif bir hüzün çöker.", level: "kids" },
-      { word: "NEŞE", type: "isim", category: "Duygu", hint: "Sevinç, keyif, mutluluk.", meaning: "Sevinç, keyif, mutluluk, şenlik.", example: "Çocukların neşesi tüm evi doldurdu.", level: "kids" },
-      { word: "CESARET", type: "isim", category: "Değerler", hint: "Güç veya tehlikeli bir işe girişirken kişinin kendinde bulduğu güven.", meaning: "Güç veya tehlikeli bir işe girişirken kişinin kendinde bulduğu güven; yiğitlik, yüreklilik.", example: "Hatasını kabul etmek büyük bir cesaret ister.", level: "kids" },
-      { word: "ADALET", type: "isim", category: "Değerler", hint: "Yasalarla sahip olunan hakların herkes tarafından kullanılmasının sağlanması.", meaning: "Yasalarla sahip olunan hakların herkes tarafından kullanılmasının sağlanması; türe, doğruluk, hakkaniyet.", example: "Adalet mülkün temelidir.", level: "kids" },
-      { word: "DOĞA", type: "isim", category: "Tabiat", hint: "Kendi kuralları çerçevesinde sürekli gelişen, değişen canlı ve cansız varlıkların tümü.", meaning: "Kendi kuralları çerçevesinde sürekli gelişen, değişen canlı ve cansız varlıkların hepsi; tabiat.", example: "Hafta sonu doğa yürüyüşü yapmak zihni dinlendirir.", level: "kids" },
-      { word: "FİDAN", type: "isim", category: "Tabiat", hint: "Yeni yetişen ağaç veya ağaççık.", meaning: "Yeni yetişen ağaç veya ağaççık.", example: "Odaklandıkça dijital ormanımıza yeni bir fidan eklenir.", level: "kids" },
-      { word: "MEVSİM", type: "isim", category: "Tabiat", hint: "Yılın güneş ışınlarına ve iklim özelliklerine göre ayrılan dört bölümünden her biri.", meaning: "Yılın, güneşten ısı ve ışık alma süresine ve iklim özelliklerine göre ayrılan dört bölümünden her biri.", example: "İlkbahar en renkli mevsim olarak bilinir.", level: "kids" },
-      { word: "GÖKKUŞAĞI", type: "isim", category: "Tabiat", hint: "Yağmurdan sonra güneş ışınlarının su damlacıklarında kırılmasıyla oluşan renkli kemer.", meaning: "Güneş ışınlarının yağmur damlalarında veya siste yansıması ve kırılmasıyla meydana gelen, ışık tayfı renklerinin yay biçiminde göründüğü gök olayı.", example: "Yağmur dindikten sonra gökyüzünde harika bir gökkuşağı belirdi.", level: "kids" },
-      { word: "BİLGELİK", type: "isim", category: "Zihin", hint: "Bilge olma durumu, engin bilgi ve sağduyu.", meaning: "Bilge olma durumu; engin bilgi, görgü ve sağduyuya dayalı düşünüş.", example: "Yaşlı çınar, yılların getirdiği bilgeliği simgeler.", level: "kids" },
-      { word: "İSTİKRAR", type: "isim", category: "Başarı", hint: "Aynı karar ve biçimde sürme, kararlılık.", meaning: "Aynı karar ve biçimde sürme, kararlılık, denge.", example: "Alışkanlık kazanmanın sırrı günlük istikrardır.", level: "normal" },
-      { word: "MÜTEVAZI", type: "sıfat", category: "Karakter", hint: "Alçak gönüllü.", meaning: "Alçak gönüllü; gösterişsiz, sade.", example: "Büyük başarısına rağmen son derece mütevazı davrandı.", level: "normal" },
-      { word: "FERASET", type: "isim", category: "Zihin", hint: "Anlayış, çabuk kavrama yetisi, sezgi.", meaning: "Anlayış, çabuk kavrama yetisi, seziş, sağduyu.", example: "Zor anlarda doğru karar vermek feraset gerektirir.", level: "normal" },
-      { word: "MEŞGULİYET", type: "isim", category: "Günlük", hint: "Uğraş, iş, vakit geçirilen etkinlik.", meaning: "Bir işle uğraşma durumu; uğraş, iş.", example: "Kitap okumak zihni besleyen güzel bir meşguliyettir.", level: "normal" },
-      { word: "TEKAMÜL", type: "isim", category: "Gelişim", hint: "Evrim, olgunlaşma, gelişim.", meaning: "Olgunlaşma, gelişme, evrim.", example: "İnsan her gün öğrenerek tekamül eder.", level: "normal" },
-      { word: "TEFEKKÜR", type: "isim", category: "Zihin", hint: "Düşünme, derin ve sakin zihinsel odaklanma.", meaning: "Düşünme, derin düşünce, zihni bir konu üzerinde yoğunlaştırma.", example: "Sessiz bir ortamda tefekkür etmek zihni berraklaştırır.", level: "normal" },
-      { word: "KANAAT", type: "isim", category: "Değerler", hint: "Elindekinden hoşnut olma durumu, yetinme.", meaning: "Elindekinden hoşnut olma durumu, yetinme; bir konu üzerindeki görüş, kanı.", example: "Kanaat eden insan iç huzurunu daha kolay bulur.", level: "normal" },
-      { word: "VEFA", type: "isim", category: "Değerler", hint: "Sevgiyi sürdürme, sevgi ve dostluk bağlılığı.", meaning: "Sevgiyi sürdürme, sevgi ve dostluk bağlılığı.", example: "Vefa, eski dostlukları ayakta tutan en kıymetli bağdır.", level: "normal" },
-      { word: "MÜCADELE", type: "isim", category: "Başarı", hint: "Herhangi bir amaca ulaşmak için güç harcama, çaba.", meaning: "Herhangi bir amaca ulaşmak, bir güçlüğü yenmek için güç harcama, savaşım, çaba.", example: "Ekran bağımlılığını yenmek bilinçli bir mücadele ister.", level: "normal" },
-      { word: "TEVAZU", type: "isim", category: "Karakter", hint: "Alçak gönüllülük.", meaning: "Alçak gönüllülük.", example: "Tevazu, olgun insanların en belirgin özelliğidir.", level: "normal" },
-      { word: "HİKMET", type: "isim", category: "Zihin", hint: "Bilgelik, gizli sebep, derin anlam.", meaning: "Bilgelik; sebep, gizli neden; doğa olaylarını ve varlığın özünü kavrama gücü.", example: "Her olayın ardında bir hikmet aramak gerekir.", level: "normal" },
-      { word: "İDRAK", type: "isim", category: "Zihin", hint: "Anlama yeteneği, kavrama, algı.", meaning: "Anlama yeteneği, kavrama, anlayış, algı.", example: "Zamanın kıymetini idrak edenler gününü verimli geçirir.", level: "normal" },
-      { word: "GAYRET", type: "isim", category: "Başarı", hint: "Çalışma, çaba, özveri gösterme.", meaning: "Çalışma, çaba; esirgeme, koruma, dayanç.", example: "Düzenli gayret küçük adımları büyük sonuçlara dönüştürür.", level: "kids" },
-      { word: "MAHARET", type: "isim", category: "Yetenek", hint: "El yatkınlığı, beceri, ustalık.", meaning: "El yatkınlığı, beceri, ustalık, hüner.", example: "Zamanı iyi yönetmek önemli bir hayat maharetidir.", level: "normal" },
-      { word: "NEZAKET", type: "isim", category: "Değerler", hint: "Başkalarına karşı saygılı ve incelikli davranma.", meaning: "Başkalarına karşı saygılı ve incelikli davranma, incelik, kibarlık.", example: "Nezaket kuralları iletişimi güzelleştirir.", level: "kids" },
-      { word: "SAĞDUYU", type: "isim", category: "Zihin", hint: "Doğru, akla uygun yargılar verme yeteneği.", meaning: "Doğru, akla uygun yargılar verme yeteneği, aklıselim.", example: "Tartışmalarda sağduyu ile hareket etmek çözüm getirir.", level: "normal" },
-      { word: "ZİHİN", type: "isim", category: "Zihin", hint: "Canlının duygu ve davranışlar dışındaki ruhsal süreç ve etkinliklerinin bütünü, akıl.", meaning: "Canlının duygu ve davranışlar dışındaki ruhsal süreç ve etkinliklerinin bütünü; an, bellek, hafıza, akıl.", example: "Kısa molalar yorulan zihni yeniden canlandırır.", level: "kids" },
-      { word: "ODAK", type: "isim", category: "Zihin", hint: "Herhangi bir düşüncenin, dikkat veya ilginin toplandığı yer.", meaning: "Bir optik sistemde ışınların toplandığı nokta; mecazen dikkat, ilgi veya düşüncenin toplandığı merkez.", example: "Odak süreni artırarak daha verimli çalışabilirsin.", level: "kids" },
-      { word: "HUZUR", type: "isim", category: "Duygu", hint: "Dirlik, baş dinçliği, gönül rahatlığı.", meaning: "Dirlik, baş dinçliği, gönül rahatlığı, erinç.", example: "Ekransız geçirilen akşamlar aileye huzur katar.", level: "kids" },
-      { word: "İLHAMA", type: "isim", category: "Zihin", hint: "Esin (bu kelimeye dikkat: doğru kökü Esin'in eş anlamlısı).", meaning: "Esin, gönle doğan yaratıcı düşünce.", example: "Doğa yürüyüşü birçok sanatçıya ilham verir.", level: "normal", overrideWord: "İLHAM" },
-      { word: "AZİM", type: "isim", category: "Başarı", hint: "Bir işteki engelleri yenme kararlılığı.", meaning: "Bir işteki engelleri yenme kararlılığı, kesin karar.", example: "Azimle çalışan kişi hedefine mutlaka ulaşır.", level: "kids" },
-      { word: "SÜKUNET", type: "isim", category: "Duygu", hint: "Dinginlik, durgunluk, sessizlik, iç huzur.", meaning: "Dinginlik, durgunluk, sessizlik, rahatlık.", example: "Ormanın sükuneti insana derin bir rahatlama verir.", level: "normal" },
-      { word: "ÖZGÜVEN", type: "isim", category: "Karakter", hint: "İnsanın kendine güvenme duygusu.", meaning: "İnsanın kendine güvenme duygusu.", example: "Küçük hedefleri başarmak özgüveni güçlendirir.", level: "kids" },
-      { word: "DİSİPLİN", type: "isim", category: "Başarı", hint: "Bir topluluğun veya kişinin kurallara uyma düzeni, özdenetim.", meaning: "Bir topluluğun yasalarına ve düzenle ilgili yazılı veya yazısız kurallarına titizlikle ve özenle uyması durumu; sıkı düzen.", example: "Günlük disiplin dijital dengeyi korumayı kolaylaştırır.", level: "normal" },
-      { word: "SAMİMİYET", type: "isim", category: "Değerler", hint: "İçtenlik, gönülden bağlılık.", meaning: "İçtenlik, gönülden bağlılık, candanlık.", example: "Yüz yüze sohbetlerdeki samimiyet ekranlarda hissedilmez.", level: "kids" },
-      { word: "TECRÜBE", type: "isim", category: "Gelişim", hint: "Bir kimsenin belli bir sürede veya hayat boyu edindiği bilgilerin tamamı, deneyim.", meaning: "Bir kimsenin belli bir sürede veya hayat boyu edindiği bilgilerin tamamı, deneyim, görgü.", example: "Her hata yeni bir tecrübe kazandırır.", level: "kids" },
-      { word: "MANTIK", type: "isim", category: "Zihin", hint: "Doğru düşünme sanatı ve bilimi.", meaning: "Doğru düşünme sanatı ve bilimi; tutarlı ve akla uygun çıkarım yapma.", example: "Sorunları mantık çerçevesinde değerlendirmek gerekir.", level: "kids" },
-      { word: "KÜLTÜR", type: "isim", category: "Toplum", hint: "Tarihsel, toplumsal gelişme süreci içinde yaratılan bütün maddi ve manevi değerler.", meaning: "Tarihsel, toplumsal gelişme süreci içinde yaratılan bütün maddi ve manevi değerler ile bunları yaratmada ve sonraki nesillere iletmede kullanılan araçların bütünü; ekin.", example: "Dil, bir milletin kültür taşıyıcısıdır.", level: "kids" },
-      { word: "BELLEK", type: "isim", category: "Zihin", hint: "Yaşananları, öğrenilen konuları, bunların geçmişle ilişkisini bilinçli olarak zihinde saklama gücü, hafıza.", meaning: "Yaşananları, öğrenilen konuları, bunların geçmişle ilişkisini bilinçli olarak zihinde saklama gücü; dağarcık, akıl, hafıza.", example: "Kelime oyunları belleği canlı ve güçlü tutar.", level: "kids" }
-    ].map(item => ({ ...item, word: item.overrideWord || item.word }));
+      // DOĞA & ÇEVRE
+      { word: 'EKOSİSTEM', cat: 'Doğa', type: 'İsim', meaning: 'Belirli bir alanda bulunan canlılar ile bunları saran cansız çevrelerin karşılıklı ilişkileriyle oluşan bütün.', example: 'Orman ekosistemi yağmurla yeniden canlandı.', level: 'normal' },
+      { word: 'FİDAN', cat: 'Doğa', type: 'İsim', meaning: 'Yeni yetişen ağaç veya ağaççık.', example: 'Bugün odaklanarak ormanıma bir fidan daha diktim.', level: 'both' },
+      { word: 'KAVŞAK', cat: 'Ulaşım', type: 'İsim', meaning: 'Yolların kesiştiği veya birleştiği yer.', example: 'Ana kavşaktan sağa dönerek parka ulaştık.', level: 'both' },
+      { word: 'BİRİKİM', cat: 'Genel', type: 'İsim', meaning: 'Zamanla elde edilip bir araya getirilen bilgi, deneyim veya varlık.', example: 'Her gün 15 dakikalık okuma büyük bir birikim sağlar.', level: 'normal' },
+      { word: 'ÖZVERİ', cat: 'Değerler', type: 'İsim', meaning: 'Bir amaç uğruna kendi çıkarlarından vazgeçme, fedakârlık.', example: 'Ailesi için büyük bir özveriyle çalıştı.', level: 'normal' },
+      { word: 'HOŞGÖRÜ', cat: 'Değerler', type: 'İsim', meaning: 'Her şeyi anlayışla karşılayarak olabildiği kadar hoş görme durumu, müsamaha.', example: 'Farklılıklara hoşgörü göstermek huzuru artırır.', level: 'both' },
+      { word: 'MİZAH', cat: 'Sanat', type: 'İsim', meaning: 'Gerçeğin güldürücü yanlarını ortaya çıkaran sanat türü.', example: 'İnce bir mizah anlayışı ortamı yumuşattı.', level: 'normal' },
+      { word: 'SERÜVEN', cat: 'Edebiyat', type: 'İsim', meaning: 'Baştan geçen ilginç olaylar zinciri, macera.', example: 'Kitaptaki deniz serüveni beni çok etkiledi.', level: 'both' },
+      { word: 'YADİGAR', cat: 'Kültür', type: 'İsim', meaning: 'Bir kimseyi veya bir olayı hatırlatan nesne veya kimse, hatıra.', example: 'Bu eski saat dedemden kalan en değerli yadigardır.', level: 'normal' },
+      { word: 'ZANAAT', cat: 'Kültür', type: 'İsim', meaning: 'İnsanların maddeye dayanan gereksinimlerini karşılamak için yapılan, öğrenimle birlikte deneyim ve ustalık gerektiren iş.', example: 'Çinicilik sabır isteyen köklü bir zanaattır.', level: 'normal' },
+      { word: 'DÜŞÜNCE', cat: 'Felsefe', type: 'İsim', meaning: 'Düşünme sonucu varılan görüş, fikir.', example: 'Yeni düşünce üretmek için ekrandan uzaklaşmak gerekir.', level: 'both' },
+      { word: 'BİLİNÇ', cat: 'Psikoloji', type: 'İsim', meaning: 'İnsanın kendisini ve çevresini tanıma yeteneği, şuur.', example: 'Dijital bilinç kazanmak yaşam kalitesini artırır.', level: 'normal' },
+      { word: 'GÖKYÜZÜ', cat: 'Doğa', type: 'İsim', meaning: 'Üzerinde gök cisimlerinin hareket ettiği ve yeryüzünden kubbe gibi görünen boşluk.', example: 'Gece gökyüzünde yıldızlar pırıl pırıldı.', level: 'both' },
+      { word: 'İLHAM', cat: 'Sanat', type: 'İsim', meaning: 'Etkilenme, çağrışım veya içe doğma ile akla gelen yaratıcı duygu, esin.', example: 'Doğa yürüyüşü bana yeni bir proje için ilham verdi.', level: 'both' },
+      { word: 'MELTEM', cat: 'Doğa', type: 'İsim', meaning: 'Yazın karadan denize veya denizden karaya doğru esen hafif rüzgâr.', example: 'Akşamüstü esen serin meltem içimizi ferahlattı.', level: 'both' },
+      { word: 'ŞAFAK', cat: 'Zaman', type: 'İsim', meaning: 'Güneş doğmadan az önce beliren aydınlık.', example: 'Şafak vakti yola çıkıp manzarayı izledik.', level: 'both' },
+      { word: 'ALACAKARANLIK', cat: 'Zaman', type: 'İsim', meaning: 'Güneş battıktan sonraki veya doğmadan önceki yarı aydınlık zaman.', example: 'Alacakaranlıkta orman sessizleşti.', level: 'normal' },
+      { word: 'YANKI', cat: 'Bilim', type: 'İsim', meaning: 'Sesin bir engele çarpıp geri dönmesiyle duyulan ikinci ses, eko.', example: 'Vadi boyunca sesimizin yankısı dolaştı.', level: 'both' },
+      { word: 'KAVRAM', cat: 'Eğitim', type: 'İsim', meaning: 'Bir nesnenin veya düşüncenin zihindeki soyut ve genel tasarımı.', example: 'Zaman yönetimi kavramını günlük hayatımıza uyguladık.', level: 'normal' },
+      { word: 'ÜSLUP', cat: 'Edebiyat', type: 'İsim', meaning: 'Sanatçının görüş, duyuş, anlayış ve anlatıştaki özelliği veya bir türün kendine özgü anlatım biçimi.', example: 'Yazarın sade ve akıcı üslubu okuru içine çekiyor.', level: 'normal' },
+      { word: 'DİYALOG', cat: 'İletişim', type: 'İsim', meaning: 'Karşılıklı konuşma; anlaşma ve uyum içinde görüşme.', example: 'Aile içi sağlıklı diyalog sorunları kolayca çözer.', level: 'both' },
+      { word: 'GİRİŞİM', cat: 'Genel', type: 'İsim', meaning: 'Bir işe başlama, teşebbüs.', example: 'Ekran süresini azaltma girişimimiz harika sonuç verdi.', level: 'normal' },
+      { word: 'ÖZGÜVEN', cat: 'Psikoloji', type: 'İsim', meaning: 'İnsanın kendisine güvenme duygusu.', example: 'Başarılan küçük hedefler özgüveni güçlendirir.', level: 'both' },
+      { word: 'SİMETRİ', cat: 'Sanat', type: 'İsim', meaning: 'Bir eksene göre iki yanın birbirine eşit ve düzenli olma durumu, bakışım.', example: 'Kilim motiflerindeki simetri göz alıcıydı.', level: 'both' },
+      { word: 'KÜLTÜR', cat: 'Toplum', type: 'İsim', meaning: 'Tarihsel, toplumsal gelişme süreci içinde yaratılan bütün maddi ve manevi değerler.', example: 'Kitap okumak genel kültürümüzü geliştirir.', level: 'both' },
+      { word: 'PUSULA', cat: 'Keşif', type: 'İsim', meaning: 'Yön bulmaya yarayan, mıknatıslı iğnesi olan araç.', example: 'İyi alışkanlıklar hayatımızın pusulasıdır.', level: 'both' },
+      { word: 'SÜREKLİLİK', cat: 'Genel', type: 'İsim', meaning: 'Kesintisiz olarak devam etme durumu, devamlılık.', example: 'Başarıda asıl sır çalışma sürekliliğidir.', level: 'normal' },
+      { word: 'ÇEŞİTLİLİK', cat: 'Doğa', type: 'İsim', meaning: 'Türlü ve farklı olma durumu.', example: 'Ormandaki bitki çeşitliliği herkesi hayran bıraktı.', level: 'normal' },
+      { word: 'İSTİKRAR', cat: 'Genel', type: 'İsim', meaning: 'Denge, kararlılık ve düzenlilik durumu.', example: 'Odaklanma saatlerinde istikrar sağladı.', level: 'normal' },
+      { word: 'VİCDAN', cat: 'Değerler', type: 'İsim', meaning: 'Kişiyi kendi davranışları hakkında bir yargıda bulunmaya iten içsel duygu.', example: 'İç huzuru için vicdanının sesini dinlemelisin.', level: 'normal' },
+      { word: 'SADAKAT', cat: 'Değerler', type: 'İsim', meaning: 'İçten bağlılık, vefa.', example: 'Dostluğun temeli karşılıklı sadakat ve güvendir.', level: 'both' },
+      { word: 'ZİHİN', cat: 'Psikoloji', type: 'İsim', meaning: 'Canlının duygu ve davranışlar dışındaki ruhsal süreç ve etkinliklerinin bütünü.', example: 'Kısa molalar zihni tazeler.', level: 'both' },
+      { word: 'MOLA', cat: 'Günlük', type: 'İsim', meaning: 'Yorgunluğu gidermek için işe veya yolculuğa verilen kısa ara.', example: 'Her kırk beş dakikada bir beş dakika mola veriyorum.', level: 'both' },
+      { word: 'DENGE', cat: 'Yaşam', type: 'İsim', meaning: 'Bir nesnenin veya kişinin devrilmeden durma durumu; ölçülülük.', example: 'Ekran ve gerçek dünya arasında denge kurmak önemlidir.', level: 'both' },
+      { word: 'YAPRAK', cat: 'Doğa', type: 'İsim', meaning: 'Bitkilerin solunum ve özümleme görevini yapan yeşil bölümü.', example: 'Sonbaharda dökülen yapraklar toprağı örttü.', level: 'both' },
+      { word: 'YAĞMUR', cat: 'Doğa', type: 'İsim', meaning: 'Atmosferdeki su buharının yoğunlaşarak damlalar hâlinde yeryüzüne düşmesi.', example: 'Yağmur sonrası toprak kokusu çok güzeldir.', level: 'both' },
+      { word: 'GÜNEŞ', cat: 'Uzay', type: 'İsim', meaning: 'Dünyamıza ısı ve ışık veren yıldız.', example: 'Sabah güneşin ilk ışıklarıyla uyandık.', level: 'both' },
+      { word: 'DOSTLUK', cat: 'Değerler', type: 'İsim', meaning: 'Dost olma durumu, yakın ve samimi arkadaşlık.', example: 'Gerçek dostluk zor günlerde belli olur.', level: 'both' },
+      { word: 'SEVİNC', cat: 'Duygu', type: 'İsim', meaning: 'İstenen veya hoşa giden bir şeyin olmasıyla duyulan coşku.', example: 'Başarı haberi evde büyük bir sevinç yarattı.', level: 'both' },
+      { word: 'SABIR', cat: 'Değerler', type: 'İsim', meaning: 'Acı, yoksulluk, haksızlık vb. üzücü durumlar karşısında ses çıkarmadan onların geçmesini bekleme erdemi.', example: 'Büyük işler sabır ve emek ister.', level: 'both' },
+      { word: 'UMUT', cat: 'Duygu', type: 'İsim', meaning: 'Ummaktan doğan güven duygusu, ümit.', example: 'Her yeni gün beraberinde yeni bir umut getirir.', level: 'both' },
+      { word: 'NEŞE', cat: 'Duygu', type: 'İsim', meaning: 'Mutluluktan doğan ve dışa vurulan sevinç.', example: 'Çocukların neşesi tüm sokağı doldurdu.', level: 'both' },
+      { word: 'HUZUR', cat: 'Duygu', type: 'İsim', meaning: 'Dirlik, baş dinçliği, gönül rahatlığı.', example: 'Sessiz bir ormanda yürümek insana huzur verir.', level: 'both' },
+      { word: 'EMEK', cat: 'Değerler', type: 'İsim', meaning: 'Bir işin yapılması için harcanan beden ve kafa gücü.', example: 'Verilen her emek bir gün mutlaka karşılığını bulur.', level: 'both' },
+      { word: 'İMECE', cat: 'Kültür', type: 'İsim', meaning: 'Birçok kimsenin toplanıp el birliğiyle bir işi görmesi.', example: 'Köydeki tüm yollar imece usulüyle temizlendi.', level: 'normal' },
+      { word: 'TEBESSÜM', cat: 'Duygu', type: 'İsim', meaning: 'Gülümseme.', example: 'İçten bir tebessüm en güzel merhabadır.', level: 'both' },
+      { word: 'İÇTENLİK', cat: 'Değerler', type: 'İsim', meaning: 'Samimi olma durumu.', example: 'Konuşmasındaki içtenlik hepimize güven verdi.', level: 'normal' },
+      { word: 'MİSAFİR', cat: 'Kültür', type: 'İsim', meaning: 'Bir yere veya birinin evine kısa bir süre kalmak için gelen kimse, konuk.', example: 'Gelen misafirlere taze çay ikram ettik.', level: 'both' },
+      { word: 'BEREKET', cat: 'Kültür', type: 'İsim', meaning: 'Bolluk, gürlük, verimlilik.', example: 'Bu yıl yağmurlar sayesinde toprağa bereket geldi.', level: 'both' },
+      { word: 'KANAAT', cat: 'Değerler', type: 'İsim', meaning: 'Elindekinden hoşnut olma durumu, yetinme.', example: 'Aza kanaat etmeyen çoğu bulamaz.', level: 'normal' },
+      { word: 'YAZILIM', cat: 'Teknoloji', type: 'İsim', meaning: 'Bir bilgisayarda donanıma hayat veren programların bütünü.', example: 'Kendi mobil yazılımını geliştirmek için çalıştı.', level: 'normal' },
+      { word: 'ALGORİTMA', cat: 'Teknoloji', type: 'İsim', meaning: 'Bir problemi çözmek için izlenecek düzenli ve mantıklı adımlar dizisi.', example: 'Oyun için yeni bir algoritma tasarladı.', level: 'normal' },
+      { word: 'KÜTÜPHANE', cat: 'Eğitim', type: 'İsim', meaning: 'Belirli bir düzene göre toplanmış kitap ve benzeri kaynakların bulunduğu yer.', example: 'Sessiz çalışmak için kütüphaneye gitti.', level: 'both' },
+      { word: 'ANSİKLOPEDİ', cat: 'Eğitim', type: 'İsim', meaning: 'Bilim ve sanat dallarının bütününü alfabetik sırayla inceleyen kapsamlı başvuru eseri.', example: 'Ödevi için kalın bir ansiklopediden bilgi topladı.', level: 'normal' },
+      { word: 'BİYOLOJİ', cat: 'Bilim', type: 'İsim', meaning: 'Canlıların yapısını, işlevlerini ve yaşam biçimlerini inceleyen bilim dalı.', example: 'Biyoloji dersinde bitkilerin fotosentezini öğrendik.', level: 'normal' },
+      { word: 'COĞRAFYA', cat: 'Bilim', type: 'İsim', meaning: 'Yeryüzünü fiziksel, ekonomik ve beşeri yönlerden inceleyen bilim dalı.', example: 'Türkiye’nin coğrafyası dört mevsimi yaşatır.', level: 'normal' },
+      { word: 'TELESKOP', cat: 'Bilim', type: 'İsim', meaning: 'Uzaktaki gök cisimlerini yaklaştırıp büyütmeye yarayan optik araç.', example: 'Teleskopla Ay’ın kraterlerini inceledik.', level: 'both' },
+      { word: 'MİKROSKOP', cat: 'Bilim', type: 'İsim', meaning: 'Çıplak gözle görülemeyen çok küçük cisimleri büyütmeye yarayan araç.', example: 'Laboratuvarda mikroskopla hücrelere baktık.', level: 'both' },
+      { word: 'ATMOSFER', cat: 'Bilim', type: 'İsim', meaning: 'Yeryüzünü veya bir gök cismini saran gaz tabakası, havayuvarı.', example: 'Atmosfer bizi zararlı ışınlardan korur.', level: 'normal' },
+      { word: 'FOTOSENTEZ', cat: 'Bilim', type: 'İsim', meaning: 'Yeşil bitkilerin güneş ışığı yardımıyla kendi besinini üretmesi olayı.', example: 'Ağaçlar fotosentez yaparak oksijen üretir.', level: 'normal' },
+      { word: 'ÇIĞLIK', cat: 'Duygu', type: 'İsim', meaning: 'Korku, acı veya aşırı sevinçten doğan yüksek ve ince ses.', example: 'Kaledeki gol sonrası stadyumdan sevinç çığlığı yükseldi.', level: 'both' },
+      { word: 'BÜTÜN', cat: 'Genel', type: 'İsim', meaning: 'Eksiksiz, parçalanmamış olan, tam.', example: 'Parçalar birleşince güzel bir bütün oluşturdu.', level: 'both' },
+      { word: 'AŞAMA', cat: 'Genel', type: 'İsim', meaning: 'Bir gelişmede erişilen evre, safha, merhale.', example: 'Projemizde en zor aşamayı başarıyla geçtik.', level: 'normal' },
+      { word: 'BAĞLAM', cat: 'Edebiyat', type: 'İsim', meaning: 'Bir sözün, olayın veya düşüncenin içinde yer aldığı çevre, durum.', example: 'Kelimenin anlamını cümledeki bağlamdan çıkardık.', level: 'normal' },
+      { word: 'YÖNTEM', cat: 'Eğitim', type: 'İsim', meaning: 'Bir amaca ulaşmak için izlenen düzenli yol, metot.', example: 'Not alarak çalışmak çok etkili bir yöntemdir.', level: 'normal' },
+      { word: 'KAYNAK', cat: 'Genel', type: 'İsim', meaning: 'Bir suyun çıktığı yer; bir bilginin alındığı eser.', example: 'Güvenilir kaynaklardan araştırma yapmak gerekir.', level: 'both' },
+      { word: 'ŞİİR', cat: 'Edebiyat', type: 'İsim', meaning: 'Zengin sembollerle, ritimli sözlerle ve ses uyumuyla ortaya konan edebi anlatım biçimi.', example: 'Akşamüstü defterine kısa bir şiir yazdı.', level: 'both' },
+      { word: 'ROMAN', cat: 'Edebiyat', type: 'İsim', meaning: 'İnsanın veya çevrenin karakterlerini, göreneklerini inceleyen, serüvenlerini anlatan uzun edebi eser.', example: 'Bu hafta sonu sürükleyici bir roman bitirdim.', level: 'both' },
+      { word: 'ÖYKÜ', cat: 'Edebiyat', type: 'İsim', meaning: 'Gerçek veya tasarlanmış olayları anlatan kısa yazı türü, hikâye.', example: 'Uyumadan önce bir öykü okumak alışkanlığım oldu.', level: 'both' },
+      { word: 'TİYATRO', cat: 'Sanat', type: 'İsim', meaning: 'Dram, komedi, trajedi gibi edebiyat türlerinin oynandığı yer veya sahne sanatı.', example: 'Hafta sonu ailece tiyatroya gideceğiz.', level: 'both' },
+      { word: 'HEYKEL', cat: 'Sanat', type: 'İsim', meaning: 'Taş, tunç, kil gibi maddelerden yontularak veya kalıba dökülerek yapılan biçim.', example: 'Müzedeki mermer heykel çok etkileyiciydi.', level: 'both' },
+      { word: 'MİMARİ', cat: 'Sanat', type: 'İsim', meaning: 'Yapıların tasarlanması ve inşa edilmesi sanatı ve bilimi.', example: 'Tarihi şehrin mimarisi görenleri büyülüyor.', level: 'normal' },
+      { word: 'EZGİ', cat: 'Müzik', type: 'İsim', meaning: 'Belirli bir kurala göre yaratılan, kulağa hoş gelen ses dizisi, melodi.', example: 'Neyin huzurlu ezgisi odayı doldurdu.', level: 'both' },
+      { word: 'RİTİM', cat: 'Müzik', type: 'İsim', meaning: 'Bir dizede, bir notada vurgu, uzunluk veya ses özelliklerinin düzenli tekrarlanmasından doğan uyum.', example: 'Şarkının neşeli ritmi herkese enerji verdi.', level: 'both' },
+      { word: 'TUVAL', cat: 'Sanat', type: 'İsim', meaning: 'Üzerine yağlı boya resim yapılan gerilmiş kumaş.', example: 'Ressam boş tuvalin karşısına geçip fırçasını aldı.', level: 'both' },
+      { word: 'PALET', cat: 'Sanat', type: 'İsim', meaning: 'Ressamların boyaları karıştırdığı düz levha.', example: 'Paletindeki canlı renklerle bir orman çizdi.', level: 'both' },
+      { word: 'KÖPRÜ', cat: 'Ulaşım', type: 'İsim', meaning: 'Herhangi bir engelle ayrılmış iki yakayı birbirine bağlayan yapı.', example: 'Taş köprü yüzyıllardır nehri ikiye bağlar.', level: 'both' },
+      { word: 'SAHİL', cat: 'Doğa', type: 'İsim', meaning: 'Deniz, göl veya akarsu kenarındaki kara parçası, kıyı.', example: 'Akşam serinliğinde sahil boyunca yürüdük.', level: 'both' },
+      { word: 'YAYLA', cat: 'Doğa', type: 'İsim', meaning: 'Akarsularla derin olarak yarılmış, yüksek ve geniş düzlük.', example: 'Yazın sıcaktan kaçıp serin yaylaya çıktık.', level: 'both' },
+      { word: 'ŞELALE', cat: 'Doğa', type: 'İsim', meaning: 'Büyük çağlayan.', example: 'Dağın yamacındaki şelale bembeyaz köpüklerle akıyordu.', level: 'both' },
+      { word: 'VADİ', cat: 'Doğa', type: 'İsim', meaning: 'İki dağ arasındaki çukurluk veya akarsu yatağı.', example: 'Yeşil vadi boyunca kuş sesleri yankılanıyordu.', level: 'both' },
+      { word: 'ORMAN', cat: 'Doğa', type: 'İsim', meaning: 'Ağaçlarla örtülü geniş alan.', example: 'Temiz hava almak için ormana gittik.', level: 'both' },
+      { word: 'YAMAÇ', cat: 'Doğa', type: 'İsim', meaning: 'Dağın veya tepenin herhangi bir yanı.', example: 'Tepenin yamacında rengârenk çiçekler açmıştı.', level: 'both' },
+      { word: 'DORUK', cat: 'Doğa', type: 'İsim', meaning: 'Dağın veya tepenin en yüksek noktası, zirve.', example: 'Uzun tırmanışın ardından dağın doruğuna ulaştık.', level: 'both' },
+      { word: 'ZİRVE', cat: 'Doğa', type: 'İsim', meaning: 'Bir şeyin en yüksek noktası, tepe, doruk.', example: 'Disiplinli çalışma onu başarının zirvesine taşıdı.', level: 'both' },
+      { word: 'UFUK', cat: 'Doğa', type: 'İsim', meaning: 'Düz arazide veya açık denizde gökle yerin birleşir gibi göründüğü yer.', example: 'Güneş ufuk çizgisinin ardından yavaşça battı.', level: 'both' },
+      { word: 'MEVSİM', cat: 'Doğa', type: 'İsim', meaning: 'Yılın, güneşten ısı ve ışık alma süresine bağlı dört bölümünden her biri.', example: 'En sevdiğim mevsim yaprakların sarardığı sonbahardır.', level: 'both' },
+      { word: 'BAHAR', cat: 'Doğa', type: 'İsim', meaning: 'Kışla yaz arasındaki doğanın canlandığı mevsim.', example: 'Bahar gelince ağaçlar pembe çiçekler açtı.', level: 'both' },
+      { word: 'KIRAĞI', cat: 'Doğa', type: 'İsim', meaning: 'Soğuk havalarda yerdeki nesneler üzerinde ince buz tabakası oluşturan donmuş çiy.', example: 'Sabah uyandığımızda çimenlerin üzeri kırağı tutmuştu.', level: 'normal' },
+      { word: 'GÖKKUŞAĞI', cat: 'Doğa', type: 'İsim', meaning: 'Yağmurdan sonra güneş açtığında gökyüzünde beliren yedi renkli yay.', example: 'Yağmur diner dinmez gökyüzünde bir gökkuşağı belirdi.', level: 'both' },
+      { word: 'ÇIĞ', cat: 'Doğa', type: 'İsim', meaning: 'Dağın bir noktasından kopup yuvarlanan büyük kar kütlesi.', example: 'Yüksek kesimlerde çığ tehlikesine karşı uyarı yapıldı.', level: 'both' },
+      { word: 'DEPREM', cat: 'Doğa', type: 'İsim', meaning: 'Yerkabuğundaki kırılmalar nedeniyle oluşan sarsıntı, zelzele.', example: 'Deprem çantamızı her zaman hazır tutmalıyız.', level: 'both' },
+      { word: 'VOLKAN', cat: 'Doğa', type: 'İsim', meaning: 'Yanardağ.', example: 'Belgeselde aktif bir volkanın lavlarını izledik.', level: 'both' },
+      { word: 'MAĞARA', cat: 'Doğa', type: 'İsim', meaning: 'Bir yamacın veya kaya kütlesinin içine doğru uzanan doğal oyuk.', example: 'Sarkıt ve dikitlerle dolu mağarayı gezdik.', level: 'both' },
+      { word: 'OKYANUS', cat: 'Doğa', type: 'İsim', meaning: 'Kıtaları birbirinden ayıran çok büyük deniz.', example: 'Balinalar derin okyanus sularında yaşar.', level: 'both' },
+      { word: 'KITA', cat: 'Coğrafya', type: 'İsim', meaning: 'Yeryüzündeki büyük kara parçalarından her biri, anakara.', example: 'Dünyada yedi farklı kıta bulunmaktadır.', level: 'both' },
+      { word: 'YARIMADA', cat: 'Coğrafya', type: 'İsim', meaning: 'Üç tarafı sularla çevrili, bir tarafı karaya bağlı kara parçası.', example: 'Anadolu tarihi bir yarımadadır.', level: 'both' },
+      { word: 'BOĞAZ', cat: 'Coğrafya', type: 'İsim', meaning: 'İki denizi birleştiren dar su geçidi.', example: 'Vapur boğazın serin sularında ilerliyordu.', level: 'both' },
+      { word: 'KÖRFEZ', cat: 'Coğrafya', type: 'İsim', meaning: 'Denizin karaya doğru sokulduğu büyük girinti.', example: 'Gemi fırtınadan korunmak için körfeze sığındı.', level: 'both' },
+      { word: 'İKLİM', cat: 'Coğrafya', type: 'İsim', meaning: 'Bir yerde uzun bir süre boyunca gözlemlenen hava koşullarının ortalaması.', example: 'Akdeniz ikliminde yazlar sıcak ve kurak geçer.', level: 'both' },
+      { word: 'ÇEŞME', cat: 'Kültür', type: 'İsim', meaning: 'Genellikle herkesin yararlanması için yapılan su akıtma yapısı.', example: 'Yol kenarındaki tarihi çeşmeden buz gibi su içtik.', level: 'both' },
+      { word: 'SEBİL', cat: 'Kültür', type: 'İsim', meaning: 'Karşılıksız olarak su dağıtılan hayır yapısı.', example: 'Meydandaki taş sebil eski mimarinin güzel bir örneğidir.', level: 'normal' },
+      { word: 'KERVANSARAY', cat: 'Tarih', type: 'İsim', meaning: 'Eskiden kervanların konaklaması için yollar üzerinde yapılan büyük han.', example: 'İpek Yolu üzerindeki kervansaray restore edildi.', level: 'normal' },
+      { word: 'BEDESTEN', cat: 'Tarih', type: 'İsim', meaning: 'Değerli eşyaların alınıp satıldığı, genellikle kubbeli tarihi kapalı çarşı.', example: 'Tarihi bedestende el emeği halılar sergileniyordu.', level: 'normal' },
+      { word: 'SAAT KULESİ', cat: 'Tarih', type: 'İsim', meaning: 'Şehir meydanlarında bulunan ve zamanı gösteren yüksek kule.', example: 'Buluşma noktamız meydandaki tarihi saat kulesiydi.', level: 'both' },
+      { word: 'FENER', cat: 'Denizcilik', type: 'İsim', meaning: 'Denizcilere yol gösteren ışıklı kule veya taşınabilir ışık kaynağı.', example: 'Fırtınalı gecede deniz feneri gemilere yol gösterdi.', level: 'both' },
+      { word: 'LİMAN', cat: 'Denizcilik', type: 'İsim', meaning: 'Gemilerin barındığı, yük alıp boşalttığı korunaklı kıyı.', example: 'Balıkçı tekneleri gün batımında limana döndü.', level: 'both' },
+      { word: 'MİNERAL', cat: 'Bilim', type: 'İsim', meaning: 'Doğada kendiliğinden oluşan, belirli bir kimyasal bileşimi olan katı madde.', example: 'İçtiğimiz kaynak suyu zengin mineral içeriyor.', level: 'normal' },
+      { word: 'KRİSTAL', cat: 'Bilim', type: 'İsim', meaning: 'Düzenli geometrik yüzeylere sahip katı cisim, billur.', example: 'Kar taneleri birbirinden eşsiz birer kristaldir.', level: 'both' },
+      { word: 'FOSİL', cat: 'Bilim', type: 'İsim', meaning: 'Eski jeolojik devirlerde yaşamış canlıların taşlaşmış kalıntısı.', example: 'Müzede milyonlarca yıllık bir yaprak fosili gördük.', level: 'normal' },
+      { word: 'GALAKSİ', cat: 'Uzay', type: 'İsim', meaning: 'Milyarlarca yıldız, gaz ve toz bulutundan oluşan gökada.', example: 'Samanyolu bizim içinde bulunduğumuz galaksidir.', level: 'both' },
+      { word: 'GEZEGEN', cat: 'Uzay', type: 'İsim', meaning: 'Bir yıldızın çevresinde belirli bir yörüngede dönen gök cismi.', example: 'Satürn halkalarıyla tanınan güzel bir gezegendir.', level: 'both' },
+      { word: 'YÖRÜNGE', cat: 'Uzay', type: 'İsim', meaning: 'Bir gök cisminin başka bir cisim çevresinde izlediği yol.', example: 'Dünya, Güneş’in etrafındaki yörüngesinde döner.', level: 'normal' },
+      { word: 'KOMET', cat: 'Uzay', type: 'İsim', meaning: 'Kuyruklu yıldız.', example: 'Gökbilimciler yeni bir komet keşfetti.', level: 'normal' },
+      { word: 'UYDU', cat: 'Uzay', type: 'İsim', meaning: 'Bir gezegenin çevresinde dönen doğal veya yapay gök cismi.', example: 'Ay, Dünya’nın tek doğal uydusudur.', level: 'both' },
+      { word: 'DEFTER', cat: 'Eğitim', type: 'İsim', meaning: 'Yazı yazmak için bir araya getirilip tutturulmuş kâğıt yaprakları.', example: 'Günlük planlarımı küçük not defterime yazıyorum.', level: 'both' },
+      { word: 'SÖZLÜK', cat: 'Eğitim', type: 'İsim', meaning: 'Bir dilin bütün veya belli bir çağda kullanılmış kelimelerini alfabetik olarak açıklayan eser.', example: 'Bilmediğim kelimenin anlamını sözlükten baktım.', level: 'both' },
+      { word: 'HARİTA', cat: 'Coğrafya', type: 'İsim', meaning: 'Yeryüzünün tümünün veya bir bölümünün belirli bir ölçekle düzlem üzerine çizimi.', example: 'Yürüyüş rotamızı eski bir harita üzerinden belirledik.', level: 'both' },
+      { word: 'GÜNLÜK', cat: 'Edebiyat', type: 'İsim', meaning: 'Günü gününe tutulan anı ve düşünce yazısı, günce.', example: 'Her akşam yatmadan önce günlüğüne birkaç satır yazar.', level: 'both' },
+      { word: 'MASAL', cat: 'Edebiyat', type: 'İsim', meaning: 'Genellikle olağanüstü olayları ve kahramanları anlatan sözlü edebiyat türü.', example: 'Büyükannem bize eski Anadolu masalları anlatırdı.', level: 'both' },
+      { word: 'DESTAN', cat: 'Edebiyat', type: 'İsim', meaning: 'Tarih öncesi milletleri derinden etkileyen olayları anlatan uzun manzum eser.', example: 'Edebiyat dersinde milli destanlarımızı inceledik.', level: 'normal' },
+      { word: 'ATASÖZÜ', cat: 'Edebiyat', type: 'İsim', meaning: 'Uzun deneyimlere dayanarak söylenmiş ve halka mal olmuş öğüt verici özlü söz.', example: 'Damlaya damlaya göl olur en bilinen atasözlerinden biridir.', level: 'both' },
+      { word: 'DEYİM', cat: 'Edebiyat', type: 'İsim', meaning: 'Genellikle gerçek anlamından ayrı bir anlam taşıyan kalıplaşmış söz öbeği.', example: 'Konuşmasında birbirinden güzel deyimler kullandı.', level: 'both' },
+      { word: 'SAĞLIK', cat: 'Yaşam', type: 'İsim', meaning: 'Bireyin fiziksel, zihinsel ve sosyal yönlerden tam bir iyilik hâli.', example: 'Düzenli uyku ve spor sağlık için çok önemlidir.', level: 'both' },
+      { word: 'EGZERSİZ', cat: 'Yaşam', type: 'İsim', meaning: 'Bedeni güçlendirmek için yapılan düzenli hareket, alıştırma.', example: 'Her sabah on beş dakika esneme egzersizi yapıyorum.', level: 'both' },
+      { word: 'BESLENME', cat: 'Yaşam', type: 'İsim', meaning: 'Canlının yaşamını sürdürmek için gerekli maddeleri alması.', example: 'Dengeli beslenme gün boyu zinde tutar.', level: 'both' },
+      { word: 'VİTAMİN', cat: 'Sağlık', type: 'İsim', meaning: 'Vücudun düzenli çalışması için gerekli olan organik madde.', example: 'Portakal ve kivi bol miktarda C vitamini içerir.', level: 'both' },
+      { word: 'DİNLENME', cat: 'Yaşam', type: 'İsim', meaning: 'Yorgunluğu gidermek için çalışma ve etkinliklere ara verme, istirahat.', example: 'Zihnin verimli çalışması için yeterli dinlenme şarttır.', level: 'both' },
+      { word: 'UYKU', cat: 'Yaşam', type: 'İsim', meaning: 'Dış uyaranlara karşı bilincin kapalı olduğu düzenli dinlenme durumu.', example: 'Kaliteli bir uyku günün enerjisini belirler.', level: 'both' },
+      { word: 'SERAMİK', cat: 'Sanat', type: 'İsim', meaning: 'Yüksek ısıda pişirilmiş topraktan yapılan eşya ve sanat dalı.', example: 'Atölyede kendi seramik fincanımızı yaptık.', level: 'both' },
+      { word: 'EBUR', cat: 'Sanat', type: 'İsim', meaning: 'Kâğıt süsleme sanatında yoğunlaştırılmış su üzerinde boyalarla desen oluşturma sanatı (Ebru).', example: 'Ebru teknesinde lale deseni oluşturmak çok keyifli.', level: 'normal' },
+      { word: 'KALİGRAFİ', cat: 'Sanat', type: 'İsim', meaning: 'Güzel yazı yazma sanatı.', example: 'Davetiye zarflarına kaligrafi ile isimler yazıldı.', level: 'normal' },
+      { word: 'SİNEMA', cat: 'Sanat', type: 'İsim', meaning: 'Görüntüleri bir perdeye yansıtarak oynatma tekniği ve sanatı.', example: 'Klasik Türk sineması filmlerini izlemeyi çok severim.', level: 'both' },
+      { word: 'BELGESEL', cat: 'Sanat', type: 'İsim', meaning: 'Gerçek olayları, doğayı veya bilimsel konuları anlatan film türü.', example: 'Akşam doğa belgeseli izleyerek yeni bilgiler öğrendik.', level: 'both' },
+      { word: 'ÇİNİ', cat: 'Sanat', type: 'İsim', meaning: 'Duvarları kaplayıp süslemek için kullanılan, bir yüzü sırlı ve desenli pişmiş toprak levha.', example: 'İznik çinilerinin turkuaz rengi dünyaca ünlüdür.', level: 'both' },
+      { word: 'KİLİM', cat: 'Kültür', type: 'İsim', meaning: 'Döşeme, duvar vb. yerlere serilen, tüysüz, desenli dokuma.', example: 'Salona el dokuması yün bir kilim serdik.', level: 'both' },
+      { word: 'BAKIRCILIK', cat: 'Kültür', type: 'İsim', meaning: 'Bakırı döverek veya işleyerek kap kacak yapma zanaatı.', example: 'Eski çarşıda bakırcılık hâlâ yaşatılıyor.', level: 'normal' },
+      { word: 'BAĞLAMA', cat: 'Müzik', type: 'İsim', meaning: 'Türk halk müziğinde yaygın olarak kullanılan telli çalgı, saz.', example: 'Akşamları bağlama çalarak yorgunluğunu atar.', level: 'both' },
+      { word: 'KEMENÇE', cat: 'Müzik', type: 'İsim', meaning: 'Özellikle Karadeniz bölgesinde çalınan üç telli yaylı çalgı.', example: 'Şenlikte kemençe sesiyle horon tepildi.', level: 'both' },
+      { word: 'ZURNA', cat: 'Müzik', type: 'İsim', meaning: 'Yüksek sesli, üflemeli geleneksel çalgı.', example: 'Düğün alanında davul ve zurna çalıyordu.', level: 'both' },
+      { word: 'KAVAL', cat: 'Müzik', type: 'İsim', meaning: 'Genellikle çobanların çaldığı üflemeli halk çalgısı.', example: 'Yayladan gelen kaval sesi çok huzurluydu.', level: 'both' },
+      { word: 'SATRANÇ', cat: 'Oyun', type: 'İsim', meaning: 'İki kişi arasında 64 karelik tahta üzerinde taşlarla oynanan strateji oyunu.', example: 'Satranç oynamak odaklanmayı ve sabrı geliştirir.', level: 'both' },
+      { word: 'MANCALA', cat: 'Oyun', type: 'İsim', meaning: 'Köklü bir geçmişe sahip, taşlarla ve çukurlarla oynanan geleneksel zekâ oyunu (Mangala).', example: 'Çocuklarla akşam mangala oynayarak eğlendik.', level: 'both' },
+      { word: 'BİSİKLET', cat: 'Spor', type: 'İsim', meaning: 'Pedal gücüyle ilerleyen iki tekerlekli araç.', example: 'Hafta sonu parkta bisiklet sürdük.', level: 'both' },
+      { word: 'YÜZME', cat: 'Spor', type: 'İsim', meaning: 'Vücut hareketleriyle suda ilerleme sporu.', example: 'Yüzme tüm kasları çalıştıran harika bir spordur.', level: 'both' },
+      { word: 'OKÇULUK', cat: 'Spor', type: 'İsim', meaning: 'Yay ve ok kullanarak hedefi vurma sporu.', example: 'Geleneksel okçuluk yüksek dikkat gerektirir.', level: 'both' },
+      { word: 'DAĞCILIK', cat: 'Spor', type: 'İsim', meaning: 'Dağlara tırmanma ve doğa yürüyüşü sporu.', example: 'Dağcılık kulübüyle hafta sonu kampa gittik.', level: 'normal' }
+    ];
+
+    // EBRU ve MANGALA yazım düzeltmesi
+    TDK_WORD_BANK.forEach(item => {
+      if (item.word === 'EBUR') { item.word = 'EBRU'; }
+      if (item.word === 'MANCALA') { item.word = 'MANGALA'; }
+      if (item.word === 'SEVİNC') { item.word = 'SEVİNÇ'; }
+      if (item.word === 'SAAT KULESİ') { item.word = 'KULE'; item.meaning = 'Yüksek ve genellikle silindir veya prizma biçiminde yapı.'; item.example = 'Tarihi kule şehrin simgesi olmuştu.'; }
+    });
 
     let tdkTimerInterval = null;
     let tdkTimeLeft = 60;
     let tdkMaxTime = 60;
     let tdkScore = 0;
     let tdkStreak = 0;
-    let tdkSolvedCount = 0;
     let tdkCurrentItem = null;
     let tdkRevealedIndices = [];
-    let tdkUsedWords = [];
-    let tdkRoundSolved = false;
-    let tdkGameEnded = false;
+    let tdkHintsUsed = 0;
+    let tdkSolvedThisRound = false;
+    let tdkSessionUsedWords = [];
+    let tdkAutoNextTimeout = null;
 
-    function getTdkNotebook() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) return [];
+    function getTdkLearnedWords() {
+      const raw = getScopedItem('ekranbagi_tdk_learned', false);
+      try { return raw ? JSON.parse(raw) : []; } catch(e) { return []; }
+    }
+
+    function saveTdkLearnedWord(item) {
+      if (!item || !item.word) return;
+      const normWord = normalizeTrWord(item.word);
+      const list = getTdkLearnedWords();
+      if (!list.some(x => normalizeTrWord(x.word) === normWord)) {
+        list.unshift({
+          word: normWord,
+          cat: item.cat,
+          type: item.type,
+          meaning: item.meaning,
+          example: item.example,
+          date: getLocalDateStr(0)
+        });
+        if (list.length > 200) list.pop();
+        setScopedItem('ekranbagi_tdk_learned', JSON.stringify(list));
+      }
+    }
+
+    function getTdkSeenHistory() {
+      const raw = getScopedItem('ekranbagi_tdk_seen_history', false);
       try {
-        const raw = localStorage.getItem(getModeStorageKey('ekranbagi_tdk_notebook'));
-        return raw ? JSON.parse(raw) : [];
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
       } catch(e) { return []; }
     }
 
-    function saveTdkWordToNotebook(item) {
-      if (!hasRegisteredProfile() || !sessionAuthenticated || !item) return;
-      const list = getTdkNotebook();
-      if (!list.some(x => x.word === item.word)) {
-        list.unshift({ word: item.word, type: item.type, meaning: item.meaning, example: item.example, category: item.category });
-        localStorage.setItem(getModeStorageKey('ekranbagi_tdk_notebook'), JSON.stringify(list.slice(0, 60)));
+    function markTdkWordSeen(word) {
+      const normWord = normalizeTrWord(word);
+      if (!tdkSessionUsedWords.includes(normWord)) {
+        tdkSessionUsedWords.push(normWord);
       }
+      let hist = getTdkSeenHistory().filter(w => normalizeTrWord(w) !== normWord);
+      hist.push(normWord);
+      if (hist.length > 60) hist = hist.slice(-60);
+      setScopedItem('ekranbagi_tdk_seen_history', JSON.stringify(hist));
     }
 
     function openTdkWordGame() {
       if (!checkGameQuota()) { alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.'); return; }
       if (tdkTimerInterval) clearInterval(tdkTimerInterval);
-      startGameTimer();
+      if (tdkAutoNextTimeout) clearTimeout(tdkAutoNextTimeout);
       tdkScore = 0;
       tdkStreak = 0;
-      tdkSolvedCount = 0;
-      tdkUsedWords = [];
-      tdkGameEnded = false;
-      tdkMaxTime = isKidsMode() ? 75 : 60;
+      tdkSessionUsedWords = [];
+      startGameTimer();
+      nextTdkWord(true);
+    }
+
+    function nextTdkWord(isFirst = false) {
+      if (tdkTimerInterval) clearInterval(tdkTimerInterval);
+      if (tdkAutoNextTimeout) { clearTimeout(tdkAutoNextTimeout); tdkAutoNextTimeout = null; }
+
+      const pool = TDK_WORD_BANK.filter(w => isKidsMode() ? (w.level === 'both') : true);
+      const seenHistory = getTdkSeenHistory();
+      const learnedSet = new Set(getTdkLearnedWords().map(x => normalizeTrWord(x.word)));
+
+      // 1. Öncelik: Bu oturumda, geçmişte ve sözlükte hiç görülmemiş yeni kelimeler
+      let candidates = pool.filter(w => {
+        const nw = normalizeTrWord(w.word);
+        return !tdkSessionUsedWords.includes(nw) && !seenHistory.includes(nw) && !learnedSet.has(nw);
+      });
+
+      // 2. Öncelik: Bu oturumda ve son geçmişte sorulmamış kelimeler
+      if (candidates.length === 0) {
+        candidates = pool.filter(w => {
+          const nw = normalizeTrWord(w.word);
+          return !tdkSessionUsedWords.includes(nw) && !seenHistory.includes(nw);
+        });
+      }
+
+      // 3. Öncelik: Sadece bu oturumda sorulmamış kelimeler
+      if (candidates.length === 0) {
+        candidates = pool.filter(w => !tdkSessionUsedWords.includes(normalizeTrWord(w.word)));
+      }
+
+      // 4. Tüm havuz bittiyse oturum listesini sıfırla ve tekrar karıştır
+      if (candidates.length === 0) {
+        tdkSessionUsedWords = [];
+        candidates = [...pool];
+      }
+
+      tdkCurrentItem = candidates[Math.floor(Math.random() * candidates.length)];
+      markTdkWordSeen(tdkCurrentItem.word);
+
+      tdkRevealedIndices = [];
+      tdkHintsUsed = 0;
+      tdkSolvedThisRound = false;
+
+      // Uzunluğa göre cömert ve dengeli süre
+      const len = tdkCurrentItem.word.length;
+      tdkMaxTime = isKidsMode() ? Math.max(70, len * 9) : Math.max(45, len * 7);
       tdkTimeLeft = tdkMaxTime;
-      renderTdkGameShell();
-      loadNextTdkWord();
+
+      renderTdkGameModal();
+
       tdkTimerInterval = setInterval(() => {
-        if (tdkGameEnded) return;
+        if (tdkSolvedThisRound) return;
         tdkTimeLeft--;
-        updateTdkHud();
+        updateTdkTimerUI();
         if (tdkTimeLeft <= 0) {
-          finishTdkGame();
+          clearInterval(tdkTimerInterval);
+          handleTdkTimeout();
         }
       }, 1000);
     }
 
-    function renderTdkGameShell() {
-      const best = getModeInt('ekranbagi_tdk_best', 0);
-      const nbCount = getTdkNotebook().length;
-      document.getElementById('gameModalTitle').textContent = `📚 TDK Kelime Bulmaca (${isKidsMode() ? 'Aile Modu' : 'Standart'})`;
-      document.getElementById('gameModalBody').innerHTML = `
-        <div class="tdk-hud">
-          <div class="tdk-hud-box" id="tdkTimerBox">Süre<b id="tdkTimerVal">⏱️ ${tdkTimeLeft}s</b></div>
-          <div class="tdk-hud-box">Puan<b id="tdkScoreVal">0</b></div>
-          <div class="tdk-hud-box">Seri<b id="tdkStreakVal">🔥 0</b></div>
-        </div>
-        <div class="tdk-progress-track">
-          <div class="tdk-progress-fill" id="tdkProgressFill"></div>
-        </div>
-        <div style="text-align:center;">
-          <span class="tdk-category-pill" id="tdkCategoryPill">Kategori</span>
-        </div>
-        <div class="tdk-hint-card" id="tdkHintText">İpucu yükleniyor...</div>
-        <div class="tdk-word-slots" id="tdkWordSlots"></div>
-        <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <input type="text" id="tdkGuessInput" class="nick-input" style="margin-bottom:0; text-transform:uppercase; font-weight:800; letter-spacing:1px;" placeholder="Kelimeyi tahmin et..." onkeydown="if(event.key==='Enter') submitTdkGuess()" />
-          <button type="button" class="btn-save" id="tdkSubmitBtn" style="flex:0 0 auto; padding:0 16px;" onclick="submitTdkGuess()">Bul</button>
-        </div>
-        <div class="game-status" id="tdkStatusMsg" style="min-height:20px; font-size:0.78rem;">İpucundan hareketle TDK sözcüğünü bul!</div>
-        <div class="tdk-meaning-reveal" id="tdkMeaningCard">
-          <div class="tdk-meaning-word">
-            <span id="tdkMeaningWordTitle">-</span>
-            <span class="tdk-meaning-type" id="tdkMeaningWordType">isim</span>
-          </div>
-          <div class="tdk-meaning-text" id="tdkMeaningWordText">-</div>
-          <div class="tdk-meaning-example" id="tdkMeaningWordExample">-</div>
-          <button type="button" class="btn-save" style="width:100%; margin-top:10px; padding:8px; font-size:0.8rem;" onclick="loadNextTdkWord()">➡️ Sonraki Kelime</button>
-        </div>
-        <div class="tdk-controls-row">
-          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()">💡 Harf Al (-5 sn)</button>
-          <button type="button" class="tdk-ctrl-btn" id="tdkSkipBtn" onclick="skipTdkWord()">⏭️ Pas Geç</button>
-          <button type="button" class="tdk-ctrl-btn" onclick="openTdkNotebook()">📖 Sözlüğüm (${nbCount})</button>
-        </div>
-        <div class="game-score-box" id="tdkBestBox">🏆 ${isKidsMode() ? 'Aile Modu' : 'Standart'} Rekor: <b>${best}</b> puan • Çözülen: <b id="tdkSolvedVal">0</b></div>
-      `;
-      document.getElementById('gameModal').classList.add('open');
-    }
-
-    function updateTdkHud() {
-      const tVal = document.getElementById('tdkTimerVal');
-      const tBox = document.getElementById('tdkTimerBox');
-      const sVal = document.getElementById('tdkScoreVal');
-      const stVal = document.getElementById('tdkStreakVal');
-      const pFill = document.getElementById('tdkProgressFill');
-      const solVal = document.getElementById('tdkSolvedVal');
-
-      if (tVal) tVal.textContent = `⏱️ ${Math.max(0, tdkTimeLeft)}s`;
-      if (tBox) tBox.classList.toggle('timer-warn', tdkTimeLeft <= 10 && tdkTimeLeft > 0);
-      if (sVal) sVal.textContent = tdkScore;
-      if (stVal) stVal.textContent = `🔥 ${tdkStreak}`;
-      if (solVal) solVal.textContent = tdkSolvedCount;
-      if (pFill) {
+    function updateTdkTimerUI() {
+      const tEl = document.getElementById('tdkTimerVal');
+      const boxEl = document.getElementById('tdkTimerBox');
+      const barEl = document.getElementById('tdkProgressBar');
+      if (tEl) tEl.textContent = `${Math.max(0, tdkTimeLeft)}s`;
+      if (boxEl) boxEl.classList.toggle('timer-warn', tdkTimeLeft <= 10 && tdkTimeLeft > 0);
+      if (barEl) {
         const pct = Math.max(0, Math.min(100, (tdkTimeLeft / tdkMaxTime) * 100));
-        pFill.style.width = `${pct}%`;
-        pFill.style.background = tdkTimeLeft <= 10 ? '#fb7185' : tdkTimeLeft <= 22 ? '#facc15' : 'linear-gradient(90deg, #34d399, #fde047)';
+        barEl.style.width = `${pct}%`;
+        barEl.style.background = pct < 25 ? '#f43f5e' : pct < 55 ? '#f59e0b' : 'linear-gradient(90deg, #34d399, #fde047)';
       }
     }
 
-    function renderTdkSlots(markSolved = false) {
-      const container = document.getElementById('tdkWordSlots');
-      if (!container || !tdkCurrentItem) return;
-      const chars = Array.from(tdkCurrentItem.word);
-      container.innerHTML = chars.map((ch, idx) => {
-        const isRev = markSolved || tdkRevealedIndices.includes(idx);
-        const cls = markSolved ? 'tdk-slot solved' : (isRev ? 'tdk-slot revealed' : 'tdk-slot');
-        return `<div class="${cls}">${isRev ? ch : ''}</div>`;
+    function renderTdkSlotsHtml() {
+      if (!tdkCurrentItem) return '';
+      const chars = [...tdkCurrentItem.word];
+      return chars.map((ch, idx) => {
+        const isSolved = tdkSolvedThisRound;
+        const isRev = tdkRevealedIndices.includes(idx);
+        const cls = isSolved ? 'tdk-slot solved' : (isRev ? 'tdk-slot revealed' : 'tdk-slot');
+        return `<div class="${cls}">${(isSolved || isRev) ? ch : ''}</div>`;
       }).join('');
     }
 
-    function loadNextTdkWord() {
-      if (tdkGameEnded) return;
-      const pool = isKidsMode()
-        ? TDK_WORD_BANK.filter(w => w.level === 'kids')
-        : TDK_WORD_BANK;
-      let candidates = pool.filter(w => !tdkUsedWords.includes(w.word));
-      if (candidates.length === 0) {
-        tdkUsedWords = [];
-        candidates = [...pool];
-      }
-      tdkCurrentItem = candidates[Math.floor(Math.random() * candidates.length)];
-      tdkUsedWords.push(tdkCurrentItem.word);
-      tdkRevealedIndices = [];
-      tdkRoundSolved = false;
+    function renderTdkGameModal() {
+      if (!tdkCurrentItem) return;
+      const best = getModeInt('ekranbagi_tdk_best', 0);
+      const learnedCount = getTdkLearnedWords().length;
+      const maxHints = Math.max(1, Math.floor(tdkCurrentItem.word.length / 2));
 
-      // İlk harf çocuk modunda veya uzun kelimelerde yardımcı olarak açık başlasın
-      if (isKidsMode() || tdkCurrentItem.word.length >= 8) {
-        tdkRevealedIndices.push(0);
-      }
-
-      const catEl = document.getElementById('tdkCategoryPill');
-      const hintEl = document.getElementById('tdkHintText');
-      const mCard = document.getElementById('tdkMeaningCard');
-      const inp = document.getElementById('tdkGuessInput');
-      const stEl = document.getElementById('tdkStatusMsg');
-      const hBtn = document.getElementById('tdkHintBtn');
-      const skBtn = document.getElementById('tdkSkipBtn');
-      const subBtn = document.getElementById('tdkSubmitBtn');
-
-      if (catEl) catEl.textContent = `${tdkCurrentItem.category} • ${tdkCurrentItem.type} • ${tdkCurrentItem.word.length} harf`;
-      if (hintEl) hintEl.textContent = `“${tdkCurrentItem.hint}”`;
-      if (mCard) mCard.classList.remove('show');
-      if (stEl) stEl.textContent = 'Tahminini yazıp Bul’a dokun!';
-      if (inp) { inp.value = ''; inp.disabled = false; inp.focus(); }
-      if (hBtn) hBtn.disabled = false;
-      if (skBtn) skBtn.disabled = false;
-      if (subBtn) subBtn.disabled = false;
-
-      renderTdkSlots(false);
+      document.getElementById('gameModalTitle').textContent = `📚 TDK Kelime Bulmaca (${isKidsMode() ? 'Aile Modu' : 'Yetişkin'})`;
+      document.getElementById('gameModalBody').innerHTML = `
+        <div class="tdk-hud">
+          <div class="tdk-hud-box" id="tdkTimerBox">⏱️ Süre<b id="tdkTimerVal">${tdkTimeLeft}s</b></div>
+          <div class="tdk-hud-box">🏆 Puan<b id="tdkScoreVal">${tdkScore}</b></div>
+          <div class="tdk-hud-box">🔥 Seri<b id="tdkStreakVal">${tdkStreak}</b></div>
+        </div>
+        <div class="tdk-progress-track"><div class="tdk-progress-fill" id="tdkProgressBar"></div></div>
+        <div style="text-align:center;">
+          <span class="tdk-category-pill">📌 ${escapeHtml(tdkCurrentItem.cat)} • ${tdkCurrentItem.word.length} Harf</span>
+        </div>
+        <div class="tdk-hint-card">
+          “${escapeHtml(tdkCurrentItem.meaning)}”
+        </div>
+        <div class="tdk-word-slots" id="tdkWordSlots">${renderTdkSlotsHtml()}</div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="tdkGuessInput" class="nick-input" style="margin-bottom:0;text-transform:uppercase;" placeholder="Kelimeyi yaz..." autocomplete="off" onkeydown="if(event.key==='Enter') submitTdkGuess()" />
+          <button type="button" class="btn-save" style="flex:0 0 auto; padding:0 16px;" id="tdkSubmitBtn" onclick="submitTdkGuess()">Tahmin</button>
+        </div>
+        <div class="tdk-controls-row">
+          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()" ${tdkHintsUsed >= maxHints ? 'disabled' : ''}>💡 Harf Al (${maxHints - tdkHintsUsed})</button>
+          <button type="button" class="tdk-ctrl-btn" onclick="openTdkNotebook()">📖 Sözlüğüm (${learnedCount})</button>
+          <button type="button" class="tdk-ctrl-btn" onclick="nextTdkWord()">⏭️ Pas / Yeni</button>
+        </div>
+        <div class="game-status" id="tdkStatus" style="margin-top:8px;">Doğru bilinen her kelime +1 puan!</div>
+        <div class="tdk-meaning-reveal" id="tdkMeaningCard"></div>
+        <div class="game-score-box">
+          🏆 ${isKidsMode() ? 'Çocuk' : 'Yetişkin'} Rekoru: <b>${best}</b> puan • Sözlüğündeki benzersiz kelime: <b>${learnedCount}</b>
+        </div>
+      `;
+      document.getElementById('gameModal').classList.add('open');
+      setTimeout(() => { const inp = document.getElementById('tdkGuessInput'); if (inp) inp.focus(); }, 100);
+      updateTdkTimerUI();
     }
 
     function revealTdkLetter() {
-      if (tdkGameEnded || tdkRoundSolved || !tdkCurrentItem) return;
-      const chars = Array.from(tdkCurrentItem.word);
-      const hidden = chars.map((_, i) => i).filter(i => !tdkRevealedIndices.includes(i));
-      if (hidden.length <= 1) {
-        const stEl = document.getElementById('tdkStatusMsg');
-        if (stEl) stEl.textContent = '⚠️ Daha fazla harf açılamaz, artık tahmin et!';
-        return;
-      }
-      const pick = hidden[Math.floor(Math.random() * hidden.length)];
+      if (!tdkCurrentItem || tdkSolvedThisRound) return;
+      const maxHints = Math.max(1, Math.floor(tdkCurrentItem.word.length / 2));
+      if (tdkHintsUsed >= maxHints) return;
+      const chars = [...tdkCurrentItem.word];
+      const hiddenIndices = chars.map((_, i) => i).filter(i => !tdkRevealedIndices.includes(i));
+      if (hiddenIndices.length <= 1) return;
+
+      const pick = hiddenIndices[Math.floor(Math.random() * hiddenIndices.length)];
       tdkRevealedIndices.push(pick);
-      tdkTimeLeft = Math.max(0, tdkTimeLeft - 5);
+      tdkHintsUsed++;
       playChime([523.25]);
-      renderTdkSlots(false);
-      updateTdkHud();
-      const stEl = document.getElementById('tdkStatusMsg');
-      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı (-5 sn).`;
-      if (tdkTimeLeft <= 0) finishTdkGame();
-    }
 
-    function skipTdkWord() {
-      if (tdkGameEnded || tdkRoundSolved || !tdkCurrentItem) return;
-      tdkStreak = 0;
-      const prevWord = tdkCurrentItem.word;
-      updateTdkHud();
-      const stEl = document.getElementById('tdkStatusMsg');
-      if (stEl) stEl.textContent = `⏭️ Pas geçildi. Doğru kelime: ${prevWord}`;
-      showTdkMeaningCard(false);
-    }
+      const slotsEl = document.getElementById('tdkWordSlots');
+      if (slotsEl) slotsEl.innerHTML = renderTdkSlotsHtml();
 
-    function showTdkMeaningCard(isCorrect) {
-      if (!tdkCurrentItem) return;
-      tdkRoundSolved = true;
-      renderTdkSlots(true);
-      const inp = document.getElementById('tdkGuessInput');
       const hBtn = document.getElementById('tdkHintBtn');
-      const skBtn = document.getElementById('tdkSkipBtn');
-      const subBtn = document.getElementById('tdkSubmitBtn');
-      if (inp) inp.disabled = true;
-      if (hBtn) hBtn.disabled = true;
-      if (skBtn) skBtn.disabled = true;
-      if (subBtn) subBtn.disabled = true;
-
-      document.getElementById('tdkMeaningWordTitle').textContent = (isCorrect ? '✅ ' : '📖 ') + tdkCurrentItem.word;
-      document.getElementById('tdkMeaningWordType').textContent = `${tdkCurrentItem.category} • ${tdkCurrentItem.type}`;
-      document.getElementById('tdkMeaningWordText').textContent = `TDK Anlamı: ${tdkCurrentItem.meaning}`;
-      document.getElementById('tdkMeaningWordExample').textContent = `Örnek: “${tdkCurrentItem.example}”`;
-      document.getElementById('tdkMeaningCard').classList.add('show');
+      if (hBtn) {
+        const left = maxHints - tdkHintsUsed;
+        hBtn.textContent = `💡 Harf Al (${left})`;
+        if (left <= 0) hBtn.disabled = true;
+      }
+      const stEl = document.getElementById('tdkStatus');
+      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı!`;
     }
 
     function submitTdkGuess() {
-      if (tdkGameEnded || tdkRoundSolved || !tdkCurrentItem) return;
+      if (!tdkCurrentItem || tdkSolvedThisRound) return;
       const inp = document.getElementById('tdkGuessInput');
-      const stEl = document.getElementById('tdkStatusMsg');
+      const stEl = document.getElementById('tdkStatus');
       if (!inp) return;
       const guess = normalizeTrWord(inp.value);
       if (!guess) return;
 
-      if (guess === tdkCurrentItem.word) {
-        const lenBonus = tdkCurrentItem.word.length * 15;
-        const streakBonus = tdkStreak * 20;
-        const timeBonus = Math.min(25, Math.floor(tdkTimeLeft / 3));
-        const earned = lenBonus + streakBonus + timeBonus;
-        tdkScore += earned;
+      const target = normalizeTrWord(tdkCurrentItem.word);
+      if (guess === target) {
+        tdkSolvedThisRound = true;
+        if (tdkTimerInterval) clearInterval(tdkTimerInterval);
         tdkStreak++;
-        tdkSolvedCount++;
-        tdkTimeLeft = Math.min(tdkMaxTime + 30, tdkTimeLeft + 15);
-        saveTdkWordToNotebook(tdkCurrentItem);
+        tdkScore += 1;
+
+        saveTdkLearnedWord(tdkCurrentItem);
+        recordGameRound(true);
         playChime([523.25, 659.25, 783.99]);
+
         if (tdkScore > getModeInt('ekranbagi_tdk_best', 0)) {
           setModeVal('ekranbagi_tdk_best', tdkScore);
           updateGameBestPills();
         }
-        const bestBox = document.getElementById('tdkBestBox');
-        if (bestBox) bestBox.innerHTML = `🏆 ${isKidsMode() ? 'Aile Modu' : 'Standart'} Rekor: <b>${getModeInt('ekranbagi_tdk_best', 0)}</b> puan • Çözülen: <b id="tdkSolvedVal">${tdkSolvedCount}</b>`;
-        if (stEl) stEl.textContent = `🎉 Doğru! +${earned} puan & +15 sn kazandın!`;
-        updateTdkHud();
-        showTdkMeaningCard(true);
+
+        const scEl = document.getElementById('tdkScoreVal'); if (scEl) scEl.textContent = tdkScore;
+        const srEl = document.getElementById('tdkStreakVal'); if (srEl) srEl.textContent = tdkStreak;
+        const slotsEl = document.getElementById('tdkWordSlots'); if (slotsEl) slotsEl.innerHTML = renderTdkSlotsHtml();
+        const subBtn = document.getElementById('tdkSubmitBtn'); if (subBtn) subBtn.disabled = true;
+        const hBtn = document.getElementById('tdkHintBtn'); if (hBtn) hBtn.disabled = true;
+        inp.disabled = true;
+
+        if (stEl) stEl.textContent = `🎉 Doğru! +1 puan (Sonraki kelime geliyor...)`;
+        showTdkMeaningReveal(true);
+
+        if (tdkAutoNextTimeout) clearTimeout(tdkAutoNextTimeout);
+        tdkAutoNextTimeout = setTimeout(() => { nextTdkWord(); }, 1800);
       } else {
-        tdkStreak = 0;
-        tdkTimeLeft = Math.max(0, tdkTimeLeft - 2);
         inp.value = '';
-        updateTdkHud();
-        if (stEl) stEl.textContent = `❌ "${guess}" doğru değil (-2 sn). Tekrar dene!`;
-        if (tdkTimeLeft <= 0) finishTdkGame();
+        playChime([220]);
+        if (stEl) stEl.textContent = `❌ "${guess}" doğru değil, tekrar dene!`;
       }
     }
 
-    function finishTdkGame() {
-      tdkGameEnded = true;
-      if (tdkTimerInterval) clearInterval(tdkTimerInterval);
-      recordGameRound(tdkSolvedCount > 0);
-      playChime([440, 523.25, 659.25]);
-      const prevBest = getModeInt('ekranbagi_tdk_best', 0);
-      if (tdkScore > prevBest) setModeVal('ekranbagi_tdk_best', tdkScore);
-      updateGameBestPills();
-      const inp = document.getElementById('tdkGuessInput');
-      const hBtn = document.getElementById('tdkHintBtn');
-      const skBtn = document.getElementById('tdkSkipBtn');
-      const subBtn = document.getElementById('tdkSubmitBtn');
-      if (inp) inp.disabled = true;
-      if (hBtn) hBtn.disabled = true;
-      if (skBtn) skBtn.disabled = true;
-      if (subBtn) subBtn.disabled = true;
-      const stEl = document.getElementById('tdkStatusMsg');
-      if (stEl) {
-        stEl.innerHTML = `🏁 Süre doldu! <b>${tdkSolvedCount}</b> kelime, <b>${tdkScore}</b> puan • <span style="text-decoration:underline;cursor:pointer;color:#fde047;" onclick="openTdkWordGame()">Yeniden Başla</span>`;
-      }
-      if (tdkCurrentItem && !tdkRoundSolved) {
-        showTdkMeaningCard(false);
-      }
+    function handleTdkTimeout() {
+      tdkSolvedThisRound = true;
+      tdkStreak = 0;
+      recordGameRound(false);
+      playChime([330, 262]);
+      const srEl = document.getElementById('tdkStreakVal'); if (srEl) srEl.textContent = tdkStreak;
+      const slotsEl = document.getElementById('tdkWordSlots'); if (slotsEl) slotsEl.innerHTML = renderTdkSlotsHtml();
+      const inp = document.getElementById('tdkGuessInput'); if (inp) inp.disabled = true;
+      const subBtn = document.getElementById('tdkSubmitBtn'); if (subBtn) subBtn.disabled = true;
+      const hBtn = document.getElementById('tdkHintBtn'); if (hBtn) hBtn.disabled = true;
+      const stEl = document.getElementById('tdkStatus');
+      if (stEl) stEl.textContent = `⏱️ Süre doldu! Doğru kelime: ${tdkCurrentItem.word}`;
+      showTdkMeaningReveal(false);
+    }
+
+    function showTdkMeaningReveal(isWin) {
+      const card = document.getElementById('tdkMeaningCard');
+      if (!card || !tdkCurrentItem) return;
+      card.classList.add('show');
+      card.innerHTML = `
+        <div class="tdk-meaning-word">
+          <span>${escapeHtml(tdkCurrentItem.word)}</span>
+          <span class="tdk-meaning-type">${escapeHtml(tdkCurrentItem.type)} • ${escapeHtml(tdkCurrentItem.cat)}</span>
+        </div>
+        <div class="tdk-meaning-text"><b>TDK Anlamı:</b> ${escapeHtml(tdkCurrentItem.meaning)}</div>
+        <div class="tdk-meaning-example">“${escapeHtml(tdkCurrentItem.example)}”</div>
+        <div style="margin-top:8px; display:flex; gap:6px;">
+          <button type="button" class="btn-save" style="padding:7px; font-size:0.76rem;" onclick="nextTdkWord()">Sonraki Kelime ➔</button>
+        </div>
+      `;
     }
 
     function openTdkNotebook() {
       if (tdkTimerInterval) clearInterval(tdkTimerInterval);
-      const list = getTdkNotebook();
-      document.getElementById('gameModalTitle').textContent = `📖 Öğrendiğim TDK Sözcükleri (${list.length})`;
-      const itemsHtml = list.length === 0
-        ? `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.82rem;">Henüz sözlüğüne eklenmiş kelime yok. TDK Kelime Bulmaca'da kelimeleri buldukça anlamlarıyla burada birikir!</div>`
-        : list.map(w => `
+      if (tdkAutoNextTimeout) { clearTimeout(tdkAutoNextTimeout); tdkAutoNextTimeout = null; }
+      const list = getTdkLearnedWords();
+      // Benzersiz kelime garantisi
+      const uniqueMap = new Map();
+      list.forEach(item => {
+        const key = normalizeTrWord(item.word);
+        if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+      });
+      const uniqueList = Array.from(uniqueMap.values());
+
+      document.getElementById('gameModalTitle').textContent = `📖 TDK Kelime Sözlüğüm (${uniqueList.length})`;
+      const itemsHtml = uniqueList.length === 0
+        ? `<div style="text-align:center;color:#cbd5e1;padding:18px;font-size:0.8rem;">Henüz öğrendiğin kelime yok. Bulmacada kelimeleri bildikçe TDK anlamlarıyla buraya eklenecek!</div>`
+        : uniqueList.map(item => `
             <div class="tdk-notebook-item">
-              <div class="tdk-meaning-word" style="font-size:0.9rem;">
-                <span>${escapeHtml(w.word)}</span>
-                <span class="tdk-meaning-type">${escapeHtml(w.type || 'isim')}</span>
+              <div class="tdk-meaning-word" style="font-size:0.88rem;">
+                <span>${escapeHtml(item.word)}</span>
+                <span class="tdk-meaning-type">${escapeHtml(item.type || 'İsim')}</span>
               </div>
-              <div class="tdk-meaning-text" style="font-size:0.76rem;">${escapeHtml(w.meaning)}</div>
-              <div class="tdk-meaning-example" style="font-size:0.7rem;">“${escapeHtml(w.example)}”</div>
+              <div class="tdk-meaning-text" style="font-size:0.75rem;margin-bottom:3px;">${escapeHtml(item.meaning)}</div>
+              <div class="tdk-meaning-example" style="font-size:0.7rem;">“${escapeHtml(item.example)}”</div>
             </div>
           `).join('');
+
       document.getElementById('gameModalBody').innerHTML = `
-        <p style="font-size:0.76rem;color:#cbd5e1;line-height:1.4;margin-bottom:6px;">
-          Bulmacada bildiğin kelimeler ve TDK sözlük anlamları kişisel sözlüğünde saklanır:
-        </p>
+        <p style="font-size:0.76rem;color:#cbd5e1;margin-bottom:6px;">Çözdüğün tüm benzersiz kelimeler TDK anlamları ve örnek cümleleriyle burada saklanır:</p>
         <div class="tdk-notebook-list">${itemsHtml}</div>
         <div class="modal-actions">
-          <button type="button" class="btn-save" onclick="openTdkWordGame()">🎮 Bulmacaya Dön</button>
+          <button type="button" class="btn-save" onclick="nextTdkWord()">Bulmacaya Dön</button>
         </div>
       `;
-      document.getElementById('gameModal').classList.add('open');
     }
-
   </script>
 </body>
 </html>
