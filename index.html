@@ -925,6 +925,191 @@
       color: #f8fafc; border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
     .known-profile-chip:hover { background: rgba(16, 185, 129, 0.25); border-color: #6ee7b7; }
+  
+    /* =========================================================
+       TDK KELİME BULMACA (SÜRELİ & PUANLAMALI)
+       ========================================================= */
+    .tdk-hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tdk-hud-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .tdk-hud-box b {
+      display: block;
+      font-size: 0.92rem;
+      color: #fde047;
+      margin-top: 1px;
+    }
+    .tdk-hud-box.timer-warn b {
+      color: #fda4af;
+      animation: pulseWarn 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+    .tdk-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .tdk-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #34d399, #fde047);
+      border-radius: 999px;
+      transition: width 0.5s linear, background 0.3s ease;
+    }
+    .tdk-category-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #bae6fd;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tdk-hint-card {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #ecfdf5;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .tdk-word-slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tdk-slot {
+      width: 34px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #f8fafc;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .tdk-slot.revealed {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #fde047;
+      color: #fef08a;
+      transform: scale(1.06);
+    }
+    .tdk-slot.solved {
+      background: rgba(16, 185, 129, 0.34);
+      border-color: #6ee7b7;
+      color: #a7f3d0;
+    }
+    .tdk-controls-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tdk-ctrl-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      padding: 8px 6px;
+      border-radius: 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tdk-ctrl-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .tdk-ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .tdk-meaning-reveal {
+      display: none;
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(110, 231, 183, 0.5);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: left;
+      animation: pageFadeIn 0.25s ease;
+    }
+    .tdk-meaning-reveal.show {
+      display: block;
+    }
+    .tdk-meaning-word {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tdk-meaning-type {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.24);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .tdk-meaning-text {
+      font-size: 0.8rem;
+      color: #f1f5f9;
+      line-height: 1.48;
+      margin-bottom: 6px;
+    }
+    .tdk-meaning-example {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-style: italic;
+      border-left: 2.5px solid #34d399;
+      padding-left: 8px;
+    }
+    .tdk-notebook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+    .tdk-notebook-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
   </style>
 </head>
 <body>
@@ -1190,7 +1375,8 @@
           <button class="game-btn" id="btnGameMemory" onclick="openMemoryGame()">🧩 Hafıza Matrisi<span class="game-best-pill" id="memoryBestPill">🏅 Çırak (Sv.1)</span></button>
           <button class="game-btn" id="btnGameStroop" onclick="openStroopGame()">🎨 Renk Refleksi<span class="game-best-pill" id="stroopBestPill">⚡ Rekor: 0</span></button>
           <button class="game-btn" id="btnGameWord" onclick="openWordHuntGame()">🔤 Harf Avı<span class="game-best-pill" id="wordBestPill">📝 Rekor: 0</span></button>
-          <button class="game-btn full-span" id="btnGameMotif" onclick="openMotifMatchGame()">🕌 Kilim & Çini Motifi Eşleme<span class="game-best-pill" id="motifBestPill">🕌 Çırak (Sv.1)</span></button>
+          <button class="game-btn" id="btnGameMotif" onclick="openMotifMatchGame()">🕌 Kilim & Çini Motifi<span class="game-best-pill" id="motifBestPill">🕌 Çırak (Sv.1)</span></button>
+          <button class="game-btn" id="btnGameTdk" onclick="openTdkWordGame()">📚 TDK Kelime Bulmaca<span class="game-best-pill" id="tdkBestPill">🏆 Rekor: 0</span></button>
         </div>
       </div>
     </section>
@@ -2574,7 +2760,7 @@
       const needQuest = hasRegisteredProfile() && sessionAuthenticated && isChildProfile() && rules.requireQuestBeforeGames && !isTodayQuestCompleted();
       if (lockNote) lockNote.style.display = needQuest ? 'block' : 'none';
       const blockMsg = isGameBlockedByParentRule();
-      ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif'].forEach(btnId => {
+      ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif', 'btnGameTdk'].forEach(btnId => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
         if (blockMsg || !checkGameQuota()) btn.classList.add('locked-quota');
@@ -2836,7 +3022,7 @@
       if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
       const modeLabel = isKidsMode() ? 'Aile / Çocuk Dostu' : 'Yetişkin / Standart';
       if (!confirm(`"${modeLabel}" modundaki tüm oyun seviyelerini, rekorları ve serileri sıfırlamak istiyor musun? (Diğer modun kayıtları korunur)`)) return;
-      ['ekranbagi_mem_best','ekranbagi_motif_best','ekranbagi_stroop_best','ekranbagi_word_best','ekranbagi_schulte_25_best','ekranbagi_schulte_25_last','ekranbagi_game_rounds','ekranbagi_game_streak','ekranbagi_game_best_streak'].forEach(k => localStorage.removeItem(getModeStorageKey(k)));
+      ['ekranbagi_mem_best','ekranbagi_motif_best','ekranbagi_stroop_best','ekranbagi_word_best','ekranbagi_schulte_25_best','ekranbagi_schulte_25_last','ekranbagi_tdk_best','ekranbagi_game_rounds','ekranbagi_game_streak','ekranbagi_game_best_streak'].forEach(k => localStorage.removeItem(getModeStorageKey(k)));
       memLevel = 1; motifLevel = 1; schulteGridSize = 3; schulteFocusStreak = 0;
       updateGameBestPills(); playChime([440, 392]);
       alert(`✅ "${modeLabel}" modunun oyun seviyeleri ve rekorları sıfırlandı.`);
@@ -2869,7 +3055,7 @@
       if (badge) { badge.classList.toggle('exhausted', isExhausted); badge.textContent = !isExhausted ? `⏳ Kalan: ${remainingMins}/${maxMins} dk` : `🔒 Günlük 30 Dk Doldu`; }
       const statusNote = document.getElementById('gameQuotaStatusNote');
       if (statusNote) statusNote.textContent = !isExhausted ? `⏳ Kalan Hak: ${remainingMins} dk` : `🔒 Bugünkü 30 dk hakkın bitti`;
-      ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif'].forEach(btnId => {
+      ['btnGameSchulte', 'btnGameMemory', 'btnGameStroop', 'btnGameWord', 'btnGameMotif', 'btnGameTdk'].forEach(btnId => {
         const btn = document.getElementById(btnId);
         if (btn) btn.classList.toggle('locked-quota', isExhausted);
       });
@@ -2886,6 +3072,8 @@
       const wp = document.getElementById('wordBestPill');
       if (wp) wp.textContent = `📝 Rekor: ${getModeInt('ekranbagi_word_best', 0)}`;
       const motifBest = getModeInt('ekranbagi_motif_best', 1), mop = document.getElementById('motifBestPill');
+      const tdkBest = getModeInt('ekranbagi_tdk_best', 0), tdkp = document.getElementById('tdkBestPill');
+      if (tdkp) tdkp.textContent = `🏆 Rekor: ${tdkBest}`;
       if (mop) mop.textContent = `🕌 ${getTitleByLevel(motifBest)} (Sv.${motifBest})`;
       const rEl = document.getElementById('gameRoundsCount'), sEl = document.getElementById('gameStreakCount'), rankEl = document.getElementById('playerRankTitle');
       if (rEl) rEl.textContent = getModeInt('ekranbagi_game_rounds', 0);
@@ -2914,6 +3102,7 @@
       if (gameActiveInterval) clearInterval(gameActiveInterval);
       if (stroopTimerInterval) clearInterval(stroopTimerInterval);
       if (wordHuntTimerInterval) clearInterval(wordHuntTimerInterval);
+      if (typeof tdkTimerInterval !== 'undefined' && tdkTimerInterval) clearInterval(tdkTimerInterval);
       document.getElementById('gameModal').classList.remove('open');
       updateGameQuotaBadge(); updateGameBestPills();
     }
@@ -3867,6 +4056,362 @@
       refreshWeeklyChampion();
       refreshFamilySharedForest();
     })();
+  
+    /* =========================================================
+       TDK KELİME BULMACA (SÜRELİ, PUANLAMALI & ANLAM GÖSTERİMLİ)
+       ========================================================= */
+    const TDK_WORD_BANK = [
+      { word: "VİCDAN", type: "isim", category: "Değerler", hint: "Kişiyi kendi davranışları hakkında bir yargıda bulunmaya iten içsel güç.", meaning: "Kişiyi kendi davranışları hakkında bir yargıda bulunmaya iten, kişinin kendi ahlak değerleri üzerine dolaysız ve kendiliğinden yargılama yapmasını sağlayan güç.", example: "Doğru olanı yaptığında vicdanın rahat olur.", level: "kids" },
+      { word: "MERHAMET", type: "isim", category: "Duygu", hint: "Bir kimsenin karşılaştığı kötü durumdan dolayı duyulan üzüntü ve acıma.", meaning: "Bir kimsenin veya bir başka canlının karşılaştığı kötü durumdan dolayı duyulan üzüntü, acıma.", example: "Yardımlaşma ve merhamet toplumu güçlendirir.", level: "kids" },
+      { word: "SABIR", type: "isim", category: "Değerler", hint: "Acı, yoksulluk, haksızlık gibi üzücü durumlar karşısında ses çıkarmadan bekleme erdemi.", meaning: "Acı, yoksulluk, haksızlık gibi üzücü durumlar karşısında ses çıkarmadan onların geçmesini bekleme erdemi; olacak veya gelecek bir şeyi telaş göstermeden bekleme.", example: "Başarıya giden yol sabır ve azimden geçer.", level: "kids" },
+      { word: "TEBESSÜM", type: "isim", category: "Duygu", hint: "Sessiz ve hafifçe gülme, gülümseme.", meaning: "Sessiz ve hafifçe gülme, gülümseme.", example: "Küçük bir tebessüm bütün günü güzelleştirebilir.", level: "kids" },
+      { word: "UMUT", type: "isim", category: "Duygu", hint: "Ummaktan doğan güven duygusu, ümit.", meaning: "Ummaktan doğan güven duygusu; bu duyguyu veren kimse veya şey.", example: "Her yeni sabah taze bir umut getirir.", level: "kids" },
+      { word: "HÜZÜN", type: "isim", category: "Duygu", hint: "İç kapanıklığı, gönül üzgünlüğü.", meaning: "İç kapanıklığı, gönül üzgünlüğü, keder.", example: "Sonbahar yaprakları dökülürken hafif bir hüzün çöker.", level: "kids" },
+      { word: "NEŞE", type: "isim", category: "Duygu", hint: "Sevinç, keyif, mutluluk.", meaning: "Sevinç, keyif, mutluluk, şenlik.", example: "Çocukların neşesi tüm evi doldurdu.", level: "kids" },
+      { word: "CESARET", type: "isim", category: "Değerler", hint: "Güç veya tehlikeli bir işe girişirken kişinin kendinde bulduğu güven.", meaning: "Güç veya tehlikeli bir işe girişirken kişinin kendinde bulduğu güven; yiğitlik, yüreklilik.", example: "Hatasını kabul etmek büyük bir cesaret ister.", level: "kids" },
+      { word: "ADALET", type: "isim", category: "Değerler", hint: "Yasalarla sahip olunan hakların herkes tarafından kullanılmasının sağlanması.", meaning: "Yasalarla sahip olunan hakların herkes tarafından kullanılmasının sağlanması; türe, doğruluk, hakkaniyet.", example: "Adalet mülkün temelidir.", level: "kids" },
+      { word: "DOĞA", type: "isim", category: "Tabiat", hint: "Kendi kuralları çerçevesinde sürekli gelişen, değişen canlı ve cansız varlıkların tümü.", meaning: "Kendi kuralları çerçevesinde sürekli gelişen, değişen canlı ve cansız varlıkların hepsi; tabiat.", example: "Hafta sonu doğa yürüyüşü yapmak zihni dinlendirir.", level: "kids" },
+      { word: "FİDAN", type: "isim", category: "Tabiat", hint: "Yeni yetişen ağaç veya ağaççık.", meaning: "Yeni yetişen ağaç veya ağaççık.", example: "Odaklandıkça dijital ormanımıza yeni bir fidan eklenir.", level: "kids" },
+      { word: "MEVSİM", type: "isim", category: "Tabiat", hint: "Yılın güneş ışınlarına ve iklim özelliklerine göre ayrılan dört bölümünden her biri.", meaning: "Yılın, güneşten ısı ve ışık alma süresine ve iklim özelliklerine göre ayrılan dört bölümünden her biri.", example: "İlkbahar en renkli mevsim olarak bilinir.", level: "kids" },
+      { word: "GÖKKUŞAĞI", type: "isim", category: "Tabiat", hint: "Yağmurdan sonra güneş ışınlarının su damlacıklarında kırılmasıyla oluşan renkli kemer.", meaning: "Güneş ışınlarının yağmur damlalarında veya siste yansıması ve kırılmasıyla meydana gelen, ışık tayfı renklerinin yay biçiminde göründüğü gök olayı.", example: "Yağmur dindikten sonra gökyüzünde harika bir gökkuşağı belirdi.", level: "kids" },
+      { word: "BİLGELİK", type: "isim", category: "Zihin", hint: "Bilge olma durumu, engin bilgi ve sağduyu.", meaning: "Bilge olma durumu; engin bilgi, görgü ve sağduyuya dayalı düşünüş.", example: "Yaşlı çınar, yılların getirdiği bilgeliği simgeler.", level: "kids" },
+      { word: "İSTİKRAR", type: "isim", category: "Başarı", hint: "Aynı karar ve biçimde sürme, kararlılık.", meaning: "Aynı karar ve biçimde sürme, kararlılık, denge.", example: "Alışkanlık kazanmanın sırrı günlük istikrardır.", level: "normal" },
+      { word: "MÜTEVAZI", type: "sıfat", category: "Karakter", hint: "Alçak gönüllü.", meaning: "Alçak gönüllü; gösterişsiz, sade.", example: "Büyük başarısına rağmen son derece mütevazı davrandı.", level: "normal" },
+      { word: "FERASET", type: "isim", category: "Zihin", hint: "Anlayış, çabuk kavrama yetisi, sezgi.", meaning: "Anlayış, çabuk kavrama yetisi, seziş, sağduyu.", example: "Zor anlarda doğru karar vermek feraset gerektirir.", level: "normal" },
+      { word: "MEŞGULİYET", type: "isim", category: "Günlük", hint: "Uğraş, iş, vakit geçirilen etkinlik.", meaning: "Bir işle uğraşma durumu; uğraş, iş.", example: "Kitap okumak zihni besleyen güzel bir meşguliyettir.", level: "normal" },
+      { word: "TEKAMÜL", type: "isim", category: "Gelişim", hint: "Evrim, olgunlaşma, gelişim.", meaning: "Olgunlaşma, gelişme, evrim.", example: "İnsan her gün öğrenerek tekamül eder.", level: "normal" },
+      { word: "TEFEKKÜR", type: "isim", category: "Zihin", hint: "Düşünme, derin ve sakin zihinsel odaklanma.", meaning: "Düşünme, derin düşünce, zihni bir konu üzerinde yoğunlaştırma.", example: "Sessiz bir ortamda tefekkür etmek zihni berraklaştırır.", level: "normal" },
+      { word: "KANAAT", type: "isim", category: "Değerler", hint: "Elindekinden hoşnut olma durumu, yetinme.", meaning: "Elindekinden hoşnut olma durumu, yetinme; bir konu üzerindeki görüş, kanı.", example: "Kanaat eden insan iç huzurunu daha kolay bulur.", level: "normal" },
+      { word: "VEFA", type: "isim", category: "Değerler", hint: "Sevgiyi sürdürme, sevgi ve dostluk bağlılığı.", meaning: "Sevgiyi sürdürme, sevgi ve dostluk bağlılığı.", example: "Vefa, eski dostlukları ayakta tutan en kıymetli bağdır.", level: "normal" },
+      { word: "MÜCADELE", type: "isim", category: "Başarı", hint: "Herhangi bir amaca ulaşmak için güç harcama, çaba.", meaning: "Herhangi bir amaca ulaşmak, bir güçlüğü yenmek için güç harcama, savaşım, çaba.", example: "Ekran bağımlılığını yenmek bilinçli bir mücadele ister.", level: "normal" },
+      { word: "TEVAZU", type: "isim", category: "Karakter", hint: "Alçak gönüllülük.", meaning: "Alçak gönüllülük.", example: "Tevazu, olgun insanların en belirgin özelliğidir.", level: "normal" },
+      { word: "HİKMET", type: "isim", category: "Zihin", hint: "Bilgelik, gizli sebep, derin anlam.", meaning: "Bilgelik; sebep, gizli neden; doğa olaylarını ve varlığın özünü kavrama gücü.", example: "Her olayın ardında bir hikmet aramak gerekir.", level: "normal" },
+      { word: "İDRAK", type: "isim", category: "Zihin", hint: "Anlama yeteneği, kavrama, algı.", meaning: "Anlama yeteneği, kavrama, anlayış, algı.", example: "Zamanın kıymetini idrak edenler gününü verimli geçirir.", level: "normal" },
+      { word: "GAYRET", type: "isim", category: "Başarı", hint: "Çalışma, çaba, özveri gösterme.", meaning: "Çalışma, çaba; esirgeme, koruma, dayanç.", example: "Düzenli gayret küçük adımları büyük sonuçlara dönüştürür.", level: "kids" },
+      { word: "MAHARET", type: "isim", category: "Yetenek", hint: "El yatkınlığı, beceri, ustalık.", meaning: "El yatkınlığı, beceri, ustalık, hüner.", example: "Zamanı iyi yönetmek önemli bir hayat maharetidir.", level: "normal" },
+      { word: "NEZAKET", type: "isim", category: "Değerler", hint: "Başkalarına karşı saygılı ve incelikli davranma.", meaning: "Başkalarına karşı saygılı ve incelikli davranma, incelik, kibarlık.", example: "Nezaket kuralları iletişimi güzelleştirir.", level: "kids" },
+      { word: "SAĞDUYU", type: "isim", category: "Zihin", hint: "Doğru, akla uygun yargılar verme yeteneği.", meaning: "Doğru, akla uygun yargılar verme yeteneği, aklıselim.", example: "Tartışmalarda sağduyu ile hareket etmek çözüm getirir.", level: "normal" },
+      { word: "ZİHİN", type: "isim", category: "Zihin", hint: "Canlının duygu ve davranışlar dışındaki ruhsal süreç ve etkinliklerinin bütünü, akıl.", meaning: "Canlının duygu ve davranışlar dışındaki ruhsal süreç ve etkinliklerinin bütünü; an, bellek, hafıza, akıl.", example: "Kısa molalar yorulan zihni yeniden canlandırır.", level: "kids" },
+      { word: "ODAK", type: "isim", category: "Zihin", hint: "Herhangi bir düşüncenin, dikkat veya ilginin toplandığı yer.", meaning: "Bir optik sistemde ışınların toplandığı nokta; mecazen dikkat, ilgi veya düşüncenin toplandığı merkez.", example: "Odak süreni artırarak daha verimli çalışabilirsin.", level: "kids" },
+      { word: "HUZUR", type: "isim", category: "Duygu", hint: "Dirlik, baş dinçliği, gönül rahatlığı.", meaning: "Dirlik, baş dinçliği, gönül rahatlığı, erinç.", example: "Ekransız geçirilen akşamlar aileye huzur katar.", level: "kids" },
+      { word: "İLHAMA", type: "isim", category: "Zihin", hint: "Esin (bu kelimeye dikkat: doğru kökü Esin'in eş anlamlısı).", meaning: "Esin, gönle doğan yaratıcı düşünce.", example: "Doğa yürüyüşü birçok sanatçıya ilham verir.", level: "normal", overrideWord: "İLHAM" },
+      { word: "AZİM", type: "isim", category: "Başarı", hint: "Bir işteki engelleri yenme kararlılığı.", meaning: "Bir işteki engelleri yenme kararlılığı, kesin karar.", example: "Azimle çalışan kişi hedefine mutlaka ulaşır.", level: "kids" },
+      { word: "SÜKUNET", type: "isim", category: "Duygu", hint: "Dinginlik, durgunluk, sessizlik, iç huzur.", meaning: "Dinginlik, durgunluk, sessizlik, rahatlık.", example: "Ormanın sükuneti insana derin bir rahatlama verir.", level: "normal" },
+      { word: "ÖZGÜVEN", type: "isim", category: "Karakter", hint: "İnsanın kendine güvenme duygusu.", meaning: "İnsanın kendine güvenme duygusu.", example: "Küçük hedefleri başarmak özgüveni güçlendirir.", level: "kids" },
+      { word: "DİSİPLİN", type: "isim", category: "Başarı", hint: "Bir topluluğun veya kişinin kurallara uyma düzeni, özdenetim.", meaning: "Bir topluluğun yasalarına ve düzenle ilgili yazılı veya yazısız kurallarına titizlikle ve özenle uyması durumu; sıkı düzen.", example: "Günlük disiplin dijital dengeyi korumayı kolaylaştırır.", level: "normal" },
+      { word: "SAMİMİYET", type: "isim", category: "Değerler", hint: "İçtenlik, gönülden bağlılık.", meaning: "İçtenlik, gönülden bağlılık, candanlık.", example: "Yüz yüze sohbetlerdeki samimiyet ekranlarda hissedilmez.", level: "kids" },
+      { word: "TECRÜBE", type: "isim", category: "Gelişim", hint: "Bir kimsenin belli bir sürede veya hayat boyu edindiği bilgilerin tamamı, deneyim.", meaning: "Bir kimsenin belli bir sürede veya hayat boyu edindiği bilgilerin tamamı, deneyim, görgü.", example: "Her hata yeni bir tecrübe kazandırır.", level: "kids" },
+      { word: "MANTIK", type: "isim", category: "Zihin", hint: "Doğru düşünme sanatı ve bilimi.", meaning: "Doğru düşünme sanatı ve bilimi; tutarlı ve akla uygun çıkarım yapma.", example: "Sorunları mantık çerçevesinde değerlendirmek gerekir.", level: "kids" },
+      { word: "KÜLTÜR", type: "isim", category: "Toplum", hint: "Tarihsel, toplumsal gelişme süreci içinde yaratılan bütün maddi ve manevi değerler.", meaning: "Tarihsel, toplumsal gelişme süreci içinde yaratılan bütün maddi ve manevi değerler ile bunları yaratmada ve sonraki nesillere iletmede kullanılan araçların bütünü; ekin.", example: "Dil, bir milletin kültür taşıyıcısıdır.", level: "kids" },
+      { word: "BELLEK", type: "isim", category: "Zihin", hint: "Yaşananları, öğrenilen konuları, bunların geçmişle ilişkisini bilinçli olarak zihinde saklama gücü, hafıza.", meaning: "Yaşananları, öğrenilen konuları, bunların geçmişle ilişkisini bilinçli olarak zihinde saklama gücü; dağarcık, akıl, hafıza.", example: "Kelime oyunları belleği canlı ve güçlü tutar.", level: "kids" }
+    ].map(item => ({ ...item, word: item.overrideWord || item.word }));
+
+    let tdkTimerInterval = null;
+    let tdkTimeLeft = 60;
+    let tdkMaxTime = 60;
+    let tdkScore = 0;
+    let tdkStreak = 0;
+    let tdkSolvedCount = 0;
+    let tdkCurrentItem = null;
+    let tdkRevealedIndices = [];
+    let tdkUsedWords = [];
+    let tdkRoundSolved = false;
+    let tdkGameEnded = false;
+
+    function getTdkNotebook() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return [];
+      try {
+        const raw = localStorage.getItem(getModeStorageKey('ekranbagi_tdk_notebook'));
+        return raw ? JSON.parse(raw) : [];
+      } catch(e) { return []; }
+    }
+
+    function saveTdkWordToNotebook(item) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated || !item) return;
+      const list = getTdkNotebook();
+      if (!list.some(x => x.word === item.word)) {
+        list.unshift({ word: item.word, type: item.type, meaning: item.meaning, example: item.example, category: item.category });
+        localStorage.setItem(getModeStorageKey('ekranbagi_tdk_notebook'), JSON.stringify(list.slice(0, 60)));
+      }
+    }
+
+    function openTdkWordGame() {
+      if (!checkGameQuota()) { alert('🔒 Bugünkü 30 dakikalık oyun süren doldu veya profil girişi gerekli.'); return; }
+      if (tdkTimerInterval) clearInterval(tdkTimerInterval);
+      startGameTimer();
+      tdkScore = 0;
+      tdkStreak = 0;
+      tdkSolvedCount = 0;
+      tdkUsedWords = [];
+      tdkGameEnded = false;
+      tdkMaxTime = isKidsMode() ? 75 : 60;
+      tdkTimeLeft = tdkMaxTime;
+      renderTdkGameShell();
+      loadNextTdkWord();
+      tdkTimerInterval = setInterval(() => {
+        if (tdkGameEnded) return;
+        tdkTimeLeft--;
+        updateTdkHud();
+        if (tdkTimeLeft <= 0) {
+          finishTdkGame();
+        }
+      }, 1000);
+    }
+
+    function renderTdkGameShell() {
+      const best = getModeInt('ekranbagi_tdk_best', 0);
+      const nbCount = getTdkNotebook().length;
+      document.getElementById('gameModalTitle').textContent = `📚 TDK Kelime Bulmaca (${isKidsMode() ? 'Aile Modu' : 'Standart'})`;
+      document.getElementById('gameModalBody').innerHTML = `
+        <div class="tdk-hud">
+          <div class="tdk-hud-box" id="tdkTimerBox">Süre<b id="tdkTimerVal">⏱️ ${tdkTimeLeft}s</b></div>
+          <div class="tdk-hud-box">Puan<b id="tdkScoreVal">0</b></div>
+          <div class="tdk-hud-box">Seri<b id="tdkStreakVal">🔥 0</b></div>
+        </div>
+        <div class="tdk-progress-track">
+          <div class="tdk-progress-fill" id="tdkProgressFill"></div>
+        </div>
+        <div style="text-align:center;">
+          <span class="tdk-category-pill" id="tdkCategoryPill">Kategori</span>
+        </div>
+        <div class="tdk-hint-card" id="tdkHintText">İpucu yükleniyor...</div>
+        <div class="tdk-word-slots" id="tdkWordSlots"></div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input type="text" id="tdkGuessInput" class="nick-input" style="margin-bottom:0; text-transform:uppercase; font-weight:800; letter-spacing:1px;" placeholder="Kelimeyi tahmin et..." onkeydown="if(event.key==='Enter') submitTdkGuess()" />
+          <button type="button" class="btn-save" id="tdkSubmitBtn" style="flex:0 0 auto; padding:0 16px;" onclick="submitTdkGuess()">Bul</button>
+        </div>
+        <div class="game-status" id="tdkStatusMsg" style="min-height:20px; font-size:0.78rem;">İpucundan hareketle TDK sözcüğünü bul!</div>
+        <div class="tdk-meaning-reveal" id="tdkMeaningCard">
+          <div class="tdk-meaning-word">
+            <span id="tdkMeaningWordTitle">-</span>
+            <span class="tdk-meaning-type" id="tdkMeaningWordType">isim</span>
+          </div>
+          <div class="tdk-meaning-text" id="tdkMeaningWordText">-</div>
+          <div class="tdk-meaning-example" id="tdkMeaningWordExample">-</div>
+          <button type="button" class="btn-save" style="width:100%; margin-top:10px; padding:8px; font-size:0.8rem;" onclick="loadNextTdkWord()">➡️ Sonraki Kelime</button>
+        </div>
+        <div class="tdk-controls-row">
+          <button type="button" class="tdk-ctrl-btn" id="tdkHintBtn" onclick="revealTdkLetter()">💡 Harf Al (-15)</button>
+          <button type="button" class="tdk-ctrl-btn" id="tdkSkipBtn" onclick="skipTdkWord()">⏭️ Pas Geç</button>
+          <button type="button" class="tdk-ctrl-btn" onclick="openTdkNotebook()">📖 Sözlüğüm (${nbCount})</button>
+        </div>
+        <div class="game-score-box" id="tdkBestBox">🏆 ${isKidsMode() ? 'Aile Modu' : 'Standart'} Rekor: <b>${best}</b> puan • Çözülen: <b id="tdkSolvedVal">0</b></div>
+      `;
+      document.getElementById('gameModal').classList.add('open');
+    }
+
+    function updateTdkHud() {
+      const tVal = document.getElementById('tdkTimerVal');
+      const tBox = document.getElementById('tdkTimerBox');
+      const sVal = document.getElementById('tdkScoreVal');
+      const stVal = document.getElementById('tdkStreakVal');
+      const pFill = document.getElementById('tdkProgressFill');
+      const solVal = document.getElementById('tdkSolvedVal');
+
+      if (tVal) tVal.textContent = `⏱️ ${Math.max(0, tdkTimeLeft)}s`;
+      if (tBox) tBox.classList.toggle('timer-warn', tdkTimeLeft <= 10 && tdkTimeLeft > 0);
+      if (sVal) sVal.textContent = tdkScore;
+      if (stVal) stVal.textContent = `🔥 ${tdkStreak}`;
+      if (solVal) solVal.textContent = tdkSolvedCount;
+      if (pFill) {
+        const pct = Math.max(0, Math.min(100, (tdkTimeLeft / tdkMaxTime) * 100));
+        pFill.style.width = `${pct}%`;
+        pFill.style.background = tdkTimeLeft <= 10 ? '#fb7185' : tdkTimeLeft <= 22 ? '#facc15' : 'linear-gradient(90deg, #34d399, #fde047)';
+      }
+    }
+
+    function renderTdkSlots(markSolved = false) {
+      const container = document.getElementById('tdkWordSlots');
+      if (!container || !tdkCurrentItem) return;
+      const chars = Array.from(tdkCurrentItem.word);
+      container.innerHTML = chars.map((ch, idx) => {
+        const isRev = markSolved || tdkRevealedIndices.includes(idx);
+        const cls = markSolved ? 'tdk-slot solved' : (isRev ? 'tdk-slot revealed' : 'tdk-slot');
+        return `<div class="${cls}">${isRev ? ch : ''}</div>`;
+      }).join('');
+    }
+
+    function loadNextTdkWord() {
+      if (tdkGameEnded) return;
+      const pool = isKidsMode()
+        ? TDK_WORD_BANK.filter(w => w.level === 'kids')
+        : TDK_WORD_BANK;
+      let candidates = pool.filter(w => !tdkUsedWords.includes(w.word));
+      if (candidates.length === 0) {
+        tdkUsedWords = [];
+        candidates = [...pool];
+      }
+      tdkCurrentItem = candidates[Math.floor(Math.random() * candidates.length)];
+      tdkUsedWords.push(tdkCurrentItem.word);
+      tdkRevealedIndices = [];
+      tdkRoundSolved = false;
+
+      // İlk harf çocuk modunda veya uzun kelimelerde yardımcı olarak açık başlasın
+      if (isKidsMode() || tdkCurrentItem.word.length >= 8) {
+        tdkRevealedIndices.push(0);
+      }
+
+      const catEl = document.getElementById('tdkCategoryPill');
+      const hintEl = document.getElementById('tdkHintText');
+      const mCard = document.getElementById('tdkMeaningCard');
+      const inp = document.getElementById('tdkGuessInput');
+      const stEl = document.getElementById('tdkStatusMsg');
+      const hBtn = document.getElementById('tdkHintBtn');
+      const skBtn = document.getElementById('tdkSkipBtn');
+      const subBtn = document.getElementById('tdkSubmitBtn');
+
+      if (catEl) catEl.textContent = `${tdkCurrentItem.category} • ${tdkCurrentItem.type} • ${tdkCurrentItem.word.length} harf`;
+      if (hintEl) hintEl.textContent = `“${tdkCurrentItem.hint}”`;
+      if (mCard) mCard.classList.remove('show');
+      if (stEl) stEl.textContent = 'Tahminini yazıp Bul’a dokun!';
+      if (inp) { inp.value = ''; inp.disabled = false; inp.focus(); }
+      if (hBtn) hBtn.disabled = false;
+      if (skBtn) skBtn.disabled = false;
+      if (subBtn) subBtn.disabled = false;
+
+      renderTdkSlots(false);
+    }
+
+    function revealTdkLetter() {
+      if (tdkGameEnded || tdkRoundSolved || !tdkCurrentItem) return;
+      const chars = Array.from(tdkCurrentItem.word);
+      const hidden = chars.map((_, i) => i).filter(i => !tdkRevealedIndices.includes(i));
+      if (hidden.length <= 1) {
+        const stEl = document.getElementById('tdkStatusMsg');
+        if (stEl) stEl.textContent = '⚠️ Daha fazla harf açılamaz, artık tahmin et!';
+        return;
+      }
+      const pick = hidden[Math.floor(Math.random() * hidden.length)];
+      tdkRevealedIndices.push(pick);
+      tdkScore = Math.max(0, tdkScore - 15);
+      playChime([523.25]);
+      renderTdkSlots(false);
+      updateTdkHud();
+      const stEl = document.getElementById('tdkStatusMsg');
+      if (stEl) stEl.textContent = `💡 "${chars[pick]}" harfi açıldı (-15 puan).`;
+    }
+
+    function skipTdkWord() {
+      if (tdkGameEnded || tdkRoundSolved || !tdkCurrentItem) return;
+      tdkStreak = 0;
+      const prevWord = tdkCurrentItem.word;
+      updateTdkHud();
+      const stEl = document.getElementById('tdkStatusMsg');
+      if (stEl) stEl.textContent = `⏭️ Pas geçildi. Doğru kelime: ${prevWord}`;
+      showTdkMeaningCard(false);
+    }
+
+    function showTdkMeaningCard(isCorrect) {
+      if (!tdkCurrentItem) return;
+      tdkRoundSolved = true;
+      renderTdkSlots(true);
+      const inp = document.getElementById('tdkGuessInput');
+      const hBtn = document.getElementById('tdkHintBtn');
+      const skBtn = document.getElementById('tdkSkipBtn');
+      const subBtn = document.getElementById('tdkSubmitBtn');
+      if (inp) inp.disabled = true;
+      if (hBtn) hBtn.disabled = true;
+      if (skBtn) skBtn.disabled = true;
+      if (subBtn) subBtn.disabled = true;
+
+      document.getElementById('tdkMeaningWordTitle').textContent = (isCorrect ? '✅ ' : '📖 ') + tdkCurrentItem.word;
+      document.getElementById('tdkMeaningWordType').textContent = `${tdkCurrentItem.category} • ${tdkCurrentItem.type}`;
+      document.getElementById('tdkMeaningWordText').textContent = `TDK Anlamı: ${tdkCurrentItem.meaning}`;
+      document.getElementById('tdkMeaningWordExample').textContent = `Örnek: “${tdkCurrentItem.example}”`;
+      document.getElementById('tdkMeaningCard').classList.add('show');
+    }
+
+    function submitTdkGuess() {
+      if (tdkGameEnded || tdkRoundSolved || !tdkCurrentItem) return;
+      const inp = document.getElementById('tdkGuessInput');
+      const stEl = document.getElementById('tdkStatusMsg');
+      if (!inp) return;
+      const guess = normalizeTrWord(inp.value);
+      if (!guess) return;
+
+      if (guess === tdkCurrentItem.word) {
+        const lenBonus = tdkCurrentItem.word.length * 15;
+        const streakBonus = tdkStreak * 20;
+        const timeBonus = Math.min(25, Math.floor(tdkTimeLeft / 3));
+        const earned = lenBonus + streakBonus + timeBonus;
+        tdkScore += earned;
+        tdkStreak++;
+        tdkSolvedCount++;
+        tdkTimeLeft = Math.min(tdkMaxTime + 15, tdkTimeLeft + 8);
+        saveTdkWordToNotebook(tdkCurrentItem);
+        playChime([523.25, 659.25, 783.99]);
+        if (tdkScore > getModeInt('ekranbagi_tdk_best', 0)) {
+          setModeVal('ekranbagi_tdk_best', tdkScore);
+          updateGameBestPills();
+        }
+        const bestBox = document.getElementById('tdkBestBox');
+        if (bestBox) bestBox.innerHTML = `🏆 ${isKidsMode() ? 'Aile Modu' : 'Standart'} Rekor: <b>${getModeInt('ekranbagi_tdk_best', 0)}</b> puan • Çözülen: <b id="tdkSolvedVal">${tdkSolvedCount}</b>`;
+        if (stEl) stEl.textContent = `🎉 Doğru! +${earned} puan & +8 sn kazandın!`;
+        updateTdkHud();
+        showTdkMeaningCard(true);
+      } else {
+        tdkStreak = 0;
+        tdkTimeLeft = Math.max(0, tdkTimeLeft - 2);
+        inp.value = '';
+        updateTdkHud();
+        if (stEl) stEl.textContent = `❌ "${guess}" doğru değil (-2 sn). Tekrar dene!`;
+        if (tdkTimeLeft <= 0) finishTdkGame();
+      }
+    }
+
+    function finishTdkGame() {
+      tdkGameEnded = true;
+      if (tdkTimerInterval) clearInterval(tdkTimerInterval);
+      recordGameRound(tdkSolvedCount > 0);
+      playChime([440, 523.25, 659.25]);
+      const prevBest = getModeInt('ekranbagi_tdk_best', 0);
+      if (tdkScore > prevBest) setModeVal('ekranbagi_tdk_best', tdkScore);
+      updateGameBestPills();
+      const inp = document.getElementById('tdkGuessInput');
+      const hBtn = document.getElementById('tdkHintBtn');
+      const skBtn = document.getElementById('tdkSkipBtn');
+      const subBtn = document.getElementById('tdkSubmitBtn');
+      if (inp) inp.disabled = true;
+      if (hBtn) hBtn.disabled = true;
+      if (skBtn) skBtn.disabled = true;
+      if (subBtn) subBtn.disabled = true;
+      const stEl = document.getElementById('tdkStatusMsg');
+      if (stEl) {
+        stEl.innerHTML = `🏁 Süre doldu! <b>${tdkSolvedCount}</b> kelime, <b>${tdkScore}</b> puan • <span style="text-decoration:underline;cursor:pointer;color:#fde047;" onclick="openTdkWordGame()">Yeniden Başla</span>`;
+      }
+      if (tdkCurrentItem && !tdkRoundSolved) {
+        showTdkMeaningCard(false);
+      }
+    }
+
+    function openTdkNotebook() {
+      if (tdkTimerInterval) clearInterval(tdkTimerInterval);
+      const list = getTdkNotebook();
+      document.getElementById('gameModalTitle').textContent = `📖 Öğrendiğim TDK Sözcükleri (${list.length})`;
+      const itemsHtml = list.length === 0
+        ? `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.82rem;">Henüz sözlüğüne eklenmiş kelime yok. TDK Kelime Bulmaca'da kelimeleri buldukça anlamlarıyla burada birikir!</div>`
+        : list.map(w => `
+            <div class="tdk-notebook-item">
+              <div class="tdk-meaning-word" style="font-size:0.9rem;">
+                <span>${escapeHtml(w.word)}</span>
+                <span class="tdk-meaning-type">${escapeHtml(w.type || 'isim')}</span>
+              </div>
+              <div class="tdk-meaning-text" style="font-size:0.76rem;">${escapeHtml(w.meaning)}</div>
+              <div class="tdk-meaning-example" style="font-size:0.7rem;">“${escapeHtml(w.example)}”</div>
+            </div>
+          `).join('');
+      document.getElementById('gameModalBody').innerHTML = `
+        <p style="font-size:0.76rem;color:#cbd5e1;line-height:1.4;margin-bottom:6px;">
+          Bulmacada bildiğin kelimeler ve TDK sözlük anlamları kişisel sözlüğünde saklanır:
+        </p>
+        <div class="tdk-notebook-list">${itemsHtml}</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-save" onclick="openTdkWordGame()">🎮 Bulmacaya Dön</button>
+        </div>
+      `;
+      document.getElementById('gameModal').classList.add('open');
+    }
+
   </script>
 </body>
 </html>
