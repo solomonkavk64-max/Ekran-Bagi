@@ -1325,18 +1325,6 @@
        YENİ ÖZELLİKLER: SERİ DONDURMA, BENİ OYALA, NADİR AĞAÇLAR,
        ÖZEL ODA (MİNİ LİG), HAFTALIK ÖZET KARTI, AMBIENT SESLER
        ========================================================= */
-    .streak-freeze-card {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(15, 23, 42, 0.62));
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      border-radius: 18px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
     .streak-left { display: flex; align-items: center; gap: 10px; }
     .streak-flame-badge {
       width: 44px; height: 44px; border-radius: 14px;
@@ -1358,35 +1346,6 @@
       color: #fef08a; border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; font-weight: 800;
     }
 
-    /* Acil Durum / Beni Oyala Butonu */
-    .distract-hero-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #f43f5e, #e11d48 50%, #9333ea);
-      border: 1px solid rgba(253, 164, 175, 0.55);
-      color: #fff;
-      border-radius: 18px;
-      padding: 13px 16px;
-      margin-bottom: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.3);
-      transition: transform 0.12s ease, filter 0.18s ease;
-    }
-    .distract-hero-btn:active { transform: scale(0.98); }
-    .distract-hero-btn:hover { filter: brightness(1.08); }
-    .distract-hero-left { text-align: left; }
-    .distract-hero-title { font-size: 0.92rem; font-weight: 900; display: flex; align-items: center; gap: 6px; }
-    .distract-hero-sub { font-size: 0.7rem; color: #ffe4e6; margin-top: 2px; font-weight: 600; }
-    .distract-hero-badge {
-      background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 800; white-space: nowrap;
-    }
-
-    /* Nefes Egzersizi Dairesi */
-    .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 14px 6px; text-align: center; }
     .breath-circle {
       width: 132px; height: 132px; border-radius: 50%;
       background: radial-gradient(circle, rgba(52, 211, 153, 0.5), rgba(14, 165, 233, 0.25));
@@ -1569,29 +1528,11 @@
       </div>
 
       
-      <!-- Seri Dondurma & Puan Kartı -->
-      <div class="streak-freeze-card" id="streakFreezeCard">
-        <div class="streak-left">
-          <div class="streak-flame-badge" id="streakFlameBadge">🔥</div>
-          <div>
-            <div class="streak-title" id="streakTitleText">0 Günlük Seri</div>
-            <div class="streak-sub" id="streakSubText">🧊 Koruyucu: 0 adet • Aktif değil</div>
-          </div>
-        </div>
-        <div class="streak-right">
+      <div class="streak-right">
           <span class="pts-pill" id="userPtsPill">⭐ 0 puan</span>
           <button type="button" class="freeze-buy-btn" onclick="buyOrUseStreakFreeze()" title="Puanla 1 günlük seri koruyucu al">🧊 Koruyucu (50p)</button>
         </div>
       </div>
-
-      <!-- Acil Durum / Beni Oyala Butonu -->
-      <button type="button" class="distract-hero-btn" onclick="openDistractModal()">
-        <div class="distract-hero-left">
-          <div class="distract-hero-title">🆘 Beni Oyala (Farkındalık Molası)</div>
-          <div class="distract-hero-sub">Telefonu gereksiz açtın mı? 1 dk nefes • mini hafıza • günün kelimesi</div>
-        </div>
-        <span class="distract-hero-badge">Başla ›</span>
-      </button>
 
       <button class="btn-manual" onclick="recordCheck(true)">+ Manuel Bakış Ekle</button>
     </section>
@@ -5517,44 +5458,7 @@
       renderStreakAndPointsUI();
     }
 
-    function buyOrUseStreakFreeze() {
-      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
-      const pts = getUserPoints();
-      const freezes = getStreakFreezeCount();
-      if (pts < FREEZE_COST_PTS) {
-        alert(`🧊 1 günlük Seri Koruyucu için ${FREEZE_COST_PTS} puan gerekiyor (Mevcut: ${pts} puan).\n\nOdaklanarak, ağaç dikerek, mola görevi yaparak ve oyun oynayarak puan kazanabilirsin!`);
-        return;
-      }
-      if (!confirm(`⭐ ${FREEZE_COST_PTS} puan harcayarak 1 adet "Seri Koruyucu" almak istiyor musun?\n(Bir gün uygulamaya giremezsen serin sıfırlanmaz!)`)) return;
-      setScopedItem('ekranbagi_points', String(pts - FREEZE_COST_PTS));
-      setScopedItem('ekranbagi_freeze_count', String(freezes + 1));
-      playChime([523.25, 659.25, 783.99]);
-      renderStreakAndPointsUI();
-      renderRareShop();
-      alert(`🧊 Harika! 1 adet Seri Koruyucu eklendi. Toplam koruyucun: ${freezes + 1}`);
-    }
-
-    function renderStreakAndPointsUI() {
-      const pts = getUserPoints();
-      const streak = getCurrentStreakDays();
-      const freezes = getStreakFreezeCount();
-      const usedToday = getScopedItem('ekranbagi_freeze_used_today', false) === getLocalDateStr(0);
-
-      const tEl = document.getElementById('streakTitleText');
-      const sEl = document.getElementById('streakSubText');
-      const pEl = document.getElementById('userPtsPill');
-      const spEl = document.getElementById('shopPtsBadge');
-      const flEl = document.getElementById('streakFlameBadge');
-
-      if (tEl) tEl.textContent = `${streak} Günlük Seri`;
-      if (sEl) sEl.textContent = usedToday
-        ? `🧊 Koruyucu serini kurtardı! (Kalan: ${freezes})`
-        : `🧊 Koruyucu: ${freezes} adet`;
-      if (pEl) pEl.textContent = `⭐ ${pts} puan`;
-      if (spEl) spEl.textContent = `⭐ ${pts} puan`;
-      if (flEl) flEl.textContent = usedToday ? '🧊' : (streak >= 7 ? '🔥' : '✨');
-    }
-
+    
     /* =========================================================
        2) NADİR AĞAÇLAR & ORMAN ÖĞELERİ (MAĞAZA + SAHNE)
        ========================================================= */
@@ -6200,21 +6104,6 @@
   </script>
 
   <!-- Acil Durum / Beni Oyala Modalı -->
-  <div class="modal-overlay" id="distractModal" onclick="if(event.target === this) closeDistractModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title">🧘 Farkındalık Molası</div>
-        <button class="close-btn" onclick="closeDistractModal()">×</button>
-      </div>
-      <div class="report-tabs" style="margin-bottom:10px;">
-        <button class="report-tab active" id="distTabBreath" onclick="switchDistractTab('breath')">🌬️ Nefes</button>
-        <button class="report-tab" id="distTabMem" onclick="switchDistractTab('mem')">🧩 Mini Hafıza</button>
-        <button class="report-tab" id="distTabWord" onclick="switchDistractTab('word')">📚 Günün TDK'sı</button>
-      </div>
-      <div id="distractModalBody"></div>
-    </div>
-  </div>
-
   <!-- Aile / Arkadaş Özel Oda (Mini Lig) Modalı -->
   <div class="modal-overlay" id="privateRoomModal" onclick="if(event.target === this) closePrivateRoomModal()">
     <div class="modal-box">
@@ -6244,6 +6133,280 @@
       </div>
     </div>
   </div>
+
+
+<script>
+(function() {
+  const ROOM_STORAGE_KEY = 'ekranbagi_private_room_v2';
+
+  function getSavedPrivateRoom() {
+    try {
+      const raw = localStorage.getItem(ROOM_STORAGE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && obj.code) return { code: String(obj.code).trim().toUpperCase(), name: String(obj.name || 'Özel Oda').trim() };
+    } catch (e) {}
+    return null;
+  }
+  window.getSavedPrivateRoom = getSavedPrivateRoom;
+
+  function savePrivateRoom(code, name) {
+    const clean = { code: String(code || '').trim().toUpperCase(), name: String(name || 'Özel Oda').trim() || 'Özel Oda' };
+    try { localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
+
+  function getWeekStartDateStr() {
+    const now = new Date();
+    const day = now.getDay() === 0 ? 7 : now.getDay();
+    const mon = new Date(now);
+    mon.setDate(now.getDate() - (day - 1));
+    return `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+  }
+
+  function getPeriodStartStr(period) {
+    if (period === 'daily') return (typeof getLocalDateStr === 'function') ? getLocalDateStr(0) : new Date().toISOString().slice(0, 10);
+    if (period === 'weekly') return getWeekStartDateStr();
+    return (typeof getLocalDateStr === 'function') ? getLocalDateStr(-29) : new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+  }
+
+  // Her kullanıcının (device_id) ilgili dönemdeki gerçek ağaç sayısını hesapla
+  function aggregateRowsByUser(rows, period) {
+    const startStr = getPeriodStartStr(period);
+    const todayStr = (typeof getLocalDateStr === 'function') ? getLocalDateStr(0) : new Date().toISOString().slice(0, 10);
+    const map = {};
+
+    (rows || []).forEach(r => {
+      if (!r || !r.device_id) return;
+      if (r.check_date && r.check_date < startStr) return;
+      const id = String(r.device_id);
+      if (!map[id]) {
+        map[id] = {
+          id,
+          name: r.nickname || 'İsimsiz',
+          trees: 0,
+          mins: 0,
+          checks: 0,
+          roomCode: '',
+          roomName: ''
+        };
+      }
+      if (r.nickname) map[id].name = r.nickname;
+      map[id].trees += Number(r.tree_count || 0);
+      map[id].mins += Number(r.total_minutes || 0);
+      map[id].checks += Number(r.check_count || 0);
+
+      const reasons = r.reasons && typeof r.reasons === 'object' ? r.reasons : {};
+      if (reasons._room_code) map[id].roomCode = String(reasons._room_code).toUpperCase();
+      if (reasons._room_name) map[id].roomName = String(reasons._room_name);
+    });
+
+    // Aktif kullanıcıyı (sadece kendi device_id'sini!) yerel verisiyle birleştir
+    const activeDevId = (typeof deviceId === 'string' && deviceId) ? deviceId : (localStorage.getItem('ekranbagi_device_id') || '');
+    const isAuth = (typeof hasRegisteredProfile === 'function' && typeof sessionAuthenticated !== 'undefined')
+      ? (hasRegisteredProfile() && sessionAuthenticated)
+      : Boolean(activeDevId);
+
+    if (isAuth && activeDevId) {
+      const myNick = (typeof getNickname === 'function') ? getNickname() : (localStorage.getItem('ekranbagi_nickname') || 'Sen');
+      const localToday = (typeof getTodayData === 'function') ? getTodayData() : { check_count: 0, total_minutes: 0, tree_count: 0 };
+      const localTodayTrees = (typeof getTodayForestCollectionCount === 'function') ? getTodayForestCollectionCount() : (localToday.tree_count || 0);
+      const localWeekTrees = (typeof getWeeklyTotalTreesCount === 'function') ? getWeeklyTotalTreesCount() : localTodayTrees;
+      const savedRoom = getSavedPrivateRoom();
+
+      if (!map[activeDevId]) {
+        map[activeDevId] = { id: activeDevId, name: myNick, trees: 0, mins: 0, checks: 0, roomCode: savedRoom ? savedRoom.code : '', roomName: savedRoom ? savedRoom.name : '' };
+      }
+      map[activeDevId].name = myNick;
+      if (savedRoom && savedRoom.code) {
+        map[activeDevId].roomCode = savedRoom.code;
+        map[activeDevId].roomName = savedRoom.name;
+      }
+
+      if (period === 'daily') {
+        map[activeDevId].trees = Math.max(map[activeDevId].trees, localTodayTrees);
+        map[activeDevId].mins = Math.max(map[activeDevId].mins, Number(localToday.total_minutes || 0));
+        map[activeDevId].checks = Math.max(map[activeDevId].checks, Number(localToday.check_count || 0));
+      } else if (period === 'weekly') {
+        const cloudWithoutToday = Math.max(0, map[activeDevId].trees - Number((rows || []).filter(r => r.device_id === activeDevId && r.check_date === todayStr).reduce((s, r) => s + Number(r.tree_count || 0), 0)));
+        map[activeDevId].trees = Math.max(map[activeDevId].trees, cloudWithoutToday + localTodayTrees, localWeekTrees);
+      } else {
+        map[activeDevId].trees = Math.max(map[activeDevId].trees, localTodayTrees);
+      }
+    }
+
+    return Object.values(map).sort((a, b) => {
+      if (b.trees !== a.trees) return b.trees - a.trees;
+      if (a.mins !== b.mins) return a.mins - b.mins;
+      return (a.checks || 0) - (b.checks || 0);
+    });
+  }
+
+  async function fetchAllCloudRows(period) {
+    const startStr = getPeriodStartStr(period);
+    if (typeof sbSelectDailyChecks === 'function') {
+      const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,check_date,tree_count,total_minutes,check_count,reasons&check_date=gte.${startStr}`);
+      if (!error && Array.isArray(data)) return data;
+    }
+    return [];
+  }
+
+  // Global loadLeaderboard fonksiyonunu 2 hesaplı bulut senkronuna göre düzelt
+  window.loadLeaderboard = async function(period) {
+    const container = document.getElementById('leaderboardContent');
+    if (!container) return;
+    container.innerHTML = `<div style="text-align:center;color:#cbd5e1;padding:20px;">Sıralama yükleniyor...</div>`;
+
+    const rows = await fetchAllCloudRows(period);
+    const list = aggregateRowsByUser(rows, period);
+    const activeDevId = (typeof deviceId === 'string' && deviceId) ? deviceId : (localStorage.getItem('ekranbagi_device_id') || '');
+    const myQueueCount = (typeof getSyncQueue === 'function') ? getSyncQueue().filter(item => item.device_id === activeDevId).length : 0;
+
+    const noticeHtml = (!navigator.onLine)
+      ? `<div class="offline-rank-notice">📶 Çevrimdışı mod: Yerel veriler gösteriliyor.</div>`
+      : (myQueueCount > 0 ? `<div class="offline-rank-notice">⏳ ${myQueueCount} kayıt senkronize edilmeyi bekliyor.</div>` : '');
+
+    if (!list.length) {
+      container.innerHTML = `${noticeHtml}<div style="text-align:center;color:#94a3b8;padding:20px;">Henüz veri yok. İlk ağacı sen dik!</div>`;
+      return;
+    }
+
+    container.innerHTML = `${noticeHtml}<div class="rank-list">${list.map((u, idx) => {
+      const posClass = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+      const isMe = u.id === activeDevId;
+      const badgeLabel = (typeof getForestBadgeLabel === 'function') ? getForestBadgeLabel(u.trees) : '🌱 Orman Dostu';
+      const pendingTag = (isMe && myQueueCount > 0) ? `<span class="rank-pending-pill">⏳ Senkron</span>` : '';
+      const minsText = (typeof formatMinutes === 'function') ? formatMinutes(u.mins) : `${u.mins} dk`;
+      return `<div class="rank-item ${isMe ? 'me' : ''}"><div class="rank-left"><div class="rank-pos ${posClass}">${idx + 1}</div><div><div class="rank-name">${escapeHtml(u.name)} ${isMe ? '(Sen)' : ''}${pendingTag}</div><div class="rank-sub">${u.checks} bakış • ${minsText}</div><div class="rank-badge-pill">${badgeLabel}</div></div></div><div class="rank-right"><div class="rank-trees">🌳 ${u.trees} ağaç</div></div></div>`;
+    }).join('')}</div>`;
+  };
+
+  // Özel Oda (Mini Lig) Modalı
+  function ensureRoomModal() {
+    if (document.getElementById('privateRoomModal')) return;
+    const div = document.createElement('div');
+    div.className = 'modal-overlay';
+    div.id = 'privateRoomModal';
+    div.onclick = (e) => { if (e.target === div) closePrivateRoomModal(); };
+    div.innerHTML = `
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">👨‍👩‍👧 Özel Oda (Mini Lig)</div>
+          <button class="close-btn" onclick="closePrivateRoomModal()">×</button>
+        </div>
+        <div id="privateRoomContent"></div>
+      </div>
+    `;
+    document.body.appendChild(div);
+  }
+
+  window.closePrivateRoomModal = function() {
+    const m = document.getElementById('privateRoomModal');
+    if (m) m.classList.remove('open');
+  };
+
+  window.openPrivateRoomModal = async function() {
+    ensureRoomModal();
+    const m = document.getElementById('privateRoomModal');
+    const body = document.getElementById('privateRoomContent');
+    if (!m || !body) return;
+    m.classList.add('open');
+
+    const savedRoom = getSavedPrivateRoom();
+    const activeCode = savedRoom ? savedRoom.code : '';
+    const activeName = savedRoom ? savedRoom.name : '';
+
+    body.innerHTML = `
+      <div style="font-size:0.76rem;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
+        Ailen veya arkadaşlarınla aynı <b>Oda Kodu</b>nu paylaş. Buluttaki haftalık ağaç sayıları doğru şekilde toplanır ve sıralanır.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 110px;gap:6px;margin-bottom:8px;">
+        <input type="text" id="inRoomName" class="nick-input" style="margin-bottom:0;" maxlength="20" placeholder="Oda adı (Örn: Aile Ligi)" value="${escapeHtml(activeName)}" />
+        <input type="text" id="inRoomCode" class="nick-input" style="margin-bottom:0;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;" maxlength="8" placeholder="KOD" value="${escapeHtml(activeCode)}" />
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <button type="button" class="btn-save" onclick="joinOrCreatePrivateRoom(false)">Odaya Katıl / Kaydet</button>
+        <button type="button" class="quest-next-btn" style="padding:0 12px;border-radius:12px;" onclick="joinOrCreatePrivateRoom(true)">Yeni Oda Aç</button>
+      </div>
+      <div id="roomStandingsList"><div style="text-align:center;color:#94a3b8;padding:16px;">Oda sıralaması yükleniyor...</div></div>
+    `;
+
+    await renderRoomStandings();
+  };
+
+  window.joinOrCreatePrivateRoom = async function(createNew) {
+    const nameInp = document.getElementById('inRoomName');
+    const codeInp = document.getElementById('inRoomCode');
+    let name = (nameInp ? nameInp.value : '').trim() || 'Özel Oda';
+    let code = (codeInp ? codeInp.value : '').trim().toUpperCase();
+
+    if (createNew || !code) {
+      code = 'LIG' + Math.floor(1000 + Math.random() * 9000);
+      if (codeInp) codeInp.value = code;
+    }
+
+    savePrivateRoom(code, name);
+
+    // Mevcut günlük kaydı oda koduyla birlikte buluta hemen yaz
+    if (typeof getTodayData === 'function' && typeof syncToSupabase === 'function') {
+      const td = getTodayData();
+      await syncToSupabase(td);
+    }
+
+    await renderRoomStandings();
+    if (typeof playChime === 'function') playChime([523.25, 659.25, 783.99]);
+  };
+
+  async function renderRoomStandings() {
+    const listEl = document.getElementById('roomStandingsList');
+    if (!listEl) return;
+    const savedRoom = getSavedPrivateRoom();
+    if (!savedRoom || !savedRoom.code) {
+      listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:14px;font-size:0.78rem;">Henüz bir odaya katılmadın. Kod gir veya <b>Yeni Oda Aç</b>.</div>`;
+      return;
+    }
+
+    const rows = await fetchAllCloudRows('weekly');
+    const allUsers = aggregateRowsByUser(rows, 'weekly');
+    const activeDevId = (typeof deviceId === 'string' && deviceId) ? deviceId : (localStorage.getItem('ekranbagi_device_id') || '');
+
+    const roomUsers = allUsers.filter(u => u.roomCode === savedRoom.code);
+    if (!roomUsers.some(u => u.id === activeDevId)) {
+      const me = allUsers.find(u => u.id === activeDevId);
+      if (me) roomUsers.push(me);
+    }
+    roomUsers.sort((a, b) => (b.trees !== a.trees) ? (b.trees - a.trees) : (a.mins - b.mins));
+
+    const headerHtml = `
+      <div class="room-code-box">
+        <div style="font-size:0.72rem;color:#a7f3d0;font-weight:700;">${escapeHtml(savedRoom.name)} • Oda Kodu</div>
+        <div class="room-code-val">${escapeHtml(savedRoom.code)}</div>
+      </div>
+    `;
+
+    const rowsHtml = roomUsers.map((u, idx) => {
+      const isMe = u.id === activeDevId;
+      const posClass = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+      return `
+        <div class="rank-item ${isMe ? 'me' : ''}">
+          <div class="rank-left">
+            <div class="rank-pos ${posClass}">${idx + 1}</div>
+            <div>
+              <div class="rank-name">${escapeHtml(u.name)} ${isMe ? '(Sen)' : ''}</div>
+              <div class="rank-sub">${u.checks} bakış • ${u.mins} dk</div>
+            </div>
+          </div>
+          <div class="rank-right">
+            <div class="rank-trees">🌳 ${u.trees} ağaç</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.innerHTML = headerHtml + `<div class="rank-list">${rowsHtml}</div>`;
+  }
+})();
+</script>
 
 </body>
 </html>
