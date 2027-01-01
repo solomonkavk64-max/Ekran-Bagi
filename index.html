@@ -1183,6 +1183,143 @@
     }
     .google-signout-btn:hover { background: rgba(239, 68, 68, 0.32); }
 
+  
+    /* =========================================================
+       TEMA RENK SİSTEMİ (5 FARKLI ATMOSFER)
+       ========================================================= */
+    :root {
+      --bg-grad: linear-gradient(160deg, #064e3b 0%, #065f46 45%, #0f172a 100%);
+      --splash-bg: radial-gradient(circle at 50% 38%, #047857 0%, #064e3b 48%, #020617 100%);
+      --accent: #34d399;
+      --accent-soft: #6ee7b7;
+      --accent-border: rgba(110, 231, 183, 0.32);
+      --accent-bg: rgba(16, 185, 129, 0.24);
+      --dock-bg: rgba(15, 23, 42, 0.9);
+      --meta-theme: #064e3b;
+    }
+    body.theme-emerald {
+      --bg-grad: linear-gradient(160deg, #064e3b 0%, #065f46 45%, #0f172a 100%);
+      --splash-bg: radial-gradient(circle at 50% 38%, #047857 0%, #064e3b 48%, #020617 100%);
+      --accent: #34d399; --accent-soft: #6ee7b7;
+      --accent-border: rgba(110, 231, 183, 0.32); --accent-bg: rgba(16, 185, 129, 0.24);
+    }
+    body.theme-ocean {
+      --bg-grad: linear-gradient(160deg, #0c4a6e 0%, #0369a1 45%, #0f172a 100%);
+      --splash-bg: radial-gradient(circle at 50% 38%, #0284c7 0%, #0c4a6e 48%, #020617 100%);
+      --accent: #38bdf8; --accent-soft: #7dd3fc;
+      --accent-border: rgba(125, 211, 252, 0.35); --accent-bg: rgba(14, 165, 233, 0.24);
+    }
+    body.theme-sunset {
+      --bg-grad: linear-gradient(160deg, #7c2d12 0%, #b45309 42%, #1e1b4b 100%);
+      --splash-bg: radial-gradient(circle at 50% 38%, #d97706 0%, #7c2d12 48%, #0f172a 100%);
+      --accent: #fb923c; --accent-soft: #fdba74;
+      --accent-border: rgba(253, 186, 116, 0.35); --accent-bg: rgba(249, 115, 22, 0.24);
+    }
+    body.theme-sakura {
+      --bg-grad: linear-gradient(160deg, #831843 0%, #be185d 42%, #1e1b4b 100%);
+      --splash-bg: radial-gradient(circle at 50% 38%, #db2777 0%, #831843 48%, #0f172a 100%);
+      --accent: #f472b6; --accent-soft: #f9a8d4;
+      --accent-border: rgba(249, 168, 212, 0.35); --accent-bg: rgba(236, 72, 153, 0.24);
+    }
+    body.theme-violet {
+      --bg-grad: linear-gradient(160deg, #3b0764 0%, #5b21b6 45%, #0f172a 100%);
+      --splash-bg: radial-gradient(circle at 50% 38%, #7c3aed 0%, #3b0764 48%, #020617 100%);
+      --accent: #a78bfa; --accent-soft: #c4b5fd;
+      --accent-border: rgba(196, 181, 253, 0.35); --accent-bg: rgba(139, 92, 246, 0.24);
+    }
+
+    body { background: var(--bg-grad) !important; transition: background 0.6s ease; }
+    .splash-overlay { background: var(--splash-bg) !important; }
+    .bottom-dock { border-color: var(--accent-border) !important; background: var(--dock-bg) !important; }
+    .dock-btn.active {
+      background: var(--accent-bg) !important;
+      color: var(--accent-soft) !important;
+      box-shadow: inset 0 0 0 1px var(--accent-border) !important;
+    }
+    .hero-card, .forest-card, .quest-card, .calendar-card, .reason-card, .support-card {
+      border-color: var(--accent-border);
+    }
+    .weather-chip.active {
+      background: var(--accent-bg) !important;
+      border-color: var(--accent-soft) !important;
+      box-shadow: 0 0 12px var(--accent-bg);
+    }
+
+    /* Tema Seçici Çubuğu */
+    .theme-picker-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .theme-picker-label { font-size: 0.72rem; font-weight: 800; color: #e2e8f0; margin-right: auto; }
+    .theme-swatch-btn {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .theme-swatch-btn:hover { transform: scale(1.12); }
+    .theme-swatch-btn.active {
+      border-color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.28);
+    }
+
+    /* Doğa Sesi Kontrol Barı */
+    .ambience-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(2, 44, 34, 0.48);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 0.72rem;
+    }
+    .ambience-info { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #ecfdf5; }
+    .ambience-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .ambience-wave span {
+      width: 2.5px; height: 4px; background: var(--accent-soft); border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+    .ambience-bar.playing .ambience-wave span:nth-child(1) { animation: waveBar 0.9s ease-in-out infinite; }
+    .ambience-bar.playing .ambience-wave span:nth-child(2) { animation: waveBar 0.7s ease-in-out 0.2s infinite; }
+    .ambience-bar.playing .ambience-wave span:nth-child(3) { animation: waveBar 1.1s ease-in-out 0.1s infinite; }
+    @keyframes waveBar { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+    .ambience-controls { display: flex; align-items: center; gap: 6px; }
+    .ambience-toggle-btn {
+      background: var(--accent-bg); border: 1px solid var(--accent-border);
+      color: #fff; border-radius: 999px; padding: 3px 9px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+    }
+    .ambience-vol { width: 58px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Gelişmiş Orman Animasyonları */
+    .rain-streak { animation: rainFall 0.95s linear infinite; }
+    .rain-streak-d1 { animation-delay: 0.18s; }
+    .rain-streak-d2 { animation-delay: 0.42s; }
+    .rain-streak-d3 { animation-delay: 0.67s; }
+    @keyframes rainFall {
+      0% { transform: translate(0, -18px); opacity: 0; }
+      20% { opacity: 0.85; }
+      90% { opacity: 0.75; }
+      100% { transform: translate(-22px, 165px); opacity: 0; }
+    }
+    .sun-ray-spin { transform-origin: 316px 36px; animation: sunRotate 32s linear infinite; }
+    @keyframes sunRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .shooting-star { animation: shootStar 7.5s ease-in-out infinite; }
+    @keyframes shootStar {
+      0%, 72% { transform: translate(0, 0); opacity: 0; }
+      78% { opacity: 1; }
+      88% { transform: translate(-110px, 44px); opacity: 0; }
+      100% { opacity: 0; }
+    }
+    .puddle-ripple { transform-origin: center; animation: rippleOut 2.6s ease-out infinite; }
+    @keyframes rippleOut {
+      0% { transform: scale(0.4); opacity: 0.75; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
   </style>
 </head>
 <body>
@@ -1228,6 +1365,7 @@
           <span id="displayNickname">PIN Gerekli</span>
           <span class="role-badge-pill" id="displayRoleBadge">🔐 Giriş</span>
         </button>
+        <button class="icon-btn" id="themeQuickBtn" onclick="cycleAppTheme()" title="Tema rengini değiştir">🎨</button>
         <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Ses efektini aç/kapat">🔊</button>
         <div class="sync-badge">
           <span class="dot" id="syncStatus"></span>
@@ -1321,6 +1459,15 @@
         </div>
       </div>
 
+      <div class="theme-picker-row">
+        <span class="theme-picker-label">🎨 Tema Rengi</span>
+        <button type="button" class="theme-swatch-btn active" data-theme="emerald" style="background:linear-gradient(135deg,#059669,#064e3b)" onclick="setAppTheme('emerald')" title="Zümrüt Orman"></button>
+        <button type="button" class="theme-swatch-btn" data-theme="ocean" style="background:linear-gradient(135deg,#0284c7,#0c4a6e)" onclick="setAppTheme('ocean')" title="Okyanus Mavisi"></button>
+        <button type="button" class="theme-swatch-btn" data-theme="sunset" style="background:linear-gradient(135deg,#f97316,#7c2d12)" onclick="setAppTheme('sunset')" title="Gün Batımı"></button>
+        <button type="button" class="theme-swatch-btn" data-theme="sakura" style="background:linear-gradient(135deg,#ec4899,#831843)" onclick="setAppTheme('sakura')" title="Bahar Çiçeği"></button>
+        <button type="button" class="theme-swatch-btn" data-theme="violet" style="background:linear-gradient(135deg,#8b5cf6,#3b0764)" onclick="setAppTheme('violet')" title="Gece Moru"></button>
+      </div>
+
       <div class="forest-card">
         <div class="fo-header">
           <div class="fo-title">🌱 Günlük Orman Sahnesi</div>
@@ -1345,6 +1492,16 @@
           <span style="font-size:0.68rem;color:#a7f3d0;font-weight:700;">Her gün 22:00'da sıfırlanır</span>
         </div>
 
+        <div class="ambience-bar" id="ambienceBar">
+          <div class="ambience-info">
+            <div class="ambience-wave"><span></span><span></span><span></span></div>
+            <span id="ambienceLabel">☀️ Güneşli • Kuş sesleri</span>
+          </div>
+          <div class="ambience-controls">
+            <input type="range" class="ambience-vol" id="ambienceVol" min="0" max="100" value="55" oninput="setAmbienceVolume(this.value)" title="Doğa sesi seviyesi" />
+            <button type="button" class="ambience-toggle-btn" id="ambienceToggleBtn" onclick="toggleForestAmbience()">▶️ Başlat</button>
+          </div>
+        </div>
         <div class="kids-badges-row" id="kidsBadgesBar"></div>
         <div class="friend-nametag-bar" id="friendNameTagBar"></div>
 
@@ -1862,7 +2019,12 @@
       });
       try { localStorage.setItem('ekranbagi_last_page', pageId); } catch (e) {}
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (pageId === 'forest') renderLiveForestScene();
+      if (pageId === 'forest') {
+        renderLiveForestScene();
+        if (isSoundEnabled() && !ambienceUserMuted) startForestAmbience(forestWeather);
+      } else {
+        stopForestAmbience();
+      }
       if (pageId === 'stats') renderCalendar();
       if (pageId === 'family') renderParentAndRewardsCard();
     }
@@ -3013,8 +3175,17 @@
     function toggleSound() {
       const next = isSoundEnabled() ? 'off' : 'on';
       localStorage.setItem('ekranbagi_sound', next);
+      setAppTheme(localStorage.getItem('ekranbagi_theme') || 'emerald');
+      updateAmbienceUI();
       updateSoundButton();
-      if (next === 'on') playChime([523.25, 659.25]);
+      if (next === 'on') {
+        playChime([523.25, 659.25]);
+        if (document.getElementById('page-forest')?.classList.contains('active') && !ambienceUserMuted) {
+          startForestAmbience(forestWeather);
+        }
+      } else {
+        stopForestAmbience();
+      }
     }
 
     function playChime(notes = [523.25, 659.25, 783.99]) {
@@ -3038,6 +3209,262 @@
       } catch(e) {}
     }
 
+
+    // =========================================================
+    // TEMA RENK YÖNETİMİ
+    // =========================================================
+    const APP_THEMES = [
+      { id: 'emerald', name: 'Zümrüt Orman', meta: '#064e3b' },
+      { id: 'ocean', name: 'Okyanus Mavisi', meta: '#0c4a6e' },
+      { id: 'sunset', name: 'Gün Batımı', meta: '#7c2d12' },
+      { id: 'sakura', name: 'Bahar Çiçeği', meta: '#831843' },
+      { id: 'violet', name: 'Gece Moru', meta: '#3b0764' }
+    ];
+
+    function setAppTheme(themeId) {
+      const found = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+      APP_THEMES.forEach(t => document.body.classList.remove('theme-' + t.id));
+      document.body.classList.add('theme-' + found.id);
+      try { localStorage.setItem('ekranbagi_theme', found.id); } catch (e) {}
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', found.meta);
+      document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === found.id);
+      });
+    }
+
+    function cycleAppTheme() {
+      const cur = localStorage.getItem('ekranbagi_theme') || 'emerald';
+      const idx = APP_THEMES.findIndex(t => t.id === cur);
+      const next = APP_THEMES[(idx + 1) % APP_THEMES.length];
+      setAppTheme(next.id);
+      playChime([587.33, 783.99]);
+    }
+
+    // =========================================================
+    // DOĞA & ORMAN AMBİYANS SES MOTORU (WEB AUDIO API)
+    // Güneşli: Kuş sesleri + hafif esinti
+    // Bahar: Neşeli kuş korosu + yumuşak rüzgar çanı/melodi
+    // Yağmurlu: Gerçekçi yağmur gürültüsü + arada uzak gök gürültüsü
+    // Gece: Cırcır böceği / gece korusu + sakin ambiyans pedi
+    // =========================================================
+    let ambienceCtx = null;
+    let ambienceMasterGain = null;
+    let ambienceNodes = [];
+    let ambienceIntervals = [];
+    let ambiencePlaying = false;
+    let ambienceUserMuted = false;
+    let ambienceVolume = parseFloat(localStorage.getItem('ekranbagi_ambience_vol') || '0.55');
+
+    const AMBIENCE_META = {
+      sunny: '☀️ Güneşli • Kuş sesleri & hafif meltem',
+      spring: '🌸 Bahar • Kuş korosu & huzurlu melodi',
+      rainy: '🌧️ Yağmurlu • Yağmur damlaları & doğa',
+      night: '🌙 Gece • Cırcır böcekleri & sakin gece'
+    };
+
+    function updateAmbienceUI() {
+      const bar = document.getElementById('ambienceBar');
+      const label = document.getElementById('ambienceLabel');
+      const btn = document.getElementById('ambienceToggleBtn');
+      const vol = document.getElementById('ambienceVol');
+      if (label) label.textContent = AMBIENCE_META[forestWeather] || AMBIENCE_META.sunny;
+      if (bar) bar.classList.toggle('playing', ambiencePlaying);
+      if (btn) btn.textContent = ambiencePlaying ? '⏸️ Durdur' : '▶️ Başlat';
+      if (vol) vol.value = String(Math.round(ambienceVolume * 100));
+    }
+
+    function setAmbienceVolume(val) {
+      ambienceVolume = Math.max(0, Math.min(1, parseFloat(val || 55) / 100));
+      try { localStorage.setItem('ekranbagi_ambience_vol', String(ambienceVolume)); } catch (e) {}
+      if (ambienceMasterGain && ambienceCtx) {
+        ambienceMasterGain.gain.setTargetAtTime(ambienceVolume * 0.45, ambienceCtx.currentTime, 0.08);
+      }
+    }
+
+    function stopForestAmbience() {
+      ambienceIntervals.forEach(id => clearInterval(id));
+      ambienceIntervals = [];
+      ambienceNodes.forEach(n => {
+        try { if (typeof n.stop === 'function') n.stop(); } catch (e) {}
+        try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (e) {}
+      });
+      ambienceNodes = [];
+      ambiencePlaying = false;
+      updateAmbienceUI();
+    }
+
+    function toggleForestAmbience() {
+      if (ambiencePlaying) {
+        ambienceUserMuted = true;
+        stopForestAmbience();
+      } else {
+        ambienceUserMuted = false;
+        if (!isSoundEnabled()) {
+          localStorage.setItem('ekranbagi_sound', 'on');
+          updateSoundButton();
+        }
+        startForestAmbience(forestWeather);
+      }
+    }
+
+    function ensureAmbienceCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!ambienceCtx) {
+        ambienceCtx = new AudioCtx();
+        ambienceMasterGain = ambienceCtx.createGain();
+        ambienceMasterGain.gain.value = ambienceVolume * 0.45;
+        ambienceMasterGain.connect(ambienceCtx.destination);
+      }
+      if (ambienceCtx.state === 'suspended') {
+        ambienceCtx.resume().catch(() => {});
+      }
+      return ambienceCtx;
+    }
+
+    function createNoiseBuffer(ctx, seconds = 2) {
+      const buf = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        const white = Math.random() * 2 - 1;
+        // Pink-ish smooth noise
+        data[i] = (last + (0.04 * white)) / 1.04;
+        last = data[i];
+        data[i] *= 2.8;
+      }
+      return buf;
+    }
+
+    function playBirdChirp(ctx, dest, baseFreq = 2600, count = 2) {
+      const now = ctx.currentTime;
+      for (let i = 0; i < count; i++) {
+        const start = now + i * (0.14 + Math.random() * 0.08);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const f1 = baseFreq + Math.random() * 900;
+        const f2 = f1 + (Math.random() > 0.4 ? 700 : -450);
+        osc.frequency.setValueAtTime(f1, start);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(800, f2), start + 0.09);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.11, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
+        osc.connect(gain); gain.connect(dest);
+        osc.start(start); osc.stop(start + 0.14);
+      }
+    }
+
+    function playSoftChimeNote(ctx, dest, freq) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+      osc.connect(gain); gain.connect(dest);
+      osc.start(now); osc.stop(now + 1.9);
+    }
+
+    function startForestAmbience(mode) {
+      if (!isSoundEnabled()) return;
+      stopForestAmbience();
+      const ctx = ensureAmbienceCtx();
+      if (!ctx || !ambienceMasterGain) return;
+
+      const noiseBuf = createNoiseBuffer(ctx, 2.5);
+
+      if (mode === 'rainy') {
+        // Sürekli yumuşak yağmur sesi
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass'; filter.frequency.value = 1150; filter.Q.value = 0.6;
+        const gain = ctx.createGain(); gain.gain.value = 0.55;
+        src.connect(filter); filter.connect(gain); gain.connect(ambienceMasterGain);
+        src.start();
+        ambienceNodes.push(src, filter, gain);
+
+        // Derin yağmur alt katmanı
+        const src2 = ctx.createBufferSource();
+        src2.buffer = noiseBuf; src2.loop = true;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+        const g2 = ctx.createGain(); g2.gain.value = 0.35;
+        src2.connect(lp); lp.connect(g2); g2.connect(ambienceMasterGain);
+        src2.start();
+        ambienceNodes.push(src2, lp, g2);
+      } else if (mode === 'night') {
+        // Sakin gece pedi (yumuşak düşük frekanslı uğultu)
+        [110, 164.81].forEach(freq => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sine'; osc.frequency.value = freq;
+          const g = ctx.createGain(); g.gain.value = 0.045;
+          osc.connect(g); g.connect(ambienceMasterGain);
+          osc.start();
+          ambienceNodes.push(osc, g);
+        });
+        // Cırcır böceği benzeri hafif ritmik tıkırtı
+        const cricketId = setInterval(() => {
+          if (!ambiencePlaying || !ambienceCtx) return;
+          const now = ambienceCtx.currentTime;
+          for (let i = 0; i < 3; i++) {
+            const st = now + i * 0.07;
+            const osc = ambienceCtx.createOscillator();
+            const g = ambienceCtx.createGain();
+            osc.type = 'sine'; osc.frequency.value = 4150;
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.exponentialRampToValueAtTime(0.032, st + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, st + 0.055);
+            osc.connect(g); g.connect(ambienceMasterGain);
+            osc.start(st); osc.stop(st + 0.06);
+          }
+        }, 1600);
+        ambienceIntervals.push(cricketId);
+      } else if (mode === 'spring') {
+        // Hafif bahar esintisi
+        const breeze = ctx.createBufferSource();
+        breeze.buffer = noiseBuf; breeze.loop = true;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.9;
+        const bg = ctx.createGain(); bg.gain.value = 0.12;
+        breeze.connect(bp); bp.connect(bg); bg.connect(ambienceMasterGain);
+        breeze.start();
+        ambienceNodes.push(breeze, bp, bg);
+
+        // Bahar kuş korosu
+        playBirdChirp(ctx, ambienceMasterGain, 2800, 3);
+        const birdId = setInterval(() => {
+          if (ambiencePlaying && ambienceCtx) playBirdChirp(ambienceCtx, ambienceMasterGain, 2500 + Math.random() * 800, Math.random() > 0.4 ? 3 : 2);
+        }, 2300);
+        // Yumuşak pentatonik melodi / rüzgar çanı
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+        const chimeId = setInterval(() => {
+          if (ambiencePlaying && ambienceCtx) playSoftChimeNote(ambienceCtx, ambienceMasterGain, notes[Math.floor(Math.random() * notes.length)]);
+        }, 3200);
+        ambienceIntervals.push(birdId, chimeId);
+      } else {
+        // Güneşli: Hafif meltem + kuş sesleri
+        const breeze = ctx.createBufferSource();
+        breeze.buffer = noiseBuf; breeze.loop = true;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 460;
+        const bg = ctx.createGain(); bg.gain.value = 0.1;
+        breeze.connect(lp); lp.connect(bg); bg.connect(ambienceMasterGain);
+        breeze.start();
+        ambienceNodes.push(breeze, lp, bg);
+
+        playBirdChirp(ctx, ambienceMasterGain, 2400, 2);
+        const birdId = setInterval(() => {
+          if (ambiencePlaying && ambienceCtx) playBirdChirp(ambienceCtx, ambienceMasterGain, 2200 + Math.random() * 900, Math.random() > 0.5 ? 2 : 1);
+        }, 2800);
+        ambienceIntervals.push(birdId);
+      }
+
+      ambiencePlaying = true;
+      updateAmbienceUI();
+    }
+
     let forestWeather = localStorage.getItem('ekranbagi_forest_weather') || 'sunny';
 
     function setForestWeather(mode) {
@@ -3047,7 +3474,10 @@
         const el = document.getElementById('weather-' + m);
         if (el) el.className = 'weather-chip' + (forestWeather === m ? ' active' : '');
       });
-      playChime([587.33, 659.25]);
+      updateAmbienceUI();
+      if (ambiencePlaying || (isSoundEnabled() && !ambienceUserMuted && document.getElementById('page-forest')?.classList.contains('active'))) {
+        startForestAmbience(forestWeather);
+      }
       renderLiveForestScene();
     }
 
@@ -3120,13 +3550,24 @@
       const hillFront = isNight ? '#022c22' : '#059669';
       const backHillY = viewH - 54, frontHillY = viewH - 22, grassY = viewH - 8;
 
-      const rainDrops = isRainy ? `<line x1="65" y1="58" x2="58" y2="74" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/><line x1="125" y1="68" x2="118" y2="84" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/><line x1="190" y1="55" x2="183" y2="71" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/><line x1="255" y1="65" x2="248" y2="81" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/><line x1="310" y1="58" x2="303" y2="74" stroke="#bae6fd" stroke-width="1.6" opacity="0.7"/>` : '';
+      const rainDrops = isRainy ? `
+        <g opacity="0.75">
+          <line x1="45" y1="10" x2="36" y2="34" stroke="#bae6fd" stroke-width="1.5" class="rain-streak"/>
+          <line x1="95" y1="22" x2="86" y2="46" stroke="#bae6fd" stroke-width="1.4" class="rain-streak rain-streak-d1"/>
+          <line x1="145" y1="8" x2="136" y2="32" stroke="#bae6fd" stroke-width="1.6" class="rain-streak rain-streak-d2"/>
+          <line x1="195" y1="18" x2="186" y2="42" stroke="#bae6fd" stroke-width="1.5" class="rain-streak rain-streak-d3"/>
+          <line x1="245" y1="12" x2="236" y2="36" stroke="#bae6fd" stroke-width="1.4" class="rain-streak rain-streak-d1"/>
+          <line x1="295" y1="20" x2="286" y2="44" stroke="#bae6fd" stroke-width="1.6" class="rain-streak rain-streak-d2"/>
+          <line x1="335" y1="10" x2="326" y2="34" stroke="#bae6fd" stroke-width="1.4" class="rain-streak rain-streak-d3"/>
+        </g>
+        <ellipse cx="140" cy="${grassY + 1}" rx="12" ry="2.8" fill="none" stroke="#bae6fd" stroke-width="1" class="puddle-ripple"/>
+        <ellipse cx="260" cy="${grassY + 2}" rx="10" ry="2.4" fill="none" stroke="#bae6fd" stroke-width="1" class="puddle-ripple" style="animation-delay:1.1s"/>` : '';
       const springPetals = isSpring ? `<ellipse cx="95" cy="45" rx="3.2" ry="2" fill="#f472b6" class="petal-drift"/><ellipse cx="175" cy="30" rx="3" ry="1.8" fill="#fbcfe8" class="petal-drift" style="animation-delay:2.2s"/><ellipse cx="265" cy="40" rx="3.4" ry="2" fill="#f9a8d4" class="petal-drift" style="animation-delay:4.5s"/>` : '';
       const skyBirds = !isNight && !isRainy ? `<g transform="translate(0, 66)"><g class="bird-glide"><path d="M0 0 Q4 -4 8 0 Q12 -4 16 0" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/><path d="M22 6 Q25 3 28 6 Q31 3 34 6" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/></g></g>` : '';
       const fireflies = isNight && totalTrees >= 1 ? `<circle cx="95" cy="${grassY - 25}" r="2.4" fill="#fde047" class="firefly-glow"/><circle cx="210" cy="${grassY - 34}" r="2.2" fill="#bef264" class="firefly-glow" style="animation-delay:1.4s"/><circle cx="295" cy="${grassY - 22}" r="2.5" fill="#fde047" class="firefly-glow" style="animation-delay:2.3s"/>` : '';
       const celestial = isNight
-        ? `<circle cx="316" cy="36" r="16" fill="#fef08a"/><circle cx="322" cy="31" r="14" fill="${skyTop}"/><circle cx="52" cy="28" r="2.2" fill="#fef9c3" class="sparkle-twinkle"/><circle cx="118" cy="44" r="2.6" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/><circle cx="195" cy="24" r="2" fill="#fde047" class="sparkle-twinkle"/><circle cx="255" cy="40" r="2.4" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/>`
-        : `${!isRainy ? `<circle cx="316" cy="36" r="28" fill="#fde047" opacity="0.28"/><circle cx="316" cy="36" r="16" fill="#facc15"/>` : ''}<g transform="translate(0, 32)"><g class="cloud-drift-1" opacity="${isRainy ? '0.92' : '0.78'}"><ellipse cx="0" cy="0" rx="22" ry="8.5" fill="${isRainy ? '#cbd5e1' : '#ffffff'}"/><circle cx="-7" cy="-4" r="9" fill="${isRainy ? '#cbd5e1' : '#ffffff'}"/><circle cx="8" cy="-4" r="10" fill="${isRainy ? '#cbd5e1' : '#ffffff'}"/></g></g><g transform="translate(0, 52)"><g class="cloud-drift-2" opacity="${isRainy ? '0.8' : '0.56'}"><ellipse cx="0" cy="0" rx="18" ry="7" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/><circle cx="-5" cy="-3" r="7.5" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/><circle cx="7" cy="-3" r="8" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/></g></g>${skyBirds}${springPetals}${rainDrops}`;
+        ? `<circle cx="316" cy="36" r="26" fill="#fef08a" opacity="0.16"/><circle cx="316" cy="36" r="16" fill="#fef08a"/><g class="shooting-star"><line x1="295" y1="28" x2="318" y2="18" stroke="#fef9c3" stroke-width="1.8" stroke-linecap="round"/><circle cx="295" cy="28" r="1.8" fill="#ffffff"/></g><circle cx="322" cy="31" r="14" fill="${skyTop}"/><circle cx="52" cy="28" r="2.2" fill="#fef9c3" class="sparkle-twinkle"/><circle cx="118" cy="44" r="2.6" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/><circle cx="195" cy="24" r="2" fill="#fde047" class="sparkle-twinkle"/><circle cx="255" cy="40" r="2.4" fill="#fef9c3" class="sparkle-twinkle sparkle-delay"/>`
+        : `${!isRainy ? `<g class="sun-ray-spin" opacity="0.28"><line x1="316" y1="2" x2="316" y2="70" stroke="#fde047" stroke-width="2.5"/><line x1="282" y1="36" x2="350" y2="36" stroke="#fde047" stroke-width="2.5"/><line x1="292" y1="12" x2="340" y2="60" stroke="#fde047" stroke-width="2.2"/><line x1="340" y1="12" x2="292" y2="60" stroke="#fde047" stroke-width="2.2"/></g><circle cx="316" cy="36" r="28" fill="#fde047" opacity="0.28"/><circle cx="316" cy="36" r="16" fill="#facc15"/>` : ''}<g transform="translate(0, 32)"><g class="cloud-drift-1" opacity="${isRainy ? '0.92' : '0.78'}"><ellipse cx="0" cy="0" rx="22" ry="8.5" fill="${isRainy ? '#cbd5e1' : '#ffffff'}"/><circle cx="-7" cy="-4" r="9" fill="${isRainy ? '#cbd5e1' : '#ffffff'}"/><circle cx="8" cy="-4" r="10" fill="${isRainy ? '#cbd5e1' : '#ffffff'}"/></g></g><g transform="translate(0, 52)"><g class="cloud-drift-2" opacity="${isRainy ? '0.8' : '0.56'}"><ellipse cx="0" cy="0" rx="18" ry="7" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/><circle cx="-5" cy="-3" r="7.5" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/><circle cx="7" cy="-3" r="8" fill="${isRainy ? '#94a3b8' : '#f0f9ff'}"/></g></g>${skyBirds}${springPetals}${rainDrops}`;
 
       const crowdFactor = totalTrees >= 10 ? 0.82 : totalTrees >= 6 ? 0.9 : 1.0;
       const backRowSlots = [
