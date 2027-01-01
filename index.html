@@ -4648,6 +4648,12 @@
     async function syncToSupabase(todayData) {
       if (!hasRegisteredProfile() || !sessionAuthenticated) { updateSyncStatusUI(); return; }
       const totalSec = getTodayTotalSeconds(todayData);
+      const mergedReasons = { ...(todayData.reasons || {}) };
+      const savedRoom = (typeof getSavedPrivateRoom === 'function') ? getSavedPrivateRoom() : null;
+      if (savedRoom && savedRoom.code) {
+        mergedReasons._room_code = String(savedRoom.code).toUpperCase();
+        mergedReasons._room_name = String(savedRoom.name || 'Özel Oda');
+      }
       const payload = {
         device_id: deviceId,
         nickname: getNickname(),
@@ -4657,7 +4663,7 @@
         tree_count: todayData.tree_count || 0,
         last_opened: todayData.last_opened,
         hourly_counts: todayData.hourly_counts,
-        reasons: todayData.reasons
+        reasons: mergedReasons
       };
       if (!navigator.onLine) { enqueueSyncPayload(payload); return; }
       const res = await sbUpsertDailyCheck(payload);
@@ -5707,21 +5713,32 @@
        ========================================================= */
     let breathInterval = null;
     let breathPhase = 0;
+    let quickMemLock = false;
+    let quickMemTimer1 = null;
+    let quickMemTimer2 = null;
+
+    function clearDistractTimers() {
+      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+      if (quickMemTimer1) { clearTimeout(quickMemTimer1); quickMemTimer1 = null; }
+      if (quickMemTimer2) { clearTimeout(quickMemTimer2); quickMemTimer2 = null; }
+    }
 
     function openDistractModal() {
       const m = document.getElementById('distractModal');
-      if (m) m.classList.add('open');
+      if (!m) return;
+      m.classList.add('open');
       switchDistractTab('breath');
     }
 
     function closeDistractModal() {
-      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+      clearDistractTimers();
       const m = document.getElementById('distractModal');
       if (m) m.classList.remove('open');
     }
 
     function switchDistractTab(tab) {
-      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+      clearDistractTimers();
+      quickMemLock = false;
       ['breath', 'mem', 'word'].forEach(t => {
         const b = document.getElementById('distTab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (b) b.classList.toggle('active', t === tab);
@@ -5732,16 +5749,17 @@
       if (tab === 'breath') {
         body.innerHTML = `
           <div class="breath-wrap">
-            <div style="font-size:0.8rem;color:#a7f3d0;">1 dakikalık sakin nefes molası. Daireyle birlikte nefes al ve ver.</div>
+            <div style="font-size:0.8rem;color:#a7f3d0;margin-bottom:8px;">1 dakikalık sakin nefes molası. Daireyle birlikte nefes al ve ver.</div>
             <div class="breath-circle" id="breathCircle">Hazır</div>
-            <div style="font-size:0.9rem;font-weight:800;color:#fde047;" id="breathTimerLabel">60 sn</div>
-            <button type="button" class="btn-save" style="margin-top:12px;padding:9px 22px;" onclick="startQuickBreath()">🌬️ Nefes Egzersizini Başlat</button>
+            <div style="font-size:0.9rem;font-weight:800;color:#fde047;margin-top:8px;" id="breathTimerLabel">60 sn</div>
+            <button type="button" class="btn-save" id="breathStartBtn" style="margin-top:12px;padding:9px 22px;" onclick="startQuickBreath()">🌬️ Nefes Egzersizini Başlat</button>
           </div>`;
       } else if (tab === 'mem') {
-        const colors = ['🌿', '🌸', '⭐', '🦋'];
-        const pick = colors[Math.floor(Math.random() * colors.length)];
+        const icons = ['🌿', '🌸', '⭐', '🦋'];
+        const pick = icons[Math.floor(Math.random() * icons.length)];
         const cells = Array.from({ length: 9 }, (_, i) => i);
         const target = Math.floor(Math.random() * 9);
+        quickMemLock = true;
         body.innerHTML = `
           <div style="text-align:center;">
             <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:8px;">Parlayan kareyi aklında tut ve kaybolunca dokun!</p>
@@ -5750,11 +5768,12 @@
             </div>
             <div class="game-status" id="quickMemStatus">Dikkatli bak...</div>
           </div>`;
-        setTimeout(() => {
+        quickMemTimer1 = setTimeout(() => {
           const el = document.getElementById('qmc-' + target);
           if (el) { el.classList.add('lit'); el.textContent = pick; }
-          setTimeout(() => {
+          quickMemTimer2 = setTimeout(() => {
             if (el) { el.classList.remove('lit'); el.textContent = ''; }
+            quickMemLock = false;
             const st = document.getElementById('quickMemStatus');
             if (st) st.textContent = 'Hangi karedeydi? Dokun!';
           }, 950);
@@ -5770,16 +5789,24 @@
             <div style="font-size:0.82rem;color:#f1f5f9;line-height:1.5;margin-bottom:8px;">${w.meaning}</div>
             <div style="font-size:0.76rem;color:#cbd5e1;font-style:italic;border-left:3px solid #34d399;padding-left:8px;">“${w.example}”</div>
           </div>
-          <button type="button" class="btn-save" style="width:100%;margin-top:12px;" onclick="closeDistractModal(); addUserPoints(5);">✅ Molayı Tamamladım (+5 puan)</button>`;
+          <button type="button" class="btn-save" style="width:100%;margin-top:12px;" onclick="completeDistractWord()">✅ Molayı Tamamladım (+5 puan)</button>`;
       }
     }
 
+    function completeDistractWord() {
+      if (typeof addUserPoints === 'function') addUserPoints(5);
+      if (typeof playChime === 'function') playChime([659.25, 783.99]);
+      closeDistractModal();
+    }
+
     function startQuickBreath() {
-      if (breathInterval) clearInterval(breathInterval);
+      clearDistractTimers();
       let secsLeft = 60;
       breathPhase = 0;
       const circle = document.getElementById('breathCircle');
       const lbl = document.getElementById('breathTimerLabel');
+      const btn = document.getElementById('breathStartBtn');
+      if (btn) btn.style.display = 'none';
       const step = () => {
         if (!circle || !lbl) return;
         const isIn = (Math.floor((60 - secsLeft) / 4) % 2) === 0;
@@ -5791,11 +5818,12 @@
       breathInterval = setInterval(() => {
         secsLeft--;
         if (secsLeft <= 0) {
-          clearInterval(breathInterval); breathInterval = null;
+          clearDistractTimers();
           if (circle) { circle.textContent = 'Harika! ✓'; circle.className = 'breath-circle'; }
           if (lbl) lbl.textContent = 'Tamamlandı • +10 puan!';
-          addUserPoints(10);
-          playChime([523.25, 659.25, 783.99]);
+          if (btn) { btn.style.display = 'inline-block'; btn.textContent = '🔄 Tekrar Başlat'; }
+          if (typeof addUserPoints === 'function') addUserPoints(10);
+          if (typeof playChime === 'function') playChime([523.25, 659.25, 783.99]);
           return;
         }
         step();
@@ -5803,21 +5831,25 @@
     }
 
     function checkQuickMem(idx, target) {
+      if (quickMemLock) return;
+      quickMemLock = true;
       const st = document.getElementById('quickMemStatus');
       const cell = document.getElementById('qmc-' + idx);
       if (idx === target) {
         if (cell) { cell.classList.add('done'); cell.textContent = '✅'; }
-        if (st) st.innerHTML = '🎉 Harika odak! <b>+5 puan</b> kazandın!';
-        addUserPoints(5);
-        playChime([659.25, 783.99]);
+        if (st) st.innerHTML = '🎉 Harika odak! <b>+5 puan</b> kazandın! • <span style="text-decoration:underline;cursor:pointer;color:#fde047;" onclick="switchDistractTab(\'mem\')">Yeni Tur</span>';
+        if (typeof addUserPoints === 'function') addUserPoints(5);
+        if (typeof playChime === 'function') playChime([659.25, 783.99]);
       } else {
-        if (cell) cell.classList.add('wrong');
-        if (st) st.innerHTML = `Tekrar dene • <span style="text-decoration:underline;cursor:pointer;" onclick="switchDistractTab('mem')">Yeni Tur</span>`;
+        if (cell) { cell.classList.add('wrong'); cell.textContent = '✖'; }
+        const tCell = document.getElementById('qmc-' + target);
+        if (tCell) { tCell.classList.add('lit'); tCell.textContent = '⭐'; }
+        if (st) st.innerHTML = `Tekrar dene • <span style="text-decoration:underline;cursor:pointer;color:#fde047;" onclick="switchDistractTab(\'mem\')">Yeni Tur</span>`;
       }
     }
 
     /* =========================================================
-       5) AİLE / ARKADAŞ GRUPLARI (ÖZEL ODA / MİNİ LİG)
+       5) AİLE / ARKADAŞ GRUPLARI (ÖZEL ODA / MİNİ LİG - BULUT SENKRONLU)
        ========================================================= */
     function getSavedPrivateRoom() {
       try {
@@ -5831,15 +5863,31 @@
     }
 
     function openPrivateRoomModal() {
-      renderPrivateRoomBody();
       document.getElementById('privateRoomModal').classList.add('open');
+      renderPrivateRoomBody();
     }
 
     function closePrivateRoomModal() {
       document.getElementById('privateRoomModal').classList.remove('open');
     }
 
-    function createPrivateRoom() {
+    async function syncMyRoomToCloud() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      const todayData = getTodayData();
+      if (!todayData.reasons) todayData.reasons = {};
+      const room = getSavedPrivateRoom();
+      if (room && room.code) {
+        todayData.reasons._room_code = String(room.code).toUpperCase();
+        todayData.reasons._room_name = String(room.name || 'Özel Oda');
+      } else {
+        delete todayData.reasons._room_code;
+        delete todayData.reasons._room_name;
+      }
+      localStorage.setItem('ekranbagi_data_' + todayData.check_date, JSON.stringify(todayData));
+      await syncToSupabase(todayData);
+    }
+
+    async function createPrivateRoom() {
       const nameInp = document.getElementById('newRoomNameInput');
       const rName = (nameInp ? nameInp.value.trim() : '') || 'Aile Grubu';
       const code = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -5847,24 +5895,26 @@
       const myMins = getTodayData().total_minutes || 0;
       const room = {
         name: rName, code,
-        members: [{ name: getNickname(), trees: myTrees, mins: myMins, isMe: true }]
+        members: [{ id: deviceId, name: getNickname(), trees: myTrees, mins: myMins, isMe: true }]
       };
       savePrivateRoom(room);
-      playChime([523.25, 659.25]);
+      if (typeof playChime === 'function') playChime([523.25, 659.25]);
+      await syncMyRoomToCloud();
       renderPrivateRoomBody();
     }
 
-    function joinPrivateRoomByCode() {
+    async function joinPrivateRoomByCode() {
       const codeInp = document.getElementById('joinRoomCodeInput');
       const code = (codeInp ? codeInp.value.trim().toUpperCase() : '');
       if (code.length < 4) { alert('Lütfen geçerli bir oda kodu girin.'); return; }
       const room = {
         name: `Özel Oda #${code}`,
         code,
-        members: [{ name: getNickname(), trees: getWeeklyTotalTreesCount(), mins: getTodayData().total_minutes || 0, isMe: true }]
+        members: [{ id: deviceId, name: getNickname(), trees: getWeeklyTotalTreesCount(), mins: getTodayData().total_minutes || 0, isMe: true }]
       };
       savePrivateRoom(room);
-      playChime([523.25, 659.25]);
+      if (typeof playChime === 'function') playChime([523.25, 659.25]);
+      await syncMyRoomToCloud();
       renderPrivateRoomBody();
     }
 
@@ -5874,18 +5924,81 @@
       if (!fName) return;
       const room = getSavedPrivateRoom();
       if (!room) return;
-      room.members.push({ name: fName, trees: 0, mins: 0, isMe: false });
+      if (!Array.isArray(room.members)) room.members = [];
+      room.members.push({ id: 'local_' + Date.now(), name: fName, trees: 0, mins: 0, isMe: false });
       savePrivateRoom(room);
       renderPrivateRoomBody();
     }
 
-    function leavePrivateRoom() {
+    async function leavePrivateRoom() {
       if (!confirm('Bu özel odadan ayrılmak istiyor musun?')) return;
       localStorage.removeItem('ekranbagi_private_room');
+      await syncMyRoomToCloud();
       renderPrivateRoomBody();
     }
 
-    function renderPrivateRoomBody() {
+    async function fetchRoomMembersFromCloud(roomCode) {
+      const map = {};
+      const myTrees = getWeeklyTotalTreesCount();
+      const myMins = getTodayData().total_minutes || 0;
+      const myChecks = getTodayData().check_count || 0;
+
+      if (hasRegisteredProfile() && sessionAuthenticated) {
+        map[deviceId] = { id: deviceId, name: getNickname(), trees: myTrees, mins: myMins, checks: myChecks, isMe: true };
+      }
+
+      if (!navigator.onLine) return { members: Object.values(map), offline: true };
+
+      const now = new Date();
+      const day = now.getDay() === 0 ? 7 : now.getDay();
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - (day - 1));
+      const startStr = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+
+      const { data, error } = await sbSelectDailyChecks(`select=device_id,nickname,tree_count,total_minutes,check_count,reasons,check_date&check_date=gte.${startStr}`);
+      if (error || !Array.isArray(data)) return { members: Object.values(map), offline: true };
+
+      // Bu oda koduna kayıtlı tüm device_id'leri bul
+      const roomDeviceIds = new Set();
+      let detectedRoomName = null;
+      data.forEach(r => {
+        const rs = r.reasons || {};
+        if (rs && String(rs._room_code || '').toUpperCase() === String(roomCode).toUpperCase()) {
+          roomDeviceIds.add(r.device_id);
+          if (!detectedRoomName && rs._room_name) detectedRoomName = String(rs._room_name);
+        }
+      });
+
+      // Oda üyelerinin haftalık ağaç ve ekran süresi toplamlarını hesapla
+      data.forEach(r => {
+        if (!roomDeviceIds.has(r.device_id)) return;
+        if (!map[r.device_id]) {
+          map[r.device_id] = {
+            id: r.device_id,
+            name: r.nickname || 'İsimsiz',
+            trees: 0,
+            mins: 0,
+            checks: 0,
+            isMe: r.device_id === deviceId
+          };
+        }
+        if (r.nickname) map[r.device_id].name = r.nickname;
+        map[r.device_id].trees += (r.tree_count || 0);
+        if (r.check_date === getLocalDateStr(0)) {
+          map[r.device_id].mins = Math.max(map[r.device_id].mins, r.total_minutes || 0);
+        }
+        map[r.device_id].checks += (r.check_count || 0);
+      });
+
+      if (map[deviceId]) {
+        map[deviceId].trees = Math.max(map[deviceId].trees, myTrees);
+        map[deviceId].mins = Math.max(map[deviceId].mins, myMins);
+      }
+
+      return { members: Object.values(map), offline: false, roomName: detectedRoomName };
+    }
+
+    async function renderPrivateRoomBody() {
       const body = document.getElementById('privateRoomBody');
       if (!body) return;
       const room = getSavedPrivateRoom();
@@ -5907,22 +6020,42 @@
         return;
       }
 
-      // Kendi güncel verimizi güncelle
-      const myTrees = getWeeklyTotalTreesCount();
-      const myMins = getTodayData().total_minutes || 0;
-      const members = (room.members || []).map(m => m.isMe ? { ...m, name: getNickname(), trees: myTrees, mins: myMins } : m)
-        .sort((a, b) => b.trees - a.trees);
+      body.innerHTML = `<div style="text-align:center;color:#cbd5e1;padding:18px;font-size:0.82rem;">Oda sıralaması buluttan yükleniyor...</div>`;
+      const cloudRes = await fetchRoomMembersFromCloud(room.code);
+      if (cloudRes.roomName && cloudRes.roomName !== room.name) {
+        room.name = cloudRes.roomName;
+        savePrivateRoom(room);
+      }
+
+      const memberMap = {};
+      cloudRes.members.forEach(m => { memberMap[m.id || m.name] = m; });
+      (room.members || []).forEach(m => {
+        if (!m.isMe && String(m.id || '').startsWith('local_') && !memberMap[m.id]) {
+          memberMap[m.id] = m;
+        }
+      });
+
+      const members = Object.values(memberMap).sort((a, b) => {
+        if (b.trees !== a.trees) return b.trees - a.trees;
+        if (a.mins !== b.mins) return a.mins - b.mins;
+        return (a.checks || 0) - (b.checks || 0);
+      });
+
+      const offlineBanner = cloudRes.offline
+        ? `<div class="offline-rank-notice">📶 Çevrimdışı modda yalnızca yerel veriler gösteriliyor.</div>`
+        : `<div style="font-size:0.7rem;color:#6ee7b7;text-align:center;margin-bottom:8px;">☁️ Aynı oda kodunu giren tüm hesaplar canlı olarak sıralanır</div>`;
 
       body.innerHTML = `
         <div class="room-code-box">
           <div style="font-size:0.72rem;color:#a7f3d0;font-weight:700;">${escapeHtml(room.name)} • Oda Kodu</div>
           <div class="room-code-val">${escapeHtml(room.code)}</div>
         </div>
+        ${offlineBanner}
         <div class="rank-list" style="margin-bottom:12px;">
           ${members.map((m, idx) => `
             <div class="rank-item ${m.isMe ? 'me' : ''}">
               <div class="rank-left">
-                <div class="rank-pos ${idx === 0 ? 'top1' : ''}">${idx + 1}</div>
+                <div class="rank-pos ${idx === 0 ? 'top1' : (idx === 1 ? 'top2' : (idx === 2 ? 'top3' : ''))}">${idx + 1}</div>
                 <div>
                   <div class="rank-name">${escapeHtml(m.name)} ${m.isMe ? '(Sen)' : ''}</div>
                   <div class="rank-sub">Bugün: ${formatMinutes(m.mins)}</div>
@@ -5931,11 +6064,14 @@
               <div class="rank-right"><div class="rank-trees">🌳 ${m.trees}</div></div>
             </div>`).join('')}
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:10px;">
-          <input type="text" id="addFriendNickInput" class="nick-input" style="margin-bottom:0;" placeholder="Üye adı ekle..." />
-          <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 12px;" onclick="addDemoFriendToRoom()">+ Ekle</button>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn-save" style="background:#0284c7;padding:8px;" onclick="renderPrivateRoomBody()">🔄 Sıralamayı Yenile</button>
+          <button type="button" class="reset-mode-btn" style="padding:8px 14px;" onclick="leavePrivateRoom()">Odadan Ayrıl</button>
         </div>
-        <button type="button" class="reset-mode-btn" style="width:100%;padding:8px;" onclick="leavePrivateRoom()">Odadan Ayrıl</button>`;
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="addFriendNickInput" class="nick-input" style="margin-bottom:0;" placeholder="Manuel üye notu ekle..." />
+          <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 12px;" onclick="addDemoFriendToRoom()">+ Ekle</button>
+        </div>`;
     }
 
     /* =========================================================
