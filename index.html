@@ -1320,6 +1320,129 @@
       100% { transform: scale(1.65); opacity: 0; }
     }
 
+  
+    /* =========================================================
+       YENİ ÖZELLİKLER: SERİ DONDURMA, BENİ OYALA, NADİR AĞAÇLAR,
+       ÖZEL ODA (MİNİ LİG), HAFTALIK ÖZET KARTI, AMBIENT SESLER
+       ========================================================= */
+    .streak-freeze-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(15, 23, 42, 0.62));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .streak-left { display: flex; align-items: center; gap: 10px; }
+    .streak-flame-badge {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+    }
+    .streak-title { font-size: 0.88rem; font-weight: 900; color: #fef08a; }
+    .streak-sub { font-size: 0.7rem; color: #bae6fd; margin-top: 2px; }
+    .streak-right { display: flex; align-items: center; gap: 6px; }
+    .freeze-buy-btn {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #fff; border-radius: 999px; padding: 6px 11px;
+      font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .freeze-buy-btn:hover { filter: brightness(1.1); }
+    .pts-pill {
+      background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fef08a; border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; font-weight: 800;
+    }
+
+    /* Acil Durum / Beni Oyala Butonu */
+    .distract-hero-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f43f5e, #e11d48 50%, #9333ea);
+      border: 1px solid rgba(253, 164, 175, 0.55);
+      color: #fff;
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.3);
+      transition: transform 0.12s ease, filter 0.18s ease;
+    }
+    .distract-hero-btn:active { transform: scale(0.98); }
+    .distract-hero-btn:hover { filter: brightness(1.08); }
+    .distract-hero-left { text-align: left; }
+    .distract-hero-title { font-size: 0.92rem; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+    .distract-hero-sub { font-size: 0.7rem; color: #ffe4e6; margin-top: 2px; font-weight: 600; }
+    .distract-hero-badge {
+      background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+    }
+
+    /* Nefes Egzersizi Dairesi */
+    .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 14px 6px; text-align: center; }
+    .breath-circle {
+      width: 132px; height: 132px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.5), rgba(14, 165, 233, 0.25));
+      border: 3px solid #6ee7b7;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 900; color: #ecfdf5;
+      margin: 14px 0;
+      transition: transform 3.8s ease-in-out, box-shadow 3.8s ease-in-out;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.35);
+    }
+    .breath-circle.inhale { transform: scale(1.26); box-shadow: 0 0 42px rgba(52, 211, 153, 0.65); }
+    .breath-circle.exhale { transform: scale(0.84); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+
+    /* Ambient Ses Chip Seçici */
+    .ambient-chips-row {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;
+    }
+    .ambient-chip {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      color: #e2e8f0; border-radius: 999px; padding: 4px 9px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .ambient-chip.active {
+      background: var(--accent-bg); border-color: var(--accent-soft); color: #fff;
+    }
+
+    /* Nadir Ağaçlar & Orman Öğeleri Mağazası */
+    .rare-shop-card {
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 20px; padding: 14px; margin-bottom: 14px;
+    }
+    .rare-shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .rare-item-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 13px; padding: 8px 5px; text-align: center; cursor: pointer; transition: transform 0.12s ease;
+    }
+    .rare-item-card:hover { transform: translateY(-2px); }
+    .rare-item-card.owned { border-color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+    .rare-item-card.equipped { border-color: #fde047; background: rgba(250, 204, 21, 0.18); box-shadow: 0 0 12px rgba(250, 204, 21, 0.25); }
+    .rare-item-emoji { font-size: 1.4rem; }
+    .rare-item-name { font-size: 0.65rem; font-weight: 800; color: #f8fafc; margin-top: 3px; line-height: 1.15; }
+    .rare-item-cost { font-size: 0.6rem; color: #fde047; margin-top: 3px; font-weight: 700; }
+
+    /* Özel Oda / Mini Lig */
+    .room-code-box {
+      background: rgba(16, 185, 129, 0.16); border: 1px dashed rgba(110, 231, 183, 0.55);
+      border-radius: 14px; padding: 10px; text-align: center; margin-bottom: 10px;
+    }
+    .room-code-val { font-size: 1.25rem; font-weight: 900; letter-spacing: 3px; color: #fde047; }
+
+    /* Haftalık Paylaşılabilir Özet Kartı */
+    .share-card-preview {
+      width: 100%; border-radius: 16px; border: 1px solid rgba(110, 231, 183, 0.45);
+      display: block; margin: 10px 0; box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+    }
+
   </style>
 </head>
 <body>
@@ -1445,6 +1568,31 @@
         </button>
       </div>
 
+      
+      <!-- Seri Dondurma & Puan Kartı -->
+      <div class="streak-freeze-card" id="streakFreezeCard">
+        <div class="streak-left">
+          <div class="streak-flame-badge" id="streakFlameBadge">🔥</div>
+          <div>
+            <div class="streak-title" id="streakTitleText">0 Günlük Seri</div>
+            <div class="streak-sub" id="streakSubText">🧊 Koruyucu: 0 adet • Aktif değil</div>
+          </div>
+        </div>
+        <div class="streak-right">
+          <span class="pts-pill" id="userPtsPill">⭐ 0 puan</span>
+          <button type="button" class="freeze-buy-btn" onclick="buyOrUseStreakFreeze()" title="Puanla 1 günlük seri koruyucu al">🧊 Koruyucu (50p)</button>
+        </div>
+      </div>
+
+      <!-- Acil Durum / Beni Oyala Butonu -->
+      <button type="button" class="distract-hero-btn" onclick="openDistractModal()">
+        <div class="distract-hero-left">
+          <div class="distract-hero-title">🆘 Beni Oyala (Farkındalık Molası)</div>
+          <div class="distract-hero-sub">Telefonu gereksiz açtın mı? 1 dk nefes • mini hafıza • günün kelimesi</div>
+        </div>
+        <span class="distract-hero-badge">Başla ›</span>
+      </button>
+
       <button class="btn-manual" onclick="recordCheck(true)">+ Manuel Bakış Ekle</button>
     </section>
 
@@ -1490,6 +1638,15 @@
             <button class="weather-chip" id="weather-night" onclick="setForestWeather('night')">🌙 Gece</button>
           </div>
           <span style="font-size:0.68rem;color:#a7f3d0;font-weight:700;">Her gün 22:00'da sıfırlanır</span>
+        </div>
+
+        
+        <div class="ambient-chips-row" id="ambientChipsRow">
+          <button type="button" class="ambient-chip active" data-amb="auto" onclick="setAmbientMode('auto')">🌿 Otomatik</button>
+          <button type="button" class="ambient-chip" data-amb="rain" onclick="setAmbientMode('rain')">🌧️ Hafif Yağmur</button>
+          <button type="button" class="ambient-chip" data-amb="wind" onclick="setAmbientMode('wind')">🍃 Orman Rüzgarı</button>
+          <button type="button" class="ambient-chip" data-amb="fireplace" onclick="setAmbientMode('fireplace')">🔥 Şömine</button>
+          <button type="button" class="ambient-chip" data-amb="whitenoise" onclick="setAmbientMode('whitenoise')">⚪ Beyaz Gürültü</button>
         </div>
 
         <div class="ambience-bar" id="ambienceBar">
@@ -1541,6 +1698,21 @@
           </div>
           <div class="story-text" id="weeklyStoryText">Orman dostları yeni haftada dikilecek ilk fidanları heyecanla bekliyor!</div>
         </div>
+      </div>
+
+
+      <div class="rare-shop-card">
+        <div class="fo-header" style="margin-bottom:4px;">
+          <div class="fo-title" style="color:#fde047;">✨ Nadir Ağaçlar & Orman Öğeleri</div>
+          <span class="pts-pill" id="shopPtsBadge">⭐ 0 puan</span>
+        </div>
+        <div style="font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">
+          Puanlarınla veya gün serilerinle özel ağaçlar ve dekorasyonlar açıp orman sahnene ekle!
+        </div>
+        <div style="font-size:0.7rem;font-weight:800;color:#a7f3d0;margin-top:6px;">🌳 Nadir Ağaç Türleri</div>
+        <div class="rare-shop-grid" id="rareTreesGrid"></div>
+        <div style="font-size:0.7rem;font-weight:800;color:#bae6fd;margin-top:10px;">🏕️ Orman Öğeleri (Sahneye Eklenir)</div>
+        <div class="rare-shop-grid" id="rareDecosGrid"></div>
       </div>
 
       <div class="quest-card">
@@ -1625,6 +1797,12 @@
       <div class="actions-row">
         <button class="action-btn" onclick="openLeaderboardModal()">🏆 Ağaç Sıralaması</button>
         <button class="action-btn" onclick="openReportModal()">📊 Haftalık / Aylık Rapor</button>
+      </div>
+
+
+      <div class="actions-row" style="margin-top:-4px;">
+        <button class="action-btn" style="border-color:rgba(125,211,252,0.45);background:rgba(14,165,233,0.18);" onclick="openPrivateRoomModal()">👨‍👩‍👧 Özel Oda (Mini Lig)</button>
+        <button class="action-btn" style="border-color:rgba(251,191,36,0.45);background:rgba(245,158,11,0.18);" onclick="openWeeklySummaryCardModal()">📤 Haftalık Özet Kartı</button>
       </div>
 
       <div class="grid-2">
@@ -3260,7 +3438,11 @@
       sunny: '☀️ Güneşli • Kuş sesleri & hafif meltem',
       spring: '🌸 Bahar • Kuş korosu & huzurlu melodi',
       rainy: '🌧️ Yağmurlu • Yağmur damlaları & doğa',
-      night: '🌙 Gece • Cırcır böcekleri & sakin gece'
+      night: '🌙 Gece • Cırcır böcekleri & sakin gece',
+      rain: '🌧️ Hafif Yağmur • Odaklanma ambiyansı',
+      wind: '🍃 Orman Rüzgarı • Doğal esinti',
+      fireplace: '🔥 Şömine • Sıcak çıtırtı & huzur',
+      whitenoise: '⚪ Beyaz Gürültü • Derin odak'
     };
 
     function updateAmbienceUI() {
@@ -3377,7 +3559,31 @@
 
       const noiseBuf = createNoiseBuffer(ctx, 2.5);
 
-      if (mode === 'rainy') {
+      if (mode === 'rain') mode = 'rainy';
+      if (mode === 'whitenoise') {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        const g = ctx.createGain(); g.gain.value = 0.25;
+        src.connect(g); g.connect(ambienceMasterGain);
+        src.start();
+        ambienceNodes.push(src, g);
+      } else if (mode === 'wind') {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 340; bp.Q.value = 1.4;
+        const g = ctx.createGain(); g.gain.value = 0.36;
+        src.connect(bp); bp.connect(g); g.connect(ambienceMasterGain);
+        src.start();
+        ambienceNodes.push(src, bp, g);
+      } else if (mode === 'fireplace') {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+        const g = ctx.createGain(); g.gain.value = 0.42;
+        src.connect(lp); lp.connect(g); g.connect(ambienceMasterGain);
+        src.start();
+        ambienceNodes.push(src, lp, g);
+      } else if (mode === 'rainy') {
         // Sürekli yumuşak yağmur sesi
         const src = ctx.createBufferSource();
         src.buffer = noiseBuf; src.loop = true;
@@ -3594,7 +3800,7 @@
       const stageLabel = totalTrees >= 16 ? 'Kadim Orman' : totalTrees >= 7 ? 'Renkli Koru' : totalTrees >= 1 ? 'Genç Fidanlık' : 'İlk Filiz';
       const badgeSvg = showBadge ? `<rect x="10" y="10" width="132" height="24" rx="12" fill="rgba(2,44,34,0.76)"/><text x="76" y="26" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="800">${stageLabel} • ${totalTrees} 🌳</text>` : '';
 
-      return `<svg viewBox="0 0 360 ${viewH}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="skyGrad_${viewH}_${effectiveMode}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="52%" stop-color="${skyMid}"/><stop offset="100%" stop-color="${skyBottom}"/></linearGradient></defs><rect width="360" height="${viewH}" fill="url(#skyGrad_${viewH}_${effectiveMode})"/>${celestial}<ellipse cx="95" cy="${backHillY + 18}" rx="175" ry="36" fill="${hillBack}" opacity="0.72"/>${backTreesSvg}<ellipse cx="265" cy="${frontHillY + 8}" rx="195" ry="38" fill="${hillMid}" opacity="0.9"/>${frontTreesSvg}<ellipse cx="180" cy="${viewH - 2}" rx="235" ry="26" fill="${hillFront}"/>${pondSvg}${buildForestFriendsSvg(totalTrees, grassY)}${beeSvg}${fireflies}${flowersAndGrassSvg}${badgeSvg}</svg>`;
+      return `<svg viewBox="0 0 360 ${viewH}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="skyGrad_${viewH}_${effectiveMode}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="52%" stop-color="${skyMid}"/><stop offset="100%" stop-color="${skyBottom}"/></linearGradient></defs><rect width="360" height="${viewH}" fill="url(#skyGrad_${viewH}_${effectiveMode})"/>${celestial}<ellipse cx="95" cy="${backHillY + 18}" rx="175" ry="36" fill="${hillBack}" opacity="0.72"/>${backTreesSvg}<ellipse cx="265" cy="${frontHillY + 8}" rx="195" ry="38" fill="${hillMid}" opacity="0.9"/>${frontTreesSvg}<ellipse cx="180" cy="${viewH - 2}" rx="235" ry="26" fill="${hillFront}"/>${pondSvg}${buildForestFriendsSvg(totalTrees, grassY)}${beeSvg}${fireflies}${buildRareDecosSvg(viewH)}${flowersAndGrassSvg}${badgeSvg}</svg>`;
     }
 
     function renderLiveForestScene() {
@@ -4227,7 +4433,7 @@
       const list = getForestCollection(), todayStr = getLocalDateStr(0), nowIso = new Date().toISOString();
       const countToAdd = session.rewardTrees || 1, rewardEmoji = session.emoji || '🌳';
       for (let i = 0; i < countToAdd; i++) list.push({ mins: session.minutes, emoji: rewardEmoji, date: nowIso, day: todayStr });
-      saveForestCollection(list); playChime([523.25, 659.25, 783.99, 1046.5]); triggerSceneJump();
+      saveForestCollection(list); addUserPoints(countToAdd * 15, true); playChime([523.25, 659.25, 783.99, 1046.5]); triggerSceneJump();
       const todayData = getTodayData();
       todayData.tree_count = Math.max((todayData.tree_count || 0) + countToAdd, getTodayForestCollectionCount());
       localStorage.setItem('ekranbagi_data_' + todayStr, JSON.stringify(todayData));
@@ -4762,6 +4968,9 @@
       fetchHistoryStats();
       refreshWeeklyChampion();
       refreshFamilySharedForest();
+      evaluateDailyStreak();
+      renderStreakAndPointsUI();
+      renderRareShop();
     })();
   
     /* =========================================================
@@ -5237,6 +5446,668 @@
       document.getElementById('gameModal').classList.add('open');
     }
 
+  
+    /* =========================================================
+       1) PUAN & SERİ DONDURMA (STREAK FREEZE)
+       ========================================================= */
+    const FREEZE_COST_PTS = 50;
+
+    function getUserPoints() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return 0;
+      const saved = parseInt(getScopedItem('ekranbagi_points', false) || '0', 10);
+      return isNaN(saved) ? 0 : Math.max(0, saved);
+    }
+
+    function addUserPoints(pts, silent = false) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated || pts <= 0) return;
+      const next = getUserPoints() + pts;
+      setScopedItem('ekranbagi_points', String(next));
+      renderStreakAndPointsUI();
+      renderRareShop();
+    }
+
+    function getStreakFreezeCount() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return 0;
+      return Math.max(0, parseInt(getScopedItem('ekranbagi_freeze_count', false) || '0', 10));
+    }
+
+    function getCurrentStreakDays() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return 0;
+      return Math.max(0, parseInt(getScopedItem('ekranbagi_streak_days', false) || '0', 10));
+    }
+
+    function evaluateDailyStreak() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return;
+      const todayStr = getLocalDateStr(0);
+      const lastActiveDay = getScopedItem('ekranbagi_streak_last_day', false);
+      if (lastActiveDay === todayStr) return;
+
+      const yesterdayStr = getLocalDateStr(-1);
+      const twoDaysAgoStr = getLocalDateStr(-2);
+      let streak = getCurrentStreakDays();
+      let freezes = getStreakFreezeCount();
+
+      if (!lastActiveDay) {
+        streak = 1;
+      } else if (lastActiveDay === yesterdayStr) {
+        streak += 1;
+      } else if (lastActiveDay === twoDaysAgoStr && freezes > 0) {
+        // 1 günlük seri koruyucu otomatik devreye girer!
+        freezes -= 1;
+        streak += 1;
+        setScopedItem('ekranbagi_freeze_count', String(freezes));
+        setScopedItem('ekranbagi_freeze_used_today', todayStr);
+      } else {
+        streak = 1;
+      }
+
+      setScopedItem('ekranbagi_streak_days', String(streak));
+      setScopedItem('ekranbagi_streak_last_day', todayStr);
+      // Günlük giriş ödülü puanı
+      if (getScopedItem('ekranbagi_daily_pts_' + todayStr, false) !== '1') {
+        setScopedItem('ekranbagi_daily_pts_' + todayStr, '1');
+        addUserPoints(15, true);
+      }
+      renderStreakAndPointsUI();
+    }
+
+    function buyOrUseStreakFreeze() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
+      const pts = getUserPoints();
+      const freezes = getStreakFreezeCount();
+      if (pts < FREEZE_COST_PTS) {
+        alert(`🧊 1 günlük Seri Koruyucu için ${FREEZE_COST_PTS} puan gerekiyor (Mevcut: ${pts} puan).\n\nOdaklanarak, ağaç dikerek, mola görevi yaparak ve oyun oynayarak puan kazanabilirsin!`);
+        return;
+      }
+      if (!confirm(`⭐ ${FREEZE_COST_PTS} puan harcayarak 1 adet "Seri Koruyucu" almak istiyor musun?\n(Bir gün uygulamaya giremezsen serin sıfırlanmaz!)`)) return;
+      setScopedItem('ekranbagi_points', String(pts - FREEZE_COST_PTS));
+      setScopedItem('ekranbagi_freeze_count', String(freezes + 1));
+      playChime([523.25, 659.25, 783.99]);
+      renderStreakAndPointsUI();
+      renderRareShop();
+      alert(`🧊 Harika! 1 adet Seri Koruyucu eklendi. Toplam koruyucun: ${freezes + 1}`);
+    }
+
+    function renderStreakAndPointsUI() {
+      const pts = getUserPoints();
+      const streak = getCurrentStreakDays();
+      const freezes = getStreakFreezeCount();
+      const usedToday = getScopedItem('ekranbagi_freeze_used_today', false) === getLocalDateStr(0);
+
+      const tEl = document.getElementById('streakTitleText');
+      const sEl = document.getElementById('streakSubText');
+      const pEl = document.getElementById('userPtsPill');
+      const spEl = document.getElementById('shopPtsBadge');
+      const flEl = document.getElementById('streakFlameBadge');
+
+      if (tEl) tEl.textContent = `${streak} Günlük Seri`;
+      if (sEl) sEl.textContent = usedToday
+        ? `🧊 Koruyucu serini kurtardı! (Kalan: ${freezes})`
+        : `🧊 Koruyucu: ${freezes} adet`;
+      if (pEl) pEl.textContent = `⭐ ${pts} puan`;
+      if (spEl) spEl.textContent = `⭐ ${pts} puan`;
+      if (flEl) flEl.textContent = usedToday ? '🧊' : (streak >= 7 ? '🔥' : '✨');
+    }
+
+    /* =========================================================
+       2) NADİR AĞAÇLAR & ORMAN ÖĞELERİ (MAĞAZA + SAHNE)
+       ========================================================= */
+    const RARE_TREES_CATALOG = [
+      { id: 'sakura', name: 'Kiraz Çiçeği', emoji: '🌸', cost: 40, reqStreak: 7 },
+      { id: 'sequoia', name: 'Dev Sekoya', emoji: '🌲', cost: 90, reqStreak: 30 },
+      { id: 'glow_night', name: 'Işıklı Gece Ağacı', emoji: '✨', cost: 160, reqStreak: 100 }
+    ];
+
+    const RARE_DECOS_CATALOG = [
+      { id: 'campfire', name: 'Kamp Ateşi', emoji: '🔥', cost: 35, reqStreak: 0 },
+      { id: 'cabin', name: 'Orman Kulübesi', emoji: '🏡', cost: 75, reqStreak: 0 },
+      { id: 'birds', name: 'Renkli Kuşlar', emoji: '🦜', cost: 50, reqStreak: 0 }
+    ];
+
+    function getUnlockedRareItems() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return [];
+      try {
+        const raw = getScopedItem('ekranbagi_rare_unlocked', false);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function getEquippedRareItems() {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) return [];
+      try {
+        const raw = getScopedItem('ekranbagi_rare_equipped', false);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveUnlockedRareItems(list) { setScopedItem('ekranbagi_rare_unlocked', JSON.stringify(list)); }
+    function saveEquippedRareItems(list) { setScopedItem('ekranbagi_rare_equipped', JSON.stringify(list)); }
+
+    function toggleOrBuyRareItem(id, kind) {
+      if (!hasRegisteredProfile() || !sessionAuthenticated) { openNicknameModal(); return; }
+      const catalog = kind === 'tree' ? RARE_TREES_CATALOG : RARE_DECOS_CATALOG;
+      const item = catalog.find(x => x.id === id);
+      if (!item) return;
+
+      const unlocked = getUnlockedRareItems();
+      const equipped = getEquippedRareItems();
+      const streak = getCurrentStreakDays();
+      const pts = getUserPoints();
+
+      if (unlocked.includes(id) || (item.reqStreak > 0 && streak >= item.reqStreak)) {
+        if (!unlocked.includes(id)) { unlocked.push(id); saveUnlockedRareItems(unlocked); }
+        const idx = equipped.indexOf(id);
+        if (idx >= 0) equipped.splice(idx, 1);
+        else equipped.push(id);
+        saveEquippedRareItems(equipped);
+        playChime([659.25, 783.99]);
+        renderRareShop();
+        renderLiveForestScene();
+        return;
+      }
+
+      if (pts < item.cost) {
+        alert(`Bu öğeyi açmak için ${item.cost} puan${item.reqStreak > 0 ? ` veya ${item.reqStreak} günlük seri` : ''} gerekiyor. (Mevcut: ${pts} puan)`);
+        return;
+      }
+      if (!confirm(`${item.emoji} "${item.name}" öğesini ${item.cost} puanla açıp ormanına eklemek istiyor musun?`)) return;
+      setScopedItem('ekranbagi_points', String(pts - item.cost));
+      unlocked.push(id);
+      if (!equipped.includes(id)) equipped.push(id);
+      saveUnlockedRareItems(unlocked);
+      saveEquippedRareItems(equipped);
+      playChime([523.25, 659.25, 783.99, 1046.5]);
+      renderStreakAndPointsUI();
+      renderRareShop();
+      renderLiveForestScene();
+    }
+
+    function renderRareShop() {
+      const treesEl = document.getElementById('rareTreesGrid');
+      const decosEl = document.getElementById('rareDecosGrid');
+      const spEl = document.getElementById('shopPtsBadge');
+      if (spEl) spEl.textContent = `⭐ ${getUserPoints()} puan`;
+      if (!treesEl || !decosEl) return;
+
+      const unlocked = getUnlockedRareItems();
+      const equipped = getEquippedRareItems();
+      const streak = getCurrentStreakDays();
+
+      const buildCard = (item, kind) => {
+        const isOwned = unlocked.includes(item.id) || (item.reqStreak > 0 && streak >= item.reqStreak);
+        const isEq = equipped.includes(item.id);
+        const cls = isEq ? 'rare-item-card equipped' : (isOwned ? 'rare-item-card owned' : 'rare-item-card');
+        const sub = isEq ? 'Sahnede ✅' : (isOwned ? 'Ekle / Kullan' : `${item.cost}p${item.reqStreak ? ` / ${item.reqStreak}g` : ''}`);
+        return `<div class="${cls}" onclick="toggleOrBuyRareItem('${item.id}', '${kind}')">
+          <div class="rare-item-emoji">${item.emoji}</div>
+          <div class="rare-item-name">${item.name}</div>
+          <div class="rare-item-cost">${sub}</div>
+        </div>`;
+      };
+
+      treesEl.innerHTML = RARE_TREES_CATALOG.map(it => buildCard(it, 'tree')).join('');
+      decosEl.innerHTML = RARE_DECOS_CATALOG.map(it => buildCard(it, 'deco')).join('');
+    }
+
+    function buildRareDecosSvg(viewH) {
+      const equipped = getEquippedRareItems();
+      if (!equipped.length) return '';
+      const grassY = viewH - 8;
+      let svg = '';
+      if (equipped.includes('cabin')) {
+        svg += `<g transform="translate(42, ${grassY - 12})">
+          <rect x="0" y="0" width="28" height="18" rx="2" fill="#92400e" stroke="#451a03" stroke-width="1"/>
+          <polygon points="-4,1 14,-14 32,1" fill="#b45309"/>
+          <rect x="11" y="8" width="7" height="10" fill="#451a03"/>
+          <rect x="4" y="4" width="5" height="5" fill="#fde047"/>
+        </g>`;
+      }
+      if (equipped.includes('campfire')) {
+        svg += `<g transform="translate(154, ${grassY - 4})">
+          <line x1="-8" y1="2" x2="8" y2="2" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+          <path d="M0,-14 C5,-6 7,-2 0,2 C-7,-2 -5,-6 0,-14 Z" fill="#f97316"/>
+          <path d="M0,-9 C3,-4 3,-1 0,1 C-3,-1 -3,-4 0,-9 Z" fill="#fde047"/>
+        </g>`;
+      }
+      if (equipped.includes('birds')) {
+        svg += `<g transform="translate(120, 48)" class="bird-glide">
+          <text x="0" y="0" font-size="14">🦜</text>
+          <text x="26" y="-8" font-size="12">🐦</text>
+        </g>`;
+      }
+      if (equipped.includes('glow_night')) {
+        svg += `<g transform="translate(220, ${grassY - 18})">
+          <circle cx="0" cy="-26" r="24" fill="#38bdf8" opacity="0.22" class="sparkle-twinkle"/>
+          <rect x="-3" y="-12" width="6" height="14" fill="#475569"/>
+          <circle cx="0" cy="-26" r="14" fill="#7dd3fc"/>
+          <circle cx="-6" cy="-22" r="9" fill="#38bdf8"/>
+          <circle cx="7" cy="-22" r="9" fill="#a78bfa"/>
+        </g>`;
+      }
+      return svg;
+    }
+
+    /* =========================================================
+       3) AMBIENT SES SEÇENEKLERİ (YAĞMUR / RÜZGAR / ŞÖMİNE / WHITE NOISE)
+       ========================================================= */
+    let selectedAmbientMode = localStorage.getItem('ekranbagi_ambient_mode') || 'auto';
+
+    function setAmbientMode(mode) {
+      selectedAmbientMode = mode || 'auto';
+      try { localStorage.setItem('ekranbagi_ambient_mode', selectedAmbientMode); } catch (e) {}
+      document.querySelectorAll('.ambient-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.amb === selectedAmbientMode);
+      });
+      if (ambiencePlaying) startForestAmbience(selectedAmbientMode === 'auto' ? forestWeather : selectedAmbientMode);
+      updateAmbienceUI();
+    }
+
+    /* =========================================================
+       4) ACİL DURUM / "BENİ OYALA" BUTONU (FARKINDALIK MOLASI)
+       ========================================================= */
+    let breathInterval = null;
+    let breathPhase = 0;
+
+    function openDistractModal() {
+      const m = document.getElementById('distractModal');
+      if (m) m.classList.add('open');
+      switchDistractTab('breath');
+    }
+
+    function closeDistractModal() {
+      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+      const m = document.getElementById('distractModal');
+      if (m) m.classList.remove('open');
+    }
+
+    function switchDistractTab(tab) {
+      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+      ['breath', 'mem', 'word'].forEach(t => {
+        const b = document.getElementById('distTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (b) b.classList.toggle('active', t === tab);
+      });
+      const body = document.getElementById('distractModalBody');
+      if (!body) return;
+
+      if (tab === 'breath') {
+        body.innerHTML = `
+          <div class="breath-wrap">
+            <div style="font-size:0.8rem;color:#a7f3d0;">1 dakikalık sakin nefes molası. Daireyle birlikte nefes al ve ver.</div>
+            <div class="breath-circle" id="breathCircle">Hazır</div>
+            <div style="font-size:0.9rem;font-weight:800;color:#fde047;" id="breathTimerLabel">60 sn</div>
+            <button type="button" class="btn-save" style="margin-top:12px;padding:9px 22px;" onclick="startQuickBreath()">🌬️ Nefes Egzersizini Başlat</button>
+          </div>`;
+      } else if (tab === 'mem') {
+        const colors = ['🌿', '🌸', '⭐', '🦋'];
+        const pick = colors[Math.floor(Math.random() * colors.length)];
+        const cells = Array.from({ length: 9 }, (_, i) => i);
+        const target = Math.floor(Math.random() * 9);
+        body.innerHTML = `
+          <div style="text-align:center;">
+            <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:8px;">Parlayan kareyi aklında tut ve kaybolunca dokun!</p>
+            <div class="game-grid-3x3" id="quickMemGrid">
+              ${cells.map(i => `<div class="game-cell" id="qmc-${i}" onclick="checkQuickMem(${i}, ${target})"></div>`).join('')}
+            </div>
+            <div class="game-status" id="quickMemStatus">Dikkatli bak...</div>
+          </div>`;
+        setTimeout(() => {
+          const el = document.getElementById('qmc-' + target);
+          if (el) { el.classList.add('lit'); el.textContent = pick; }
+          setTimeout(() => {
+            if (el) { el.classList.remove('lit'); el.textContent = ''; }
+            const st = document.getElementById('quickMemStatus');
+            if (st) st.textContent = 'Hangi karedeydi? Dokun!';
+          }, 950);
+        }, 300);
+      } else {
+        const list = (typeof TDK_WORD_BANK !== 'undefined' && TDK_WORD_BANK.length) ? TDK_WORD_BANK : [];
+        const dayIdx = new Date().getDate() % Math.max(1, list.length);
+        const w = list[dayIdx] || { word: 'FARKINDALIK', type: 'isim', meaning: 'İçinde bulunulan anın bilincinde olma durumu.', example: 'Ekranı bırakıp anı yaşamak farkındalık getirir.' };
+        body.innerHTML = `
+          <div style="background:rgba(16,185,129,0.14);border:1px solid rgba(110,231,183,0.35);border-radius:16px;padding:14px;">
+            <div style="font-size:0.7rem;color:#a7f3d0;font-weight:800;margin-bottom:4px;">📚 GÜNÜN TDK KELİMESİ</div>
+            <div style="font-size:1.3rem;font-weight:900;color:#fde047;margin-bottom:4px;">${w.word} <span style="font-size:0.72rem;color:#bae6fd;">(${w.type})</span></div>
+            <div style="font-size:0.82rem;color:#f1f5f9;line-height:1.5;margin-bottom:8px;">${w.meaning}</div>
+            <div style="font-size:0.76rem;color:#cbd5e1;font-style:italic;border-left:3px solid #34d399;padding-left:8px;">“${w.example}”</div>
+          </div>
+          <button type="button" class="btn-save" style="width:100%;margin-top:12px;" onclick="closeDistractModal(); addUserPoints(5);">✅ Molayı Tamamladım (+5 puan)</button>`;
+      }
+    }
+
+    function startQuickBreath() {
+      if (breathInterval) clearInterval(breathInterval);
+      let secsLeft = 60;
+      breathPhase = 0;
+      const circle = document.getElementById('breathCircle');
+      const lbl = document.getElementById('breathTimerLabel');
+      const step = () => {
+        if (!circle || !lbl) return;
+        const isIn = (Math.floor((60 - secsLeft) / 4) % 2) === 0;
+        circle.textContent = isIn ? 'Nefes Al' : 'Nefes Ver';
+        circle.className = 'breath-circle ' + (isIn ? 'inhale' : 'exhale');
+        lbl.textContent = `${secsLeft} sn`;
+      };
+      step();
+      breathInterval = setInterval(() => {
+        secsLeft--;
+        if (secsLeft <= 0) {
+          clearInterval(breathInterval); breathInterval = null;
+          if (circle) { circle.textContent = 'Harika! ✓'; circle.className = 'breath-circle'; }
+          if (lbl) lbl.textContent = 'Tamamlandı • +10 puan!';
+          addUserPoints(10);
+          playChime([523.25, 659.25, 783.99]);
+          return;
+        }
+        step();
+      }, 1000);
+    }
+
+    function checkQuickMem(idx, target) {
+      const st = document.getElementById('quickMemStatus');
+      const cell = document.getElementById('qmc-' + idx);
+      if (idx === target) {
+        if (cell) { cell.classList.add('done'); cell.textContent = '✅'; }
+        if (st) st.innerHTML = '🎉 Harika odak! <b>+5 puan</b> kazandın!';
+        addUserPoints(5);
+        playChime([659.25, 783.99]);
+      } else {
+        if (cell) cell.classList.add('wrong');
+        if (st) st.innerHTML = `Tekrar dene • <span style="text-decoration:underline;cursor:pointer;" onclick="switchDistractTab('mem')">Yeni Tur</span>`;
+      }
+    }
+
+    /* =========================================================
+       5) AİLE / ARKADAŞ GRUPLARI (ÖZEL ODA / MİNİ LİG)
+       ========================================================= */
+    function getSavedPrivateRoom() {
+      try {
+        const raw = localStorage.getItem('ekranbagi_private_room');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function savePrivateRoom(room) {
+      localStorage.setItem('ekranbagi_private_room', JSON.stringify(room));
+    }
+
+    function openPrivateRoomModal() {
+      renderPrivateRoomBody();
+      document.getElementById('privateRoomModal').classList.add('open');
+    }
+
+    function closePrivateRoomModal() {
+      document.getElementById('privateRoomModal').classList.remove('open');
+    }
+
+    function createPrivateRoom() {
+      const nameInp = document.getElementById('newRoomNameInput');
+      const rName = (nameInp ? nameInp.value.trim() : '') || 'Aile Grubu';
+      const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const myTrees = getWeeklyTotalTreesCount();
+      const myMins = getTodayData().total_minutes || 0;
+      const room = {
+        name: rName, code,
+        members: [{ name: getNickname(), trees: myTrees, mins: myMins, isMe: true }]
+      };
+      savePrivateRoom(room);
+      playChime([523.25, 659.25]);
+      renderPrivateRoomBody();
+    }
+
+    function joinPrivateRoomByCode() {
+      const codeInp = document.getElementById('joinRoomCodeInput');
+      const code = (codeInp ? codeInp.value.trim().toUpperCase() : '');
+      if (code.length < 4) { alert('Lütfen geçerli bir oda kodu girin.'); return; }
+      const room = {
+        name: `Özel Oda #${code}`,
+        code,
+        members: [{ name: getNickname(), trees: getWeeklyTotalTreesCount(), mins: getTodayData().total_minutes || 0, isMe: true }]
+      };
+      savePrivateRoom(room);
+      playChime([523.25, 659.25]);
+      renderPrivateRoomBody();
+    }
+
+    function addDemoFriendToRoom() {
+      const inp = document.getElementById('addFriendNickInput');
+      const fName = (inp ? inp.value.trim() : '');
+      if (!fName) return;
+      const room = getSavedPrivateRoom();
+      if (!room) return;
+      room.members.push({ name: fName, trees: 0, mins: 0, isMe: false });
+      savePrivateRoom(room);
+      renderPrivateRoomBody();
+    }
+
+    function leavePrivateRoom() {
+      if (!confirm('Bu özel odadan ayrılmak istiyor musun?')) return;
+      localStorage.removeItem('ekranbagi_private_room');
+      renderPrivateRoomBody();
+    }
+
+    function renderPrivateRoomBody() {
+      const body = document.getElementById('privateRoomBody');
+      if (!body) return;
+      const room = getSavedPrivateRoom();
+      if (!room) {
+        body.innerHTML = `
+          <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:12px;line-height:1.45;">
+            Ailen veya arkadaşlarınla küçük bir özel oda kurup haftalık ekran sürenizi ve diktiğiniz ağaçları birlikte takip edin!
+          </p>
+          <label class="field-label">Yeni Oda Kur</label>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <input type="text" id="newRoomNameInput" class="nick-input" style="margin-bottom:0;" placeholder="Örn: Bizim Aile" />
+            <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 14px;" onclick="createPrivateRoom()">Kur</button>
+          </div>
+          <div class="auth-divider"><span>veya koda katıl</span></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="joinRoomCodeInput" class="nick-input" style="margin-bottom:0;text-transform:uppercase;" maxlength="8" placeholder="Oda Kodu" />
+            <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 14px;background:#0284c7;" onclick="joinPrivateRoomByCode()">Katıl</button>
+          </div>`;
+        return;
+      }
+
+      // Kendi güncel verimizi güncelle
+      const myTrees = getWeeklyTotalTreesCount();
+      const myMins = getTodayData().total_minutes || 0;
+      const members = (room.members || []).map(m => m.isMe ? { ...m, name: getNickname(), trees: myTrees, mins: myMins } : m)
+        .sort((a, b) => b.trees - a.trees);
+
+      body.innerHTML = `
+        <div class="room-code-box">
+          <div style="font-size:0.72rem;color:#a7f3d0;font-weight:700;">${escapeHtml(room.name)} • Oda Kodu</div>
+          <div class="room-code-val">${escapeHtml(room.code)}</div>
+        </div>
+        <div class="rank-list" style="margin-bottom:12px;">
+          ${members.map((m, idx) => `
+            <div class="rank-item ${m.isMe ? 'me' : ''}">
+              <div class="rank-left">
+                <div class="rank-pos ${idx === 0 ? 'top1' : ''}">${idx + 1}</div>
+                <div>
+                  <div class="rank-name">${escapeHtml(m.name)} ${m.isMe ? '(Sen)' : ''}</div>
+                  <div class="rank-sub">Bugün: ${formatMinutes(m.mins)}</div>
+                </div>
+              </div>
+              <div class="rank-right"><div class="rank-trees">🌳 ${m.trees}</div></div>
+            </div>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input type="text" id="addFriendNickInput" class="nick-input" style="margin-bottom:0;" placeholder="Üye adı ekle..." />
+          <button type="button" class="btn-save" style="flex:0 0 auto;padding:0 12px;" onclick="addDemoFriendToRoom()">+ Ekle</button>
+        </div>
+        <button type="button" class="reset-mode-btn" style="width:100%;padding:8px;" onclick="leavePrivateRoom()">Odadan Ayrıl</button>`;
+    }
+
+    /* =========================================================
+       6) HAFTALIK DETAYLI PAYLAŞILABİLİR ÖZET KARTI (CANVAS)
+       ========================================================= */
+    function openWeeklySummaryCardModal() {
+      document.getElementById('weeklyCardModal').classList.add('open');
+      generateWeeklySummaryCard();
+    }
+
+    function closeWeeklySummaryCardModal() {
+      document.getElementById('weeklyCardModal').classList.remove('open');
+    }
+
+    function computeWeeklyCardStats() {
+      const merged = { ...monthlyHistoryCache };
+      merged[getLocalDateStr(0)] = getTodayData();
+
+      let thisWeekChecks = 0, prevWeekChecks = 0, thisWeekTrees = 0, bestDay = { name: '-', trees: -1 };
+      const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+      for (let i = 0; i < 7; i++) {
+        const dStr = getLocalDateStr(-i);
+        const r = merged[dStr];
+        if (r) {
+          thisWeekChecks += r.check_count || 0;
+          const tr = (i === 0) ? Math.max(r.tree_count || 0, getTodayForestCollectionCount()) : (r.tree_count || 0);
+          thisWeekTrees += tr;
+          if (tr > bestDay.trees) {
+            const dObj = new Date(); dObj.setDate(dObj.getDate() - i);
+            bestDay = { name: dayNames[dObj.getDay()], trees: tr };
+          }
+        }
+      }
+      for (let i = 7; i < 14; i++) {
+        const dStr = getLocalDateStr(-i);
+        const r = merged[dStr];
+        if (r) prevWeekChecks += r.check_count || 0;
+      }
+      const pctDiff = prevWeekChecks > 0 ? Math.round(((prevWeekChecks - thisWeekChecks) / prevWeekChecks) * 100) : 0;
+      return { thisWeekChecks, prevWeekChecks, thisWeekTrees: Math.max(thisWeekTrees, getWeeklyTotalTreesCount()), bestDay: bestDay.name, pctDiff };
+    }
+
+    function generateWeeklySummaryCard() {
+      const canvas = document.getElementById('weeklySummaryCanvas');
+      const preview = document.getElementById('weeklySummaryPreviewImg');
+      if (!canvas || !preview) return;
+      const ctx = canvas.getContext('2d');
+      const st = computeWeeklyCardStats();
+
+      // Arka plan gradient
+      const g = ctx.createLinearGradient(0, 0, 720, 1080);
+      g.addColorStop(0, '#064e3b');
+      g.addColorStop(0.55, '#0f172a');
+      g.addColorStop(1, '#022c22');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 720, 1080);
+
+      // Dekoratif daire
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.beginPath(); ctx.arc(360, 260, 210, 0, Math.PI * 2); ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('🌿 EKRAN BAĞI • HAFTALIK ÖZET', 360, 120);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 46px sans-serif';
+      ctx.fillText(getNickname(), 360, 200);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 120px sans-serif';
+      ctx.fillText(`🌳 ${st.thisWeekTrees}`, 360, 390);
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('Bu Hafta Dikilen Ağaç', 360, 450);
+
+      // İstatistik kutusu
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(70, 520, 580, 300);
+
+      const diffText = st.pctDiff > 0
+        ? `Geçen haftaya göre %${st.pctDiff} daha az baktın!`
+        : (st.pctDiff < 0 ? `Geçen haftaya göre %${Math.abs(st.pctDiff)} daha fazla baktın` : `Bu hafta istikrarlı bir tempo yakaladın!`);
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(diffText, 360, 600);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillText(`🔥 Seri: ${getCurrentStreakDays()} Gün`, 360, 680);
+      ctx.fillText(`🏆 En Odaklı Gün: ${st.bestDay}`, 360, 745);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText('Dijital denge yolculuğum • Ekran Bağı', 360, 960);
+
+      preview.src = canvas.toDataURL('image/png');
+    }
+
+    function downloadWeeklySummaryCard() {
+      const canvas = document.getElementById('weeklySummaryCanvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.download = `ekran-bagi-haftalik-ozet-${getLocalDateStr(0)}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    async function shareWeeklySummaryCard() {
+      const canvas = document.getElementById('weeklySummaryCanvas');
+      if (!canvas) return;
+      try {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], 'ekran-bagi-ozet.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Ekran Bağı Haftalık Özetim', text: 'Bu hafta dijital ormanımı büyüttüm! 🌿', files: [file] });
+          return;
+        }
+      } catch (e) {}
+      downloadWeeklySummaryCard();
+    }
+
   </script>
+
+  <!-- Acil Durum / Beni Oyala Modalı -->
+  <div class="modal-overlay" id="distractModal" onclick="if(event.target === this) closeDistractModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🧘 Farkındalık Molası</div>
+        <button class="close-btn" onclick="closeDistractModal()">×</button>
+      </div>
+      <div class="report-tabs" style="margin-bottom:10px;">
+        <button class="report-tab active" id="distTabBreath" onclick="switchDistractTab('breath')">🌬️ Nefes</button>
+        <button class="report-tab" id="distTabMem" onclick="switchDistractTab('mem')">🧩 Mini Hafıza</button>
+        <button class="report-tab" id="distTabWord" onclick="switchDistractTab('word')">📚 Günün TDK'sı</button>
+      </div>
+      <div id="distractModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Aile / Arkadaş Özel Oda (Mini Lig) Modalı -->
+  <div class="modal-overlay" id="privateRoomModal" onclick="if(event.target === this) closePrivateRoomModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">👨‍👩‍👧 Özel Oda (Mini Lig)</div>
+        <button class="close-btn" onclick="closePrivateRoomModal()">×</button>
+      </div>
+      <div id="privateRoomBody"></div>
+    </div>
+  </div>
+
+  <!-- Haftalık Paylaşılabilir Görsel Özet Kartı Modalı -->
+  <div class="modal-overlay" id="weeklyCardModal" onclick="if(event.target === this) closeWeeklySummaryCardModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📊 Haftalık Özet Kartı</div>
+        <button class="close-btn" onclick="closeWeeklySummaryCardModal()">×</button>
+      </div>
+      <p style="font-size:0.75rem;color:#cbd5e1;margin-bottom:6px;line-height:1.4;">
+        Instagram Hikaye veya WhatsApp'ta paylaşmaya hazır haftalık dijital denge kartın!
+      </p>
+      <canvas id="weeklySummaryCanvas" width="720" height="1080" style="display:none;"></canvas>
+      <img id="weeklySummaryPreviewImg" class="share-card-preview" alt="Haftalık özet kartı" />
+      <div class="modal-actions">
+        <button type="button" class="btn-save" onclick="downloadWeeklySummaryCard()">⬇️ Görseli İndir</button>
+        <button type="button" class="btn-save" style="background:#0284c7;" onclick="shareWeeklySummaryCard()">📤 Paylaş</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
