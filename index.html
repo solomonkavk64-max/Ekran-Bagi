@@ -1110,6 +1110,77 @@
       padding: 9px 11px;
     }
 
+  
+    .google-auth-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      margin-bottom: 10px;
+    }
+    .google-auth-btn:hover { background: #f8fafc; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28); }
+    .google-auth-btn:active { transform: scale(0.98); }
+    .google-auth-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .google-user-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+    .google-user-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .google-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      object-fit: cover; border: 1.5px solid #6ee7b7; flex-shrink: 0;
+    }
+    .google-user-name { font-size: 0.82rem; font-weight: 800; color: #ecfdf5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .google-user-email { font-size: 0.68rem; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .google-signout-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(252, 165, 165, 0.45);
+      color: #fecaca;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .google-signout-btn:hover { background: rgba(239, 68, 68, 0.32); }
+
   </style>
 </head>
 <body>
@@ -1657,8 +1728,33 @@
         <button class="close-btn" id="btnCloseNicknameModal" onclick="closeNicknameModal()">×</button>
       </div>
       <div class="auth-required-note" id="authRequiredNotice">
-        Daha önce oluşturduğun bir profilin varsa aynı <b>Takma Ad + 4 Haneli PIN</b> ile önbelleği sıfırlasan bile mevcut profiline ve verilerine tekrar giriş yapabilirsin.
+        Verilerinin bulutta güvende olması ve tüm cihazlarda eşitlenmesi için <b>Google ile Giriş Yap</b>abilir ya da mevcut <b>Takma Ad + 4 Haneli PIN</b> profilinle devam edebilirsin.
       </div>
+
+      <!-- Aktif Google Hesabı Kartı -->
+      <div class="google-user-card" id="googleUserCard">
+        <div class="google-user-left">
+          <img id="googleUserAvatar" class="google-avatar" src="" alt="Google profil" style="display:none;" />
+          <div style="min-width:0;">
+            <div class="google-user-name" id="googleUserName">Google Kullanıcısı</div>
+            <div class="google-user-email" id="googleUserEmail"></div>
+          </div>
+        </div>
+        <button type="button" class="google-signout-btn" onclick="signOutGoogle()">Çıkış Yap</button>
+      </div>
+
+      <!-- Google ile Giriş Butonu -->
+      <button type="button" class="google-auth-btn" id="btnGoogleSignIn" onclick="signInWithGoogle()">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span id="btnGoogleSignInText">Google ile Giriş Yap</span>
+      </button>
+
+      <div class="auth-divider"><span>veya PIN ile devam et</span></div>
 
       <div class="known-profiles-box" id="knownProfilesBox" style="display:none;">
         <span class="field-label">Bu Cihazdaki Kayıtlı Profiller (Hızlı Doldur)</span>
@@ -1812,12 +1908,151 @@
     try {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
       }
     } catch(e) {
       console.warn('Supabase istemcisi başlatılamadı:', e);
     }
+
+    // =========================================================
+    // GOOGLE İLE GİRİŞ (SUPABASE OAUTH)
+    // =========================================================
+    let currentGoogleUser = null;
+
+    function getGoogleRedirectUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function updateGoogleUserUI() {
+      const card = document.getElementById('googleUserCard');
+      const btn = document.getElementById('btnGoogleSignIn');
+      const avatarEl = document.getElementById('googleUserAvatar');
+      const nameEl = document.getElementById('googleUserName');
+      const emailEl = document.getElementById('googleUserEmail');
+      if (!card || !btn) return;
+
+      if (currentGoogleUser) {
+        const meta = currentGoogleUser.user_metadata || {};
+        const displayName = meta.full_name || meta.name || (currentGoogleUser.email ? currentGoogleUser.email.split('@')[0] : 'Google Kullanıcısı');
+        const avatar = meta.avatar_url || meta.picture || '';
+        card.style.display = 'flex';
+        btn.style.display = 'none';
+        if (nameEl) nameEl.textContent = displayName;
+        if (emailEl) emailEl.textContent = currentGoogleUser.email || '';
+        if (avatarEl) {
+          if (avatar) { avatarEl.src = avatar; avatarEl.style.display = 'block'; }
+          else { avatarEl.style.display = 'none'; }
+        }
+      } else {
+        card.style.display = 'none';
+        btn.style.display = 'flex';
+      }
+    }
+
+    async function applyGoogleSession(user) {
+      if (!user) return;
+      currentGoogleUser = user;
+      const meta = user.user_metadata || {};
+      const rawName = (meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Kullanıcı')).trim();
+      const cleanNick = rawName.slice(0, 18);
+      const googleDeviceId = 'google_' + user.id;
+
+      localStorage.setItem('ekranbagi_auth_provider', 'google');
+      localStorage.setItem('ekranbagi_google_email', user.email || '');
+      localStorage.setItem('ekranbagi_google_avatar', meta.avatar_url || meta.picture || '');
+      localStorage.setItem('ekranbagi_nickname', cleanNick);
+      localStorage.setItem('ekranbagi_profile_pin', '0000');
+      localStorage.setItem('ekranbagi_profile_role', 'adult');
+      localStorage.setItem('ekranbagi_device_id', googleDeviceId);
+      deviceId = googleDeviceId;
+      sessionAuthenticated = true;
+      try { localStorage.setItem('ekranbagi_session_auth', '1'); } catch (e) {}
+
+      updateGoogleUserUI();
+      updateNicknameDisplay();
+      applyEntryLockState();
+      const nickModal = document.getElementById('nicknameModal');
+      if (nickModal) nickModal.classList.remove('open');
+
+      startActiveUsageTimer();
+      await fetchHistoryStats();
+      const todayData = getTodayData();
+      renderUI(todayData, todayData.last_opened);
+      renderCalendar();
+      renderForestUI();
+      renderParentAndRewardsCard();
+      applyParentalRulesToGames();
+      await recordCheck(false);
+      await flushSyncQueue();
+      await refreshWeeklyChampion();
+      await refreshFamilySharedForest();
+    }
+
+    async function signInWithGoogle() {
+      if (!supabaseClient || !supabaseClient.auth) {
+        alert('❌ Supabase bağlantı modülü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');
+        return;
+      }
+      const btn = document.getElementById('btnGoogleSignIn');
+      const txt = document.getElementById('btnGoogleSignInText');
+      if (btn) btn.disabled = true;
+      if (txt) txt.textContent = 'Google açılıyor...';
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: getGoogleRedirectUrl(),
+            queryParams: { access_type: 'offline', prompt: 'select_account' }
+          }
+        });
+        if (error) {
+          alert('❌ Google girişi başlatılamadı: ' + (error.message || 'Bilinmeyen hata'));
+          if (btn) btn.disabled = false;
+          if (txt) txt.textContent = 'Google ile Giriş Yap';
+        }
+      } catch (e) {
+        alert('❌ Google giriş hatası: ' + ((e && e.message) || e));
+        if (btn) btn.disabled = false;
+        if (txt) txt.textContent = 'Google ile Giriş Yap';
+      }
+    }
+
+    async function signOutGoogle() {
+      if (!confirm('Google hesabından çıkış yapmak istiyor musun? (Verilerin bulutta güvende kalır)')) return;
+      try {
+        if (supabaseClient && supabaseClient.auth) {
+          await supabaseClient.auth.signOut();
+        }
+      } catch (e) {}
+      currentGoogleUser = null;
+      localStorage.removeItem('ekranbagi_auth_provider');
+      localStorage.removeItem('ekranbagi_google_email');
+      localStorage.removeItem('ekranbagi_google_avatar');
+      localStorage.removeItem('ekranbagi_session_auth');
+      localStorage.removeItem('ekranbagi_device_id');
+      deviceId = '';
+      sessionAuthenticated = false;
+      updateGoogleUserUI();
+      updateNicknameDisplay();
+      applyEntryLockState();
+      openNicknameModal();
+    }
+
+    async function checkAndRestoreGoogleSession() {
+      if (!supabaseClient || !supabaseClient.auth) return false;
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (!error && data && data.session && data.session.user) {
+          await applyGoogleSession(data.session.user);
+          return true;
+        }
+      } catch (e) {
+        console.warn('Google oturum kontrol hatası:', e);
+      }
+      return false;
+    }
+
 
     async function sbUpsertDailyCheck(payload) {
       if (!hasRegisteredProfile() || !payload.device_id || payload.device_id.startsWith('dev_')) {
@@ -1938,10 +2173,11 @@
     function isChildProfile() { return getProfileRole() === 'child'; }
 
     function hasRegisteredProfile() {
-      const pin = (localStorage.getItem('ekranbagi_profile_pin') || '').replace(/\D/g, '');
-      const nick = (localStorage.getItem('ekranbagi_nickname') || '').trim();
-      const slug = normalizeNicknameSlug(nick);
       const activeId = localStorage.getItem('ekranbagi_device_id') || '';
+      const nick = (localStorage.getItem('ekranbagi_nickname') || '').trim();
+      if (activeId.startsWith('google_') && nick) return true;
+      const pin = (localStorage.getItem('ekranbagi_profile_pin') || '').replace(/\D/g, '');
+      const slug = normalizeNicknameSlug(nick);
       if (!slug || pin.length !== 4 || !activeId || nick.startsWith('Misafir_')) return false;
       const validPrefixes = [
         `user_adult_${slug}_${pin}`,
@@ -2054,13 +2290,14 @@
       const nick = getNickname();
       const pin = getProfilePin();
       const role = getProfileRole();
+      const isGoogle = (localStorage.getItem('ekranbagi_device_id') || '').startsWith('google_');
       const labelEl = document.getElementById('displayNickname');
-      if (labelEl) labelEl.textContent = !isAuth ? 'PIN Gerekli' : (pin ? `${nick} #${pin}` : nick);
+      if (labelEl) labelEl.textContent = !isAuth ? 'Giriş Yap' : (isGoogle ? nick : (pin ? `${nick} #${pin}` : nick));
 
       const roleEl = document.getElementById('displayRoleBadge');
       if (roleEl) {
         roleEl.className = isAuth ? 'role-badge-pill' : 'role-badge-pill child';
-        roleEl.textContent = isAuth ? '✅ Profil' : '🔐 Giriş';
+        roleEl.textContent = isAuth ? (isGoogle ? 'G Google' : '✅ Profil') : '🔐 Giriş';
       }
 
       const warnBanner = document.getElementById('guestWarnBanner');
@@ -2102,6 +2339,7 @@
       if (pinInput) pinInput.value = '';
       selectModalProfileRole(getProfileRole());
       renderKnownProfilesChips();
+      updateGoogleUserUI();
       applyEntryLockState();
       document.getElementById('nicknameModal').classList.add('open');
       setTimeout(() => {
@@ -4051,12 +4289,18 @@
       updateEveningBanner();
       setInterval(() => { checkAndClearForestAt22(); updateEveningBanner(); }, 60000);
 
+      checkAndRestoreGoogleSession().then((restored) => {
+        if (restored) return;
+        if (!hasRegisteredProfile() || !sessionAuthenticated) {
+          setTimeout(() => { openNicknameModal(); }, 1200);
+        }
+      });
+
       if (!hasRegisteredProfile() || !sessionAuthenticated) {
         const todayEmpty = { check_date: getLocalDateStr(0), check_count: 0, total_minutes: 0, total_seconds: 0, tree_count: 0, last_opened: null, hourly_counts: Array(24).fill(0), reasons: {} };
         renderUI(todayEmpty, null);
         renderCalendar();
         renderForestUI();
-        setTimeout(() => { openNicknameModal(); }, 1200);
         return;
       }
 
